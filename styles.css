@@ -806,3 +806,39 @@ footer img {
 .instagram-watch-card:hover .instagram-watch-action {
   background: #c6a46b;
 }
+/* Video embed wrapper + Watch on YouTube fallback bar */
+.video-embed-box {
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.video-frame-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  background: #111;
+}
+.video-frame-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-fallback-link {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  background: #111;
+  color: #fff !important;
+  border-top: 1px solid rgba(198,164,107,.45);
+}
+.video-fallback-link:hover {
+  background: #c6a46b;
+  color: #111 !important;
+}
