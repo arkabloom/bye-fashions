@@ -54,19 +54,6 @@ img {
   max-width: 100%;
 }
 
-/* Announcement Bar */
-.announcement {
-  background: var(--panel);
-  color: var(--bg);
-  text-align: center;
-  padding: 10px 16px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  border-bottom: 1px solid rgba(184, 147, 82, 0.30);
-}
-
 /* Sticky Glassmorphism Header */
 .site-header {
   position: sticky;
@@ -831,98 +818,10 @@ img {
 }
 
 /* ==========================================================================
-   Grand Opening Offers Section
-   ========================================================================== */
-.offers-section {
-  background: var(--bg-soft);
-}
-
-.offer-panel {
-  background: radial-gradient(circle at 92% 14%, rgba(184, 147, 82, 0.15), transparent 45%), var(--panel);
-  color: var(--bg);
-  border: 1px solid rgba(184, 147, 82, 0.30);
-  border-radius: 20px;
-  padding: clamp(28px, 4.5vw, 52px);
-  box-shadow: var(--shadow-lg);
-}
-
-.offer-content {
-  max-width: 820px;
-}
-
-.offer-label {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: var(--gold-light);
-  margin-bottom: 8px;
-}
-
-.offer-item {
-  margin: 24px 0;
-}
-
-.offer-side-heading {
-  font-family: var(--font-sans);
-  font-size: clamp(14px, 1.8vw, 17px);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--bg);
-  margin: 0 0 12px;
-}
-
-.offer-deal {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(247, 245, 240, 0.12);
-  border-left: 3px solid var(--gold);
-  border-radius: 14px;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.offer-deal strong {
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2.5vw, 28px);
-  font-weight: 600;
-  color: var(--gold-light);
-}
-
-.offer-deal span {
-  font-size: 13px;
-  line-height: 1.7;
-  color: rgba(247, 245, 240, 0.84);
-}
-
-.offer-deal b {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--bg);
-  margin-top: 2px;
-}
-
-.offer-premium {
-  background: rgba(184, 147, 82, 0.09);
-  border-color: rgba(184, 147, 82, 0.32);
-}
-
-.offer-terms {
-  font-size: 12px;
-  line-height: 1.7;
-  color: rgba(247, 245, 240, 0.65);
-  margin: 20px 0 26px;
-}
-
-/* ==========================================================================
    Video Showcase Section
    ========================================================================== */
 .video-section {
-  background: var(--bg);
+  background: var(--bg-soft);
 }
 
 .video-grid {

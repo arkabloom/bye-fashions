@@ -38,7 +38,6 @@
     $("#shopEmail").textContent = c.email || "";
     $("#shopEmail").href = "mailto:" + (c.email || "");
   }
-  if($("#announcement")) $("#announcement").textContent = c.announcement || "WELCOME TO BYE FASHIONS";
 
   function videoEmbed(url){
     if(!url) return "";
