@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="site-header">
@@ -23,7 +23,6 @@
       <img src="assets/bye-fashions-logo.png" alt="BYE FASHIONS logo">
       <span class="brand-wordmark">BYE FASHIONS</span>
     </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav id="mainNav">
       <a href="#collections">Collections</a>
       <a href="#videos">Videos</a>
@@ -31,6 +30,16 @@
       <a data-link="linktree" href="https://linktr.ee/byefashions" target="_blank" rel="noopener noreferrer">All Links</a>
       <a class="nav-cta" data-link="whatsapp" href="#">WhatsApp Us</a>
     </nav>
+    <div class="header-actions">
+      <button type="button" class="cart-trigger" id="cartTrigger" aria-label="Open shopping bag" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 7h12l1 13H5L6 7z"/>
+          <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+        </svg>
+        <span class="cart-badge" id="cartCountBadge">0</span>
+      </button>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </div>
   </header>
 
   <main>
@@ -83,15 +92,22 @@
         <div class="collections-toolbar">
           <div class="search-field">
             <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="productSearch" placeholder="Search products..." aria-label="Search products">
+            <input type="search" id="productSearch" placeholder="Search shirts, pants, styles..." aria-label="Search products">
           </div>
-          <div class="sort-field">
-            <label for="productSort">Sort</label>
-            <select id="productSort" aria-label="Sort products">
-              <option value="featured">Featured</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-            </select>
+          <div class="toolbar-right">
+            <button type="button" class="saved-filter-btn" id="savedFilterBtn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              <span>Saved</span>
+              <span class="saved-count" id="savedCountBadge">0</span>
+            </button>
+            <div class="sort-field">
+              <label for="productSort">Sort</label>
+              <select id="productSort" aria-label="Sort products">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="products-status" id="productsStatus" aria-live="polite">Loading live collections…</div>
@@ -194,14 +210,106 @@
           </div>
           <div class="product-sizes" id="qvSizes"></div>
         </div>
-        <a class="product-wa-btn quick-view-wa-btn" id="qvWaBtn" href="#" target="_blank" rel="noopener noreferrer">
-          <span>Order on WhatsApp</span>
-          <span class="wa-btn-arrow" aria-hidden="true">→</span>
-        </a>
+        <details class="size-guide-details">
+          <summary>Size Guide (Inches)</summary>
+          <div class="size-guide-tables">
+            <div>
+              <strong>Shirts &amp; T-Shirts</strong>
+              <table>
+                <thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead>
+                <tbody>
+                  <tr><td>XS</td><td>36"</td><td>26.5"</td></tr>
+                  <tr><td>S</td><td>38"</td><td>27.5"</td></tr>
+                  <tr><td>M</td><td>40"</td><td>28.5"</td></tr>
+                  <tr><td>L</td><td>42"</td><td>29.5"</td></tr>
+                  <tr><td>XL</td><td>44"</td><td>30.5"</td></tr>
+                  <tr><td>2XL</td><td>46"</td><td>31.5"</td></tr>
+                  <tr><td>3XL</td><td>48"</td><td>32.0"</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <strong>Pants &amp; Jeans</strong>
+              <table>
+                <thead><tr><th>Size</th><th>Waist</th><th>Inseam</th></tr></thead>
+                <tbody>
+                  <tr><td>28</td><td>28"</td><td>30"</td></tr>
+                  <tr><td>30</td><td>30"</td><td>30.5"</td></tr>
+                  <tr><td>32</td><td>32"</td><td>31"</td></tr>
+                  <tr><td>34</td><td>34"</td><td>31.5"</td></tr>
+                  <tr><td>36</td><td>36"</td><td>32"</td></tr>
+                  <tr><td>38</td><td>38"</td><td>32"</td></tr>
+                  <tr><td>40</td><td>40"</td><td>32"</td></tr>
+                  <tr><td>42</td><td>42"</td><td>32"</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+        <div class="quick-view-actions">
+          <button type="button" class="product-bag-btn quick-view-bag-btn" id="qvAddBagBtn">Add to Bag</button>
+          <a class="product-wa-btn quick-view-wa-btn" id="qvWaBtn" href="#" target="_blank" rel="noopener noreferrer">
+            <span>Quick Order</span>
+            <span class="wa-btn-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
-  <a class="floating-whatsapp" data-link="whatsapp" href="#" aria-label="Chat on WhatsApp">☏</a>
+
+  <div class="cart-drawer-backdrop" id="cartDrawerBackdrop" aria-hidden="true">
+    <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+      <div class="cart-drawer-header">
+        <div>
+          <span class="cart-drawer-kicker">BYE FASHIONS BAG</span>
+          <h3 id="cartDrawerTitle">Your Shopping Bag</h3>
+        </div>
+        <button type="button" class="cart-close-btn" id="cartCloseBtn" aria-label="Close shopping bag">×</button>
+      </div>
+      <div class="cart-drawer-items" id="cartItemsContainer"></div>
+      <div class="cart-drawer-footer" id="cartDrawerFooter">
+        <div class="cart-fulfillment">
+          <span class="cart-section-label">Fulfillment Method</span>
+          <div class="fulfillment-options" role="radiogroup" aria-label="Fulfillment Method">
+            <label class="fulfillment-option">
+              <input type="radio" name="fulfillmentMode" value="Madanapalle Store Pickup" checked>
+              <span>Madanapalle Store Pickup</span>
+            </label>
+            <label class="fulfillment-option">
+              <input type="radio" name="fulfillmentMode" value="Home Delivery">
+              <span>Home Delivery</span>
+            </label>
+          </div>
+          <div class="cart-customer-fields" id="cartCustomerFields">
+            <input type="text" id="cartCustomerName" placeholder="Your Name (optional)" aria-label="Your Name">
+            <input type="text" id="cartDeliveryAddress" placeholder="Delivery Area / Address (optional)" aria-label="Delivery Area or Address">
+          </div>
+        </div>
+        <div class="cart-subtotal-row">
+          <span>Subtotal</span>
+          <strong id="cartSubtotalAmount">₹0</strong>
+        </div>
+        <a class="cart-checkout-btn" id="cartCheckoutBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <span>Order Entire Bag on WhatsApp</span>
+          <span class="wa-btn-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mobile-bag-bar" id="mobileBagBar" aria-hidden="true">
+    <div class="mobile-bag-summary">
+      <strong id="mobileBagCount">0 items</strong>
+      <span id="mobileBagTotal">₹0</span>
+    </div>
+    <button type="button" class="mobile-bag-btn" id="mobileBagOpenBtn">View Bag →</button>
+  </div>
+
+  <a class="floating-whatsapp" data-link="whatsapp" href="#" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true">
+      <path d="M16.04 3C8.86 3 3.04 8.78 3.04 15.91c0 2.55.75 4.93 2.04 6.94L3.74 28.5l5.82-1.52a13.02 13.02 0 0 0 6.48 1.72h.01c7.18 0 13-5.78 13-12.91C29.05 8.78 23.22 3 16.04 3Zm7.57 18.23c-.32.9-1.85 1.72-2.56 1.83-.66.1-1.5.14-2.42-.15-.56-.18-1.28-.42-2.2-.82-3.87-1.66-6.39-5.54-6.58-5.8-.19-.26-1.57-2.08-1.57-3.97s.99-2.81 1.34-3.2c.35-.39.77-.49 1.03-.49.26 0 .51 0 .74.01.24.01.56-.09.87.66.32.77 1.09 2.66 1.19 2.85.1.19.16.42.03.68-.13.26-.19.42-.39.65-.19.23-.41.51-.58.68-.19.19-.39.4-.17.78.22.39.99 1.62 2.13 2.63 1.46 1.29 2.69 1.69 3.08 1.88.39.19.61.16.84-.1.23-.26.97-1.13 1.23-1.52.26-.39.51-.32.87-.19.35.13 2.25 1.06 2.64 1.25.39.19.64.29.74.45.1.16.1.94-.22 1.84Z"/>
+    </svg>
+  </a>
   <script src="config.js"></script>
   <script src="script.js"></script>
   <script type="module">
@@ -230,6 +338,8 @@
       const categoryTabsEl = document.getElementById("categoryTabs");
       const searchInputEl = document.getElementById("productSearch");
       const sortSelectEl = document.getElementById("productSort");
+      const savedFilterBtnEl = document.getElementById("savedFilterBtn");
+      const savedCountBadgeEl = document.getElementById("savedCountBadge");
       const statusEl = document.getElementById("productsStatus");
       const gridEl = document.getElementById("productGrid");
 
@@ -241,7 +351,26 @@
       const qvPriceEl = document.getElementById("qvPrice");
       const qvSizesEl = document.getElementById("qvSizes");
       const qvScarcityEl = document.getElementById("qvScarcity");
+      const qvAddBagBtnEl = document.getElementById("qvAddBagBtn");
       const qvWaBtnEl = document.getElementById("qvWaBtn");
+
+      const cartTriggerEl = document.getElementById("cartTrigger");
+      const cartCountBadgeEl = document.getElementById("cartCountBadge");
+      const cartDrawerBackdropEl = document.getElementById("cartDrawerBackdrop");
+      const cartCloseBtnEl = document.getElementById("cartCloseBtn");
+      const cartItemsEl = document.getElementById("cartItemsContainer");
+      const cartFooterEl = document.getElementById("cartDrawerFooter");
+      const cartSubtotalEl = document.getElementById("cartSubtotalAmount");
+      const cartCheckoutBtnEl = document.getElementById("cartCheckoutBtn");
+      const cartCustomerNameEl = document.getElementById("cartCustomerName");
+      const cartDeliveryAddressEl = document.getElementById("cartDeliveryAddress");
+      const mobileBagBarEl = document.getElementById("mobileBagBar");
+      const mobileBagCountEl = document.getElementById("mobileBagCount");
+      const mobileBagTotalEl = document.getElementById("mobileBagTotal");
+      const mobileBagOpenBtnEl = document.getElementById("mobileBagOpenBtn");
+
+      const WISHLIST_STORAGE_KEY = "bye_fashions_wishlist_v1";
+      const BAG_STORAGE_KEY = "bye_fashions_bag_v1";
 
       const CATEGORY_ALIASES = {
         shirt: "shirts",
@@ -278,11 +407,376 @@
       let activeCategory = "All";
       let searchQuery = "";
       let sortMode = "featured";
+      let showSavedOnly = false;
       let liveProducts = [];
       let hasLoaded = false;
       const selectedSizesById = new Map();
+      let savedIds = loadSavedIds();
+      let bagItems = loadBagItems();
       let activeQuickViewProduct = null;
       let lastFocusedEl = null;
+
+      function loadSavedIds() {
+        try {
+          const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+        } catch {
+          return new Set();
+        }
+      }
+
+      function persistSavedIds() {
+        try {
+          localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify([...savedIds]));
+        } catch {
+          // Ignore storage quota errors
+        }
+        updateSavedBadge();
+      }
+
+      function updateSavedBadge() {
+        if (savedCountBadgeEl) {
+          savedCountBadgeEl.textContent = String(savedIds.size);
+        }
+        if (savedFilterBtnEl) {
+          savedFilterBtnEl.classList.toggle("is-active", showSavedOnly);
+          savedFilterBtnEl.setAttribute("aria-pressed", String(showSavedOnly));
+        }
+      }
+
+      function toggleWishlist(productId) {
+        if (savedIds.has(productId)) {
+          savedIds.delete(productId);
+        } else {
+          savedIds.add(productId);
+        }
+        persistSavedIds();
+        if (gridEl) {
+          const cardBtn = gridEl.querySelector(`.product-card[data-product-id="${CSS.escape(productId)}"] .wishlist-btn`);
+          if (cardBtn) {
+            const saved = savedIds.has(productId);
+            cardBtn.classList.toggle("is-saved", saved);
+            cardBtn.setAttribute("aria-pressed", String(saved));
+            cardBtn.setAttribute("aria-label", saved ? "Remove from saved fits" : "Save fit to wishlist");
+          }
+        }
+        if (showSavedOnly) {
+          renderProducts();
+        }
+      }
+
+      function loadBagItems() {
+        try {
+          const raw = localStorage.getItem(BAG_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter((item) => item && item.id && item.name && Number(item.qty) > 0);
+        } catch {
+          return [];
+        }
+      }
+
+      function persistBagItems() {
+        try {
+          localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(bagItems));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getMaxStockForSize(product, sizeLabel) {
+        if (!product) return null;
+        const sizes = extractAndSortSizes(product.sizes);
+        if (sizes.length === 0) return null;
+        const entry = sizes.find((s) => s.label === sizeLabel);
+        if (!entry || entry.count === null) return null;
+        return Math.max(0, entry.count);
+      }
+
+      function bagItemKey(productId, sizeLabel) {
+        return `${productId}__${sizeLabel || "STANDARD"}`;
+      }
+
+      function getFulfillmentMode() {
+        const checked = document.querySelector('input[name="fulfillmentMode"]:checked');
+        return checked ? checked.value : "Madanapalle Store Pickup";
+      }
+
+      function buildBagCheckoutUrl() {
+        const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
+        const mode = getFulfillmentMode();
+        const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
+        const deliveryArea = cartDeliveryAddressEl ? cartDeliveryAddressEl.value.trim() : "";
+
+        let total = 0;
+        const lines = bagItems.map((item, index) => {
+          const unit = numericPrice(item.price) || 0;
+          const lineTotal = unit * item.qty;
+          total += lineTotal;
+          const sizePart = item.size ? ` (Size: ${item.size})` : "";
+          return `${index + 1}. ${item.name}${sizePart} × ${item.qty} — ${formatPrice(lineTotal)}`;
+        });
+
+        const parts = [
+          "Hi BYE FASHIONS, I'd like to order from my Shopping Bag:",
+          "",
+          ...lines,
+          "",
+          `Total: ${formatPrice(total)}`,
+          `Fulfillment: ${mode}`
+        ];
+
+        if (customerName) parts.push(`Name: ${customerName}`);
+        if (deliveryArea) parts.push(`Area / Address: ${deliveryArea}`);
+
+        return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
+      }
+
+      function addToBag(product, selectedSize, triggerBtn) {
+        const sizes = extractAndSortSizes(product.sizes);
+        const allOut = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
+        if (allOut) return false;
+
+        const chosenSize = selectedSize || getDefaultSelectedSize(product.id, sizes) || "";
+        const maxStock = getMaxStockForSize(product, chosenSize);
+        if (maxStock === 0) return false;
+
+        const key = bagItemKey(product.id, chosenSize);
+        const existing = bagItems.find((item) => item.key === key);
+        const priceNum = numericPrice(product.price) || 0;
+
+        if (existing) {
+          if (maxStock !== null && existing.qty >= maxStock) {
+            if (triggerBtn) flashButtonLabel(triggerBtn, `Max ${maxStock} in stock`);
+            return false;
+          }
+          existing.qty += 1;
+          existing.price = priceNum;
+          existing.maxStock = maxStock;
+          existing.imageUrl = String(product.imageUrl || "").trim();
+        } else {
+          bagItems.push({
+            key,
+            id: product.id,
+            name: String(product.name || "Untitled Item").trim(),
+            category: String(product.category || "Menswear").trim(),
+            price: priceNum,
+            size: chosenSize,
+            qty: 1,
+            maxStock,
+            imageUrl: String(product.imageUrl || "").trim()
+          });
+        }
+
+        persistBagItems();
+        renderCart();
+        if (triggerBtn) flashButtonLabel(triggerBtn, "Added to Bag ✓");
+        return true;
+      }
+
+      function flashButtonLabel(btn, tempText) {
+        const original = btn.dataset.originalLabel || btn.textContent;
+        btn.dataset.originalLabel = original;
+        btn.textContent = tempText;
+        btn.classList.add("is-feedback");
+        clearTimeout(btn._feedbackTimer);
+        btn._feedbackTimer = setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove("is-feedback");
+        }, 1300);
+      }
+
+      function updateBagQty(key, delta) {
+        const item = bagItems.find((entry) => entry.key === key);
+        if (!item) return;
+
+        const liveProduct = liveProducts.find((p) => p.id === item.id);
+        const maxStock = liveProduct ? getMaxStockForSize(liveProduct, item.size) : item.maxStock;
+        const nextQty = item.qty + delta;
+
+        if (nextQty <= 0) {
+          bagItems = bagItems.filter((entry) => entry.key !== key);
+        } else if (maxStock !== null && maxStock !== undefined && nextQty > maxStock) {
+          item.qty = maxStock;
+        } else {
+          item.qty = nextQty;
+        }
+
+        persistBagItems();
+        renderCart();
+      }
+
+      function removeFromBag(key) {
+        bagItems = bagItems.filter((entry) => entry.key !== key);
+        persistBagItems();
+        renderCart();
+      }
+
+      function syncBagWithLiveProducts() {
+        let changed = false;
+        bagItems = bagItems.filter((item) => {
+          const live = liveProducts.find((p) => p.id === item.id);
+          if (!live) return true;
+          const livePrice = numericPrice(live.price);
+          if (livePrice !== null && livePrice !== item.price) {
+            item.price = livePrice;
+            changed = true;
+          }
+          const maxStock = getMaxStockForSize(live, item.size);
+          if (maxStock !== item.maxStock) {
+            item.maxStock = maxStock;
+            changed = true;
+          }
+          if (maxStock === 0) {
+            changed = true;
+            return false;
+          }
+          if (maxStock !== null && item.qty > maxStock) {
+            item.qty = maxStock;
+            changed = true;
+          }
+          return true;
+        });
+        if (changed) persistBagItems();
+        renderCart();
+      }
+
+      function openCartDrawer() {
+        if (!cartDrawerBackdropEl) return;
+        cartDrawerBackdropEl.classList.add("is-open");
+        cartDrawerBackdropEl.setAttribute("aria-hidden", "false");
+        if (cartTriggerEl) cartTriggerEl.setAttribute("aria-expanded", "true");
+        document.body.classList.add("modal-open");
+        if (cartCloseBtnEl) cartCloseBtnEl.focus();
+      }
+
+      function closeCartDrawer() {
+        if (!cartDrawerBackdropEl || !cartDrawerBackdropEl.classList.contains("is-open")) return;
+        cartDrawerBackdropEl.classList.remove("is-open");
+        cartDrawerBackdropEl.setAttribute("aria-hidden", "true");
+        if (cartTriggerEl) cartTriggerEl.setAttribute("aria-expanded", "false");
+        if (!qvModalEl || !qvModalEl.classList.contains("is-open")) {
+          document.body.classList.remove("modal-open");
+        }
+      }
+
+      function renderCart() {
+        const totalCount = bagItems.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = bagItems.reduce((sum, item) => sum + (numericPrice(item.price) || 0) * item.qty, 0);
+
+        if (cartCountBadgeEl) {
+          cartCountBadgeEl.textContent = String(totalCount);
+          cartCountBadgeEl.classList.toggle("is-nonempty", totalCount > 0);
+        }
+
+        if (mobileBagBarEl && mobileBagCountEl && mobileBagTotalEl) {
+          const hasItems = totalCount > 0;
+          mobileBagBarEl.classList.toggle("is-visible", hasItems);
+          mobileBagBarEl.setAttribute("aria-hidden", String(!hasItems));
+          document.body.classList.toggle("has-mobile-bag-bar", hasItems);
+          mobileBagCountEl.textContent = `${totalCount} ${totalCount === 1 ? "item" : "items"}`;
+          mobileBagTotalEl.textContent = formatPrice(subtotal);
+        }
+
+        if (!cartItemsEl || !cartFooterEl || !cartSubtotalEl || !cartCheckoutBtnEl) return;
+        cartItemsEl.innerHTML = "";
+
+        if (bagItems.length === 0) {
+          cartFooterEl.hidden = true;
+          const empty = document.createElement("div");
+          empty.className = "cart-empty-state";
+          const emptyTitle = document.createElement("p");
+          emptyTitle.textContent = "Your shopping bag is currently empty.";
+          const browseBtn = document.createElement("button");
+          browseBtn.type = "button";
+          browseBtn.className = "products-reset-btn";
+          browseBtn.textContent = "Explore Collections";
+          browseBtn.addEventListener("click", () => {
+            closeCartDrawer();
+            document.getElementById("collections")?.scrollIntoView({ behavior: "smooth" });
+          });
+          empty.append(emptyTitle, browseBtn);
+          cartItemsEl.appendChild(empty);
+          return;
+        }
+
+        cartFooterEl.hidden = false;
+        cartSubtotalEl.textContent = formatPrice(subtotal);
+        cartCheckoutBtnEl.href = buildBagCheckoutUrl();
+
+        const frag = document.createDocumentFragment();
+        for (const item of bagItems) {
+          const row = document.createElement("div");
+          row.className = "cart-item-row";
+
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "cart-item-thumb";
+          if (item.imageUrl) {
+            const img = document.createElement("img");
+            img.src = item.imageUrl;
+            img.alt = item.name;
+            img.loading = "lazy";
+            img.addEventListener("error", () => {
+              img.remove();
+              thumbWrap.textContent = "BF";
+            });
+            thumbWrap.appendChild(img);
+          } else {
+            thumbWrap.textContent = "BF";
+          }
+
+          const info = document.createElement("div");
+          info.className = "cart-item-info";
+
+          const itemTitle = document.createElement("div");
+          itemTitle.className = "cart-item-name";
+          itemTitle.textContent = item.name;
+
+          const itemMeta = document.createElement("div");
+          itemMeta.className = "cart-item-meta";
+          itemMeta.textContent = item.size
+            ? `Size: ${item.size} · ${formatPrice(item.price)}`
+            : formatPrice(item.price);
+
+          const controls = document.createElement("div");
+          controls.className = "cart-item-controls";
+
+          const qtyBox = document.createElement("div");
+          qtyBox.className = "cart-qty-stepper";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.setAttribute("aria-label", `Decrease quantity of ${item.name}`);
+          minusBtn.textContent = "−";
+          minusBtn.addEventListener("click", () => updateBagQty(item.key, -1));
+
+          const qtyVal = document.createElement("span");
+          qtyVal.textContent = String(item.qty);
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.setAttribute("aria-label", `Increase quantity of ${item.name}`);
+          plusBtn.textContent = "+";
+          const atMax = item.maxStock !== null && item.maxStock !== undefined && item.qty >= item.maxStock;
+          plusBtn.disabled = atMax;
+          plusBtn.addEventListener("click", () => updateBagQty(item.key, 1));
+
+          qtyBox.append(minusBtn, qtyVal, plusBtn);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "cart-remove-btn";
+          removeBtn.textContent = "Remove";
+          removeBtn.addEventListener("click", () => removeFromBag(item.key));
+
+          controls.append(qtyBox, removeBtn);
+          info.append(itemTitle, itemMeta, controls);
+          row.append(thumbWrap, info);
+          frag.appendChild(row);
+        }
+        cartItemsEl.appendChild(frag);
+      }
 
       function canonicalCategory(value) {
         const norm = String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
@@ -447,6 +941,19 @@
         }
 
         if (interactive) {
+          const wishBtn = document.createElement("button");
+          wishBtn.type = "button";
+          const isSaved = savedIds.has(product.id);
+          wishBtn.className = isSaved ? "wishlist-btn is-saved" : "wishlist-btn";
+          wishBtn.setAttribute("aria-pressed", String(isSaved));
+          wishBtn.setAttribute("aria-label", isSaved ? "Remove from saved fits" : "Save fit to wishlist");
+          wishBtn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+          wishBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleWishlist(product.id);
+          });
+          media.appendChild(wishBtn);
+
           const quickHint = document.createElement("span");
           quickHint.className = "product-quickview-hint";
           quickHint.textContent = "Quick View";
@@ -603,13 +1110,22 @@
         sizesWrap.className = "product-sizes";
         body.appendChild(sizesWrap);
 
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "product-card-actions";
+
+        const addBagBtn = document.createElement("button");
+        addBagBtn.type = "button";
+        addBagBtn.className = "product-bag-btn";
+        addBagBtn.textContent = allOutOfStock ? "Out of Stock" : "Add to Bag";
+        addBagBtn.disabled = allOutOfStock;
+
         const orderBtn = document.createElement("a");
         orderBtn.className = "product-wa-btn";
         orderBtn.target = "_blank";
         orderBtn.rel = "noopener noreferrer";
 
         const btnLabel = document.createElement("span");
-        btnLabel.textContent = "Order on WhatsApp";
+        btnLabel.textContent = "Quick Order";
 
         const btnArrow = document.createElement("span");
         btnArrow.className = "wa-btn-arrow";
@@ -617,7 +1133,8 @@
         btnArrow.textContent = "→";
 
         orderBtn.append(btnLabel, btnArrow);
-        body.appendChild(orderBtn);
+        actionsRow.append(addBagBtn, orderBtn);
+        body.appendChild(actionsRow);
 
         const updateCardWaLink = (chosenSize) => {
           orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize);
@@ -625,6 +1142,10 @@
 
         const initialSize = renderSizePicker(sizesWrap, scarcityEl, product, updateCardWaLink);
         updateCardWaLink(initialSize);
+
+        addBagBtn.addEventListener("click", () => {
+          addToBag(product, selectedSizesById.get(product.id), addBagBtn);
+        });
 
         card.append(media, body);
         return card;
@@ -654,6 +1175,8 @@
         const name = String(product.name || "Untitled Item").trim();
         const category = String(product.category || "Menswear").trim();
         const formattedPrice = formatPrice(product.price);
+        const sizes = extractAndSortSizes(product.sizes);
+        const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
 
         qvMediaEl.innerHTML = "";
         qvMediaEl.appendChild(createMediaElement(product, { interactive: false }));
@@ -662,13 +1185,21 @@
         qvTitleEl.textContent = name;
         qvPriceEl.textContent = formattedPrice;
 
-        const updateModalWa = (chosenSize) => {
+        const updateModalActions = (chosenSize) => {
           qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize);
           syncCardSelection(product);
         };
 
-        const initialSize = renderSizePicker(qvSizesEl, qvScarcityEl, product, updateModalWa);
+        const initialSize = renderSizePicker(qvSizesEl, qvScarcityEl, product, updateModalActions);
         qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, initialSize);
+
+        if (qvAddBagBtnEl) {
+          qvAddBagBtnEl.disabled = allOutOfStock;
+          qvAddBagBtnEl.textContent = allOutOfStock ? "Out of Stock" : "Add to Bag";
+          qvAddBagBtnEl.onclick = () => {
+            addToBag(product, selectedSizesById.get(product.id), qvAddBagBtnEl);
+          };
+        }
 
         qvModalEl.classList.add("is-open");
         qvModalEl.setAttribute("aria-hidden", "false");
@@ -680,7 +1211,9 @@
         if (!qvModalEl || !qvModalEl.classList.contains("is-open")) return;
         qvModalEl.classList.remove("is-open");
         qvModalEl.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("modal-open");
+        if (!cartDrawerBackdropEl || !cartDrawerBackdropEl.classList.contains("is-open")) {
+          document.body.classList.remove("modal-open");
+        }
         activeQuickViewProduct = null;
         if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
           lastFocusedEl.focus();
@@ -699,9 +1232,38 @@
         });
       }
 
+      if (cartTriggerEl) cartTriggerEl.addEventListener("click", openCartDrawer);
+      if (mobileBagOpenBtnEl) mobileBagOpenBtnEl.addEventListener("click", openCartDrawer);
+      if (cartCloseBtnEl) cartCloseBtnEl.addEventListener("click", closeCartDrawer);
+      if (cartDrawerBackdropEl) {
+        cartDrawerBackdropEl.addEventListener("click", (event) => {
+          if (event.target === cartDrawerBackdropEl) {
+            closeCartDrawer();
+          }
+        });
+      }
+
+      document.querySelectorAll('input[name="fulfillmentMode"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (cartCheckoutBtnEl && bagItems.length > 0) {
+            cartCheckoutBtnEl.href = buildBagCheckoutUrl();
+          }
+        });
+      });
+
+      [cartCustomerNameEl, cartDeliveryAddressEl].forEach((input) => {
+        if (!input) return;
+        input.addEventListener("input", () => {
+          if (cartCheckoutBtnEl && bagItems.length > 0) {
+            cartCheckoutBtnEl.href = buildBagCheckoutUrl();
+          }
+        });
+      });
+
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
           closeQuickView();
+          closeCartDrawer();
         }
       });
 
@@ -779,6 +1341,9 @@
         const term = searchQuery.trim().toLowerCase();
 
         const filtered = liveProducts.filter((product) => {
+          if (showSavedOnly && !savedIds.has(product.id)) {
+            return false;
+          }
           if (activeCategory !== "All" && canonicalCategory(product.category) !== targetCat) {
             return false;
           }
@@ -824,31 +1389,37 @@
 
         if (filtered.length === 0) {
           const hasSearch = searchQuery.trim().length > 0;
-          statusEl.textContent = hasSearch
-            ? `No matching products for "${searchQuery.trim()}"`
-            : activeCategory === "All"
-              ? "No active products listed right now."
-              : `No ${activeCategory} listed right now.`;
+          statusEl.textContent = showSavedOnly
+            ? "No saved outfits match your current filter."
+            : hasSearch
+              ? `No matching products for "${searchQuery.trim()}"`
+              : activeCategory === "All"
+                ? "No active products listed right now."
+                : `No ${activeCategory} listed right now.`;
 
           const empty = document.createElement("div");
           empty.className = "products-empty";
 
           const msg = document.createElement("p");
-          msg.textContent = hasSearch
-            ? "Try another product keyword, clear your search, or explore all collections."
-            : activeCategory === "All"
-              ? "New arrivals are being updated. Message us on WhatsApp for today's in-store stock."
-              : `We don't have active ${activeCategory} listed right now. Explore all collections or enquire on WhatsApp.`;
+          msg.textContent = showSavedOnly
+            ? "Tap the heart icon on any piece to save your favourite outfits here."
+            : hasSearch
+              ? "Try another product keyword, clear your search, or explore all collections."
+              : activeCategory === "All"
+                ? "New arrivals are being updated. Message us on WhatsApp for today's in-store stock."
+                : `We don't have active ${activeCategory} listed right now. Explore all collections or enquire on WhatsApp.`;
           empty.appendChild(msg);
 
-          if (activeCategory !== "All" || hasSearch) {
+          if (activeCategory !== "All" || hasSearch || showSavedOnly) {
             const resetBtn = document.createElement("button");
             resetBtn.type = "button";
             resetBtn.className = "products-reset-btn";
             resetBtn.textContent = "Reset Filters";
             resetBtn.addEventListener("click", () => {
               searchQuery = "";
+              showSavedOnly = false;
               if (searchInputEl) searchInputEl.value = "";
+              updateSavedBadge();
               setActiveCategory("All");
             });
             empty.appendChild(resetBtn);
@@ -912,6 +1483,16 @@
         });
       }
 
+      if (savedFilterBtnEl) {
+        savedFilterBtnEl.addEventListener("click", () => {
+          showSavedOnly = !showSavedOnly;
+          updateSavedBadge();
+          renderProducts();
+        });
+      }
+
+      updateSavedBadge();
+      renderCart();
       renderSkeletons();
 
       const productsQuery = query(
@@ -930,6 +1511,7 @@
               if (timeDiff !== 0) return timeDiff;
               return String(a.name || "").localeCompare(String(b.name || ""));
             });
+          syncBagWithLiveProducts();
           renderProducts();
           if (activeQuickViewProduct) {
             const refreshed = liveProducts.find((item) => item.id === activeQuickViewProduct.id);
