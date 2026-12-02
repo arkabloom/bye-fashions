@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <header class="site-header">
@@ -274,9 +274,18 @@
         </div>
         <div class="cart-customer-fields" id="cartCustomerFields">
           <input type="text" id="cartCustomerName" placeholder="Your Name (optional)" aria-label="Your Name">
+          <input type="text" id="cart-customer-town" placeholder="Town / City / Pincode (for delivery)" aria-label="Town, City, or Pincode for delivery">
+          <p class="cart-town-error" id="cartTownError" role="alert" hidden></p>
+        </div>
+        <div class="cart-policy-box" aria-label="Online Order Policy">
+          <ul>
+            <li>Prepaid Orders Only (No Cash on Delivery)</li>
+            <li>Chargeable Delivery (Shipping fee calculated by town/location)</li>
+            <li>No Return or Exchange</li>
+          </ul>
         </div>
         <div class="cart-subtotal-row">
-          <span>Subtotal</span>
+          <span class="cart-subtotal-label">Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
           <strong id="cartSubtotalAmount">₹0</strong>
         </div>
         <a class="cart-checkout-btn" id="cartCheckoutBtn" href="#" target="_blank" rel="noopener noreferrer">
@@ -353,6 +362,8 @@
       const cartSubtotalEl = document.getElementById("cartSubtotalAmount");
       const cartCheckoutBtnEl = document.getElementById("cartCheckoutBtn");
       const cartCustomerNameEl = document.getElementById("cartCustomerName");
+      const cartCustomerTownEl = document.getElementById("cart-customer-town");
+      const cartTownErrorEl = document.getElementById("cartTownError");
       const cartVisitStoreLinkEl = document.getElementById("cartVisitStoreLink");
       const mobileBagBarEl = document.getElementById("mobileBagBar");
       const mobileBagCountEl = document.getElementById("mobileBagCount");
@@ -491,6 +502,7 @@
       function buildBagCheckoutUrl() {
         const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
         const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
+        const customerTown = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
 
         let total = 0;
         const lines = bagItems.map((item) => {
@@ -504,10 +516,12 @@
         const parts = [
           "Hi BYE FASHIONS, I'd like to place an Online Order:",
           ...lines,
-          `Total: ${formatPrice(total)}`
+          `Subtotal: ${formatPrice(total)} (+ delivery charges)`
         ];
 
         if (customerName) parts.push(`Name: ${customerName}`);
+        if (customerTown) parts.push(`Town / City: ${customerTown}`);
+        parts.push("Note: Agreed to Prepaid Only, Chargeable Delivery & No Return/Exchange policy.");
 
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
       }
@@ -1230,11 +1244,42 @@
         });
       }
 
-      if (cartCustomerNameEl) {
-        cartCustomerNameEl.addEventListener("input", () => {
+      [cartCustomerNameEl, cartCustomerTownEl].forEach((input) => {
+        if (!input) return;
+        input.addEventListener("input", () => {
+          if (input === cartCustomerTownEl && cartCustomerTownEl.value.trim()) {
+            cartCustomerTownEl.classList.remove("is-invalid");
+            if (cartTownErrorEl) {
+              cartTownErrorEl.textContent = "";
+              cartTownErrorEl.hidden = true;
+            }
+          }
           if (cartCheckoutBtnEl && bagItems.length > 0) {
             cartCheckoutBtnEl.href = buildBagCheckoutUrl();
           }
+        });
+      });
+
+      if (cartCheckoutBtnEl) {
+        cartCheckoutBtnEl.addEventListener("click", (event) => {
+          if (bagItems.length === 0) {
+            event.preventDefault();
+            return;
+          }
+          const townVal = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
+          if (!townVal) {
+            event.preventDefault();
+            if (cartCustomerTownEl) {
+              cartCustomerTownEl.classList.add("is-invalid");
+              cartCustomerTownEl.focus();
+            }
+            if (cartTownErrorEl) {
+              cartTownErrorEl.textContent = "Please enter your town or city for delivery";
+              cartTownErrorEl.hidden = false;
+            }
+            return;
+          }
+          cartCheckoutBtnEl.href = buildBagCheckoutUrl();
         });
       }
 
