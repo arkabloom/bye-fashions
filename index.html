@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <header class="site-header">
@@ -581,14 +581,65 @@
           }));
       }
 
+      function getSizesListStock(sizesField) {
+        const entries = extractAndSortSizes(sizesField);
+        if (entries.length === 0) {
+          return { hasSizes: false, total: 0, hasUncounted: false };
+        }
+        let total = 0;
+        let hasUncounted = false;
+        for (const entry of entries) {
+          if (entry.count === null) {
+            hasUncounted = true;
+          } else if (entry.count > 0) {
+            total += entry.count;
+          }
+        }
+        return { hasSizes: true, total, hasUncounted };
+      }
+
+      function isColorOutOfStock(color, fallbackSizes) {
+        const source = color && color.sizes !== undefined ? color.sizes : fallbackSizes;
+        const info = getSizesListStock(source);
+        if (info.hasUncounted) return false;
+        return info.total <= 0;
+      }
+
+      function isProductOutOfStock(product) {
+        if (!product) return true;
+        const colors = getProductColors(product);
+        if (colors.length > 0) {
+          let total = 0;
+          let hasUncounted = false;
+          let anyHasSizes = false;
+          for (const color of colors) {
+            const info = getSizesListStock(color.sizes);
+            if (info.hasSizes) anyHasSizes = true;
+            if (info.hasUncounted) hasUncounted = true;
+            total += info.total;
+          }
+          if (hasUncounted) return false;
+          if (anyHasSizes) return total <= 0;
+        }
+        const topInfo = getSizesListStock(product.sizes);
+        if (topInfo.hasUncounted) return false;
+        if (!topInfo.hasSizes) {
+          if (typeof product.totalStock === "number") return product.totalStock <= 0;
+          if (typeof product.stockQty === "number") return product.stockQty <= 0;
+          return false;
+        }
+        return topInfo.total <= 0;
+      }
+
       function getActiveColor(product) {
         const colors = getProductColors(product);
         if (colors.length === 0) return null;
         const chosenName = selectedColorsById.get(product.id);
         const match = chosenName ? colors.find((c) => c.name === chosenName) : null;
-        if (match) return match;
-        selectedColorsById.set(product.id, colors[0].name);
-        return colors[0];
+        if (match && !isColorOutOfStock(match, product.sizes)) return match;
+        const firstAvailable = colors.find((c) => !isColorOutOfStock(c, product.sizes)) || colors[0];
+        selectedColorsById.set(product.id, firstAvailable.name);
+        return firstAvailable;
       }
 
       function getActiveImageUrl(product) {
@@ -701,7 +752,9 @@
       }
 
       function addToBag(product, selectedSize, triggerBtn) {
+        if (isProductOutOfStock(product)) return false;
         const activeColor = getActiveColor(product);
+        if (activeColor && isColorOutOfStock(activeColor, product.sizes)) return false;
         const colorName = activeColor ? activeColor.name : "";
         const colorHex = activeColor ? activeColor.hex : "";
         const activeImage = getActiveImageUrl(product);
@@ -1217,28 +1270,39 @@
         if (labelEl) labelEl.textContent = activeColor ? activeColor.name : "";
 
         for (const color of colors) {
-          const isSelected = activeColor && color.name === activeColor.name;
+          const colorOut = isColorOutOfStock(color, product.sizes);
+          const isSelected = !colorOut && activeColor && color.name === activeColor.name;
           const swatch = document.createElement("button");
           swatch.type = "button";
-          swatch.className = isSelected ? "color-swatch is-selected" : "color-swatch";
+          swatch.className = colorOut
+            ? "color-swatch is-out-of-stock"
+            : `color-swatch${isSelected ? " is-selected" : ""}`;
           swatch.style.setProperty("--swatch-hex", color.hex);
-          swatch.title = color.name;
           swatch.dataset.color = color.name;
-          swatch.setAttribute("aria-label", `Color: ${color.name}`);
-          swatch.setAttribute("aria-pressed", String(isSelected));
-          swatch.addEventListener("click", () => {
-            selectedColorsById.set(product.id, color.name);
-            activeColor = color;
-            if (labelEl) labelEl.textContent = color.name;
-            container.querySelectorAll(".color-swatch").forEach((btn) => {
-              const active = btn.dataset.color === color.name;
-              btn.classList.toggle("is-selected", active);
-              btn.setAttribute("aria-pressed", String(active));
+
+          if (colorOut) {
+            swatch.disabled = true;
+            swatch.setAttribute("aria-disabled", "true");
+            swatch.title = `${color.name} — Out of Stock`;
+            swatch.setAttribute("aria-label", `Color: ${color.name} Out of Stock`);
+          } else {
+            swatch.title = color.name;
+            swatch.setAttribute("aria-label", `Color: ${color.name}`);
+            swatch.setAttribute("aria-pressed", String(isSelected));
+            swatch.addEventListener("click", () => {
+              selectedColorsById.set(product.id, color.name);
+              activeColor = color;
+              if (labelEl) labelEl.textContent = color.name;
+              container.querySelectorAll(".color-swatch").forEach((btn) => {
+                const active = !btn.disabled && btn.dataset.color === color.name;
+                btn.classList.toggle("is-selected", active);
+                btn.setAttribute("aria-pressed", String(active));
+              });
+              if (typeof onColorChange === "function") {
+                onColorChange(color);
+              }
             });
-            if (typeof onColorChange === "function") {
-              onColorChange(color);
-            }
-          });
+          }
           container.appendChild(swatch);
         }
 
@@ -1290,6 +1354,7 @@
 
           if (isOut) {
             badge.disabled = true;
+            badge.setAttribute("aria-disabled", "true");
             const outText = document.createElement("span");
             outText.className = "size-oos-label";
             outText.textContent = "Out of Stock";
@@ -1745,6 +1810,9 @@
         const term = searchQuery.trim().toLowerCase();
 
         const filtered = liveProducts.filter((product) => {
+          if (isProductOutOfStock(product)) {
+            return false;
+          }
           if (showSavedOnly && !savedIds.has(product.id)) {
             return false;
           }
@@ -1910,6 +1978,7 @@
           hasLoaded = true;
           liveProducts = snapshot.docs
             .map((doc) => ({ id: doc.id, ...doc.data() }))
+            .filter((product) => !isProductOutOfStock(product))
             .sort((a, b) => {
               const timeDiff = getTimestampMs(b.createdAt || b.updatedAt) - getTimestampMs(a.createdAt || a.updatedAt);
               if (timeDiff !== 0) return timeDiff;
@@ -1923,6 +1992,7 @@
               openQuickView(refreshed, lastFocusedEl);
             } else {
               closeQuickView();
+              showToast("This item just sold out");
             }
           }
         },
