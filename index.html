@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="site-header">
@@ -54,7 +54,15 @@
       </div>
     </section>
 
-    <section class="ticker" aria-label="Brand promise"><span>SHARP LOOKS</span><i>✦</i><span>EVERYDAY STYLE</span><i>✦</i><span>NEW FINDS</span><i>✦</i><span>BYE FASHIONS</span></section>
+    <section class="assurance-strip" aria-label="Brand assurance">
+      <div class="section-inner assurance-inner">
+        <span>Curated Menswear</span>
+        <i aria-hidden="true">•</i>
+        <span>In-Store &amp; Pan-India Delivery</span>
+        <i aria-hidden="true">•</i>
+        <span>Instant WhatsApp Styling</span>
+      </div>
+    </section>
 
     <section class="section collections-section reveal-section" id="collections">
       <div class="section-inner">
@@ -62,7 +70,7 @@
           <div><p class="eyebrow">FIND YOUR EVERYDAY LOOK</p><h2>Explore Our <em>Collections</em></h2></div>
           <span class="section-index">01 / COLLECTIONS</span>
         </div>
-        <p class="section-intro">Browse live arrivals from our store inventory. Filter by category, check available sizes, and order directly on WhatsApp.</p>
+        <p class="section-intro">Browse live arrivals from our store inventory. Filter by category, pick your size, and order directly on WhatsApp.</p>
         <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Product categories">
           <button type="button" class="category-tab is-active" data-category="All" role="tab" aria-selected="true">All</button>
           <button type="button" class="category-tab" data-category="Shirts" role="tab" aria-selected="false">Shirts</button>
@@ -72,15 +80,29 @@
           <button type="button" class="category-tab" data-category="Jackets" role="tab" aria-selected="false">Jackets</button>
           <button type="button" class="category-tab" data-category="Accessories" role="tab" aria-selected="false">Accessories</button>
         </div>
+        <div class="collections-toolbar">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="productSearch" placeholder="Search products..." aria-label="Search products">
+          </div>
+          <div class="sort-field">
+            <label for="productSort">Sort</label>
+            <select id="productSort" aria-label="Sort products">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
         <div class="products-status" id="productsStatus" aria-live="polite">Loading live collections…</div>
         <div class="products-grid" id="productGrid"></div>
-        <div class="community-invite">
+        <div class="community-invite vip-drop-club">
           <div>
-            <span class="community-kicker">WHATSAPP COMMUNITY</span>
-            <h3>Join Our Arrivals &amp; Restock Group</h3>
-            <p>Get first access to fresh menswear drops, size restocks, and in-store exclusives directly on WhatsApp.</p>
+            <span class="community-kicker">EARLY COLLECTION ALERTS · MEMBERS ONLY</span>
+            <h3>BYE FASHIONS VIP Drop Club</h3>
+            <p>Get first access to fresh menswear drops, limited-run restocks, and private WhatsApp styling before items hit the floor.</p>
           </div>
-          <a class="community-button" data-link="whatsappGroup" href="https://chat.whatsapp.com/E4lYMnunEx90iemK81GIgt" target="_blank" rel="noopener noreferrer">JOIN WHATSAPP GROUP <span>↗</span></a>
+          <a class="community-button" data-link="whatsappGroup" href="https://chat.whatsapp.com/E4lYMnunEx90iemK81GIgt" target="_blank" rel="noopener noreferrer">JOIN VIP DROP CLUB <span>↗</span></a>
         </div>
       </div>
     </section>
@@ -112,7 +134,20 @@
           <div class="visit-detail-card"><small>CALL / WHATSAPP</small><a id="shopPhone" href="#"></a></div>
           <div class="visit-detail-card"><small>EMAIL</small><a id="shopEmail" href="#"></a></div>
           <div class="visit-detail-card visit-store-card"><small>STORE</small><span>BYE FASHIONS · MEN'S WEAR</span></div>
-          <div class="map-card"><span>📍</span><b>VISIT BYE FASHIONS</b><small>Madanapalle, Andhra Pradesh</small><a data-link="maps" href="#">OPEN SHARED MAP LINK ↗</a><a data-link="mapsSearch" href="#">SEARCH BYE FASHIONS ON MAPS ↗</a></div>
+          <div class="map-card">
+            <span>📍</span>
+            <b>VISIT BYE FASHIONS</b>
+            <small>Madanapalle, Andhra Pradesh</small>
+            <div class="map-embed-wrap">
+              <iframe
+                src="https://maps.google.com/maps?q=BYE%20FASHIONS%20Madanapalle%20Andhra%20Pradesh&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                title="BYE FASHIONS Madanapalle Store Location Map"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <a data-link="maps" href="#">OPEN SHARED MAP LINK ↗</a>
+            <a data-link="mapsSearch" href="#">SEARCH BYE FASHIONS ON MAPS ↗</a>
+          </div>
         </div>
       </div>
     </section>
@@ -144,6 +179,28 @@
     <div class="footer-links"><a href="#collections">Collections</a><a href="#videos">Videos</a><a href="#visit">Contact</a><a href="https://linktr.ee/byefashions" target="_blank" rel="noopener noreferrer">All Links</a></div>
     <small>© <span id="year"></span> BYE FASHIONS. All rights reserved.</small>
   </footer>
+  <div class="quick-view-backdrop" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle" aria-hidden="true">
+    <div class="quick-view-dialog">
+      <button type="button" class="quick-view-close" id="qvClose" aria-label="Close quick view">×</button>
+      <div class="quick-view-media" id="qvMedia"></div>
+      <div class="quick-view-body">
+        <span class="quick-view-category" id="qvCategory"></span>
+        <h3 class="quick-view-title" id="qvTitle"></h3>
+        <div class="quick-view-price" id="qvPrice"></div>
+        <div class="quick-view-sizes-block">
+          <div class="quick-view-sizes-head">
+            <span>Select Size</span>
+            <span class="size-scarcity" id="qvScarcity"></span>
+          </div>
+          <div class="product-sizes" id="qvSizes"></div>
+        </div>
+        <a class="product-wa-btn quick-view-wa-btn" id="qvWaBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <span>Order on WhatsApp</span>
+          <span class="wa-btn-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
   <a class="floating-whatsapp" data-link="whatsapp" href="#" aria-label="Chat on WhatsApp">☏</a>
   <script src="config.js"></script>
   <script src="script.js"></script>
@@ -171,8 +228,20 @@
       const db = getFirestore(app);
 
       const categoryTabsEl = document.getElementById("categoryTabs");
+      const searchInputEl = document.getElementById("productSearch");
+      const sortSelectEl = document.getElementById("productSort");
       const statusEl = document.getElementById("productsStatus");
       const gridEl = document.getElementById("productGrid");
+
+      const qvModalEl = document.getElementById("quickViewModal");
+      const qvCloseEl = document.getElementById("qvClose");
+      const qvMediaEl = document.getElementById("qvMedia");
+      const qvCategoryEl = document.getElementById("qvCategory");
+      const qvTitleEl = document.getElementById("qvTitle");
+      const qvPriceEl = document.getElementById("qvPrice");
+      const qvSizesEl = document.getElementById("qvSizes");
+      const qvScarcityEl = document.getElementById("qvScarcity");
+      const qvWaBtnEl = document.getElementById("qvWaBtn");
 
       const CATEGORY_ALIASES = {
         shirt: "shirts",
@@ -207,8 +276,13 @@
       ]);
 
       let activeCategory = "All";
+      let searchQuery = "";
+      let sortMode = "featured";
       let liveProducts = [];
       let hasLoaded = false;
+      const selectedSizesById = new Map();
+      let activeQuickViewProduct = null;
+      let lastFocusedEl = null;
 
       function canonicalCategory(value) {
         const norm = String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
@@ -224,6 +298,11 @@
           return "Enquire for price";
         }
         return "₹" + num.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      }
+
+      function numericPrice(value) {
+        const num = Number(value);
+        return Number.isFinite(num) ? num : null;
       }
 
       function sizeSortRank(label) {
@@ -284,9 +363,31 @@
         return Number.isFinite(parsed) ? parsed : 0;
       }
 
-      function buildWhatsAppOrderUrl(name, formattedPrice) {
+      function getDefaultSelectedSize(productId, sizes) {
+        const inStock = sizes.filter((s) => s.count === null || s.count > 0);
+        if (inStock.length === 0) return null;
+        const saved = selectedSizesById.get(productId);
+        if (saved && inStock.some((s) => s.label === saved)) {
+          return saved;
+        }
+        const firstAvailable = inStock[0].label;
+        selectedSizesById.set(productId, firstAvailable);
+        return firstAvailable;
+      }
+
+      function getScarcityText(entry) {
+        if (!entry || entry.count === null) return "";
+        if (entry.count === 1 || entry.count === 2) {
+          return `Only ${entry.count} left`;
+        }
+        return "";
+      }
+
+      function buildWhatsAppOrderUrl(name, formattedPrice, selectedSize) {
         const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
-        const message = `Hi BYE FASHIONS, I would like to order "${name}" (${formattedPrice}). Please share availability.`;
+        const message = selectedSize
+          ? `Hi BYE FASHIONS, I'd like to order ${name} (Size: ${selectedSize}) - ${formattedPrice}`
+          : `Hi BYE FASHIONS, I'd like to order ${name} - ${formattedPrice}. Please share size availability.`;
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`;
       }
 
@@ -306,17 +407,12 @@
         return fallback;
       }
 
-      function createProductCard(product) {
+      function createMediaElement(product, { interactive = true } = {}) {
         const name = String(product.name || "Untitled Item").trim();
         const category = String(product.category || "Menswear").trim();
-        const formattedPrice = formatPrice(product.price);
         const imageUrl = String(product.imageUrl || "").trim();
         const sizes = extractAndSortSizes(product.sizes);
         const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
-
-        const card = document.createElement("article");
-        card.className = "product-card";
-        if (allOutOfStock) card.classList.add("is-sold-out");
 
         const media = document.createElement("div");
         media.className = "product-media";
@@ -350,6 +446,120 @@
           media.appendChild(oosPill);
         }
 
+        if (interactive) {
+          const quickHint = document.createElement("span");
+          quickHint.className = "product-quickview-hint";
+          quickHint.textContent = "Quick View";
+          media.appendChild(quickHint);
+          media.setAttribute("role", "button");
+          media.tabIndex = 0;
+          media.setAttribute("aria-label", `Quick view ${name}`);
+          media.addEventListener("click", () => openQuickView(product, media));
+          media.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openQuickView(product, media);
+            }
+          });
+        }
+
+        return media;
+      }
+
+      function renderSizePicker(container, scarcityEl, product, onSelect) {
+        const productId = product.id;
+        const sizes = extractAndSortSizes(product.sizes);
+        let selectedSize = getDefaultSelectedSize(productId, sizes);
+
+        container.innerHTML = "";
+
+        const updateScarcityDisplay = (sizeLabel) => {
+          if (!scarcityEl) return;
+          const activeEntry = sizes.find((s) => s.label === sizeLabel);
+          const scarcityText = getScarcityText(activeEntry);
+          scarcityEl.textContent = scarcityText;
+          scarcityEl.classList.toggle("is-visible", Boolean(scarcityText));
+        };
+
+        if (sizes.length === 0) {
+          const note = document.createElement("span");
+          note.className = "size-empty-note";
+          note.textContent = "Check sizes on WhatsApp";
+          container.appendChild(note);
+          updateScarcityDisplay(null);
+          return null;
+        }
+
+        for (const entry of sizes) {
+          const isOut = entry.count !== null && entry.count <= 0;
+          const isSelected = !isOut && entry.label === selectedSize;
+          const scarcity = getScarcityText(entry);
+
+          const badge = document.createElement("button");
+          badge.type = "button";
+          badge.className = isOut
+            ? "size-badge is-out-of-stock"
+            : `size-badge is-selectable${isSelected ? " is-selected" : ""}`;
+          badge.dataset.size = entry.label;
+
+          const sizeLabel = document.createElement("span");
+          sizeLabel.className = "size-code";
+          sizeLabel.textContent = entry.label;
+          badge.appendChild(sizeLabel);
+
+          if (isOut) {
+            badge.disabled = true;
+            const outText = document.createElement("span");
+            outText.className = "size-oos-label";
+            outText.textContent = "Out of Stock";
+            badge.appendChild(outText);
+            badge.setAttribute("aria-label", `Size ${entry.label} Out of Stock`);
+          } else {
+            badge.setAttribute("aria-pressed", String(isSelected));
+            if (scarcity) {
+              const lowTag = document.createElement("span");
+              lowTag.className = "size-low-tag";
+              lowTag.textContent = scarcity;
+              badge.appendChild(lowTag);
+            }
+            if (entry.count !== null) {
+              badge.title = `${entry.label}: ${entry.count} in stock`;
+            }
+            badge.addEventListener("click", () => {
+              selectedSize = entry.label;
+              selectedSizesById.set(productId, selectedSize);
+              container.querySelectorAll(".size-badge.is-selectable").forEach((btn) => {
+                const active = btn.dataset.size === selectedSize;
+                btn.classList.toggle("is-selected", active);
+                btn.setAttribute("aria-pressed", String(active));
+              });
+              updateScarcityDisplay(selectedSize);
+              if (typeof onSelect === "function") {
+                onSelect(selectedSize);
+              }
+            });
+          }
+
+          container.appendChild(badge);
+        }
+
+        updateScarcityDisplay(selectedSize);
+        return selectedSize;
+      }
+
+      function createProductCard(product) {
+        const name = String(product.name || "Untitled Item").trim();
+        const formattedPrice = formatPrice(product.price);
+        const sizes = extractAndSortSizes(product.sizes);
+        const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
+
+        const card = document.createElement("article");
+        card.className = "product-card";
+        card.dataset.productId = product.id;
+        if (allOutOfStock) card.classList.add("is-sold-out");
+
+        const media = createMediaElement(product, { interactive: true });
+
         const body = document.createElement("div");
         body.className = "product-body";
 
@@ -359,6 +569,15 @@
         const title = document.createElement("h3");
         title.className = "product-name";
         title.textContent = name;
+        title.setAttribute("role", "button");
+        title.tabIndex = 0;
+        title.addEventListener("click", () => openQuickView(product, title));
+        title.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openQuickView(product, title);
+          }
+        });
 
         const price = document.createElement("div");
         price.className = "product-price";
@@ -367,42 +586,25 @@
         header.append(title, price);
         body.appendChild(header);
 
+        const sizesHeader = document.createElement("div");
+        sizesHeader.className = "product-sizes-meta";
+
+        const sizesLabel = document.createElement("span");
+        sizesLabel.className = "product-sizes-label";
+        sizesLabel.textContent = sizes.length > 0 ? "Select Size" : "Sizing";
+
+        const scarcityEl = document.createElement("span");
+        scarcityEl.className = "size-scarcity";
+
+        sizesHeader.append(sizesLabel, scarcityEl);
+        body.appendChild(sizesHeader);
+
         const sizesWrap = document.createElement("div");
         sizesWrap.className = "product-sizes";
-        if (sizes.length > 0) {
-          for (const entry of sizes) {
-            const isOut = entry.count !== null && entry.count <= 0;
-            const badge = document.createElement("span");
-            badge.className = isOut ? "size-badge is-out-of-stock" : "size-badge";
-
-            const sizeLabel = document.createElement("span");
-            sizeLabel.className = "size-code";
-            sizeLabel.textContent = entry.label;
-            badge.appendChild(sizeLabel);
-
-            if (isOut) {
-              const outText = document.createElement("span");
-              outText.className = "size-oos-label";
-              outText.textContent = "Out of Stock";
-              badge.appendChild(outText);
-              badge.setAttribute("aria-label", `Size ${entry.label} Out of Stock`);
-            } else if (entry.count !== null) {
-              badge.title = `${entry.label}: ${entry.count} in stock`;
-            }
-
-            sizesWrap.appendChild(badge);
-          }
-        } else {
-          const note = document.createElement("span");
-          note.className = "size-empty-note";
-          note.textContent = "Check sizes on WhatsApp";
-          sizesWrap.appendChild(note);
-        }
         body.appendChild(sizesWrap);
 
         const orderBtn = document.createElement("a");
         orderBtn.className = "product-wa-btn";
-        orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice);
         orderBtn.target = "_blank";
         orderBtn.rel = "noopener noreferrer";
 
@@ -417,8 +619,119 @@
         orderBtn.append(btnLabel, btnArrow);
         body.appendChild(orderBtn);
 
+        const updateCardWaLink = (chosenSize) => {
+          orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize);
+        };
+
+        const initialSize = renderSizePicker(sizesWrap, scarcityEl, product, updateCardWaLink);
+        updateCardWaLink(initialSize);
+
         card.append(media, body);
         return card;
+      }
+
+      function syncCardSelection(product) {
+        const card = gridEl && gridEl.querySelector(`.product-card[data-product-id="${CSS.escape(product.id)}"]`);
+        if (!card) return;
+        const name = String(product.name || "Untitled Item").trim();
+        const formattedPrice = formatPrice(product.price);
+        const sizesWrap = card.querySelector(".product-sizes");
+        const scarcityEl = card.querySelector(".size-scarcity");
+        const waBtn = card.querySelector(".product-wa-btn");
+        if (!sizesWrap || !waBtn) return;
+
+        const chosen = renderSizePicker(sizesWrap, scarcityEl, product, (nextSize) => {
+          waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize);
+        });
+        waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosen);
+      }
+
+      function openQuickView(product, triggerEl) {
+        if (!qvModalEl || !qvMediaEl || !qvTitleEl || !qvPriceEl || !qvSizesEl || !qvWaBtnEl) return;
+        activeQuickViewProduct = product;
+        lastFocusedEl = triggerEl || document.activeElement;
+
+        const name = String(product.name || "Untitled Item").trim();
+        const category = String(product.category || "Menswear").trim();
+        const formattedPrice = formatPrice(product.price);
+
+        qvMediaEl.innerHTML = "";
+        qvMediaEl.appendChild(createMediaElement(product, { interactive: false }));
+
+        if (qvCategoryEl) qvCategoryEl.textContent = category;
+        qvTitleEl.textContent = name;
+        qvPriceEl.textContent = formattedPrice;
+
+        const updateModalWa = (chosenSize) => {
+          qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize);
+          syncCardSelection(product);
+        };
+
+        const initialSize = renderSizePicker(qvSizesEl, qvScarcityEl, product, updateModalWa);
+        qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, initialSize);
+
+        qvModalEl.classList.add("is-open");
+        qvModalEl.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        if (qvCloseEl) qvCloseEl.focus();
+      }
+
+      function closeQuickView() {
+        if (!qvModalEl || !qvModalEl.classList.contains("is-open")) return;
+        qvModalEl.classList.remove("is-open");
+        qvModalEl.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        activeQuickViewProduct = null;
+        if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+          lastFocusedEl.focus();
+        }
+      }
+
+      if (qvCloseEl) {
+        qvCloseEl.addEventListener("click", closeQuickView);
+      }
+
+      if (qvModalEl) {
+        qvModalEl.addEventListener("click", (event) => {
+          if (event.target === qvModalEl) {
+            closeQuickView();
+          }
+        });
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeQuickView();
+        }
+      });
+
+      function renderSkeletons() {
+        if (!gridEl || !statusEl) return;
+        statusEl.textContent = "Loading live collections…";
+        gridEl.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < 3; i += 1) {
+          const skel = document.createElement("div");
+          skel.className = "skeleton-card";
+          skel.setAttribute("aria-hidden", "true");
+          skel.innerHTML = `
+            <div class="skeleton-media"></div>
+            <div class="skeleton-body">
+              <div class="skeleton-row">
+                <div class="skeleton-line skeleton-title"></div>
+                <div class="skeleton-line skeleton-price"></div>
+              </div>
+              <div class="skeleton-pills">
+                <span class="skeleton-pill"></span>
+                <span class="skeleton-pill"></span>
+                <span class="skeleton-pill"></span>
+              </div>
+              <div class="skeleton-btn"></div>
+            </div>
+          `;
+          fragment.appendChild(skel);
+        }
+        gridEl.appendChild(fragment);
       }
 
       const revealObserver = ("IntersectionObserver" in window)
@@ -461,37 +774,83 @@
         renderProducts();
       }
 
+      function getFilteredAndSortedProducts() {
+        const targetCat = canonicalCategory(activeCategory);
+        const term = searchQuery.trim().toLowerCase();
+
+        const filtered = liveProducts.filter((product) => {
+          if (activeCategory !== "All" && canonicalCategory(product.category) !== targetCat) {
+            return false;
+          }
+          if (term) {
+            const haystack = `${product.name || ""} ${product.category || ""}`.toLowerCase();
+            if (!haystack.includes(term)) return false;
+          }
+          return true;
+        });
+
+        if (sortMode === "price-asc") {
+          return [...filtered].sort((a, b) => {
+            const pA = numericPrice(a.price);
+            const pB = numericPrice(b.price);
+            if (pA === null && pB === null) return 0;
+            if (pA === null) return 1;
+            if (pB === null) return -1;
+            return pA - pB;
+          });
+        }
+
+        if (sortMode === "price-desc") {
+          return [...filtered].sort((a, b) => {
+            const pA = numericPrice(a.price);
+            const pB = numericPrice(b.price);
+            if (pA === null && pB === null) return 0;
+            if (pA === null) return 1;
+            if (pB === null) return -1;
+            return pB - pA;
+          });
+        }
+
+        return filtered;
+      }
+
       function renderProducts() {
         if (!gridEl || !statusEl) return;
         if (!hasLoaded) return;
 
-        const targetCat = canonicalCategory(activeCategory);
-        const filtered = activeCategory === "All"
-          ? liveProducts
-          : liveProducts.filter((p) => canonicalCategory(p.category) === targetCat);
+        const filtered = getFilteredAndSortedProducts();
 
         gridEl.innerHTML = "";
 
         if (filtered.length === 0) {
-          statusEl.textContent = activeCategory === "All"
-            ? "No active products listed right now."
-            : `No ${activeCategory} listed right now.`;
+          const hasSearch = searchQuery.trim().length > 0;
+          statusEl.textContent = hasSearch
+            ? `No matching products for "${searchQuery.trim()}"`
+            : activeCategory === "All"
+              ? "No active products listed right now."
+              : `No ${activeCategory} listed right now.`;
 
           const empty = document.createElement("div");
           empty.className = "products-empty";
 
           const msg = document.createElement("p");
-          msg.textContent = activeCategory === "All"
-            ? "New arrivals are being updated. Message us on WhatsApp for today's in-store stock."
-            : `We don't have active ${activeCategory} listed right now. Explore all collections or enquire on WhatsApp.`;
+          msg.textContent = hasSearch
+            ? "Try another product keyword, clear your search, or explore all collections."
+            : activeCategory === "All"
+              ? "New arrivals are being updated. Message us on WhatsApp for today's in-store stock."
+              : `We don't have active ${activeCategory} listed right now. Explore all collections or enquire on WhatsApp.`;
           empty.appendChild(msg);
 
-          if (activeCategory !== "All") {
+          if (activeCategory !== "All" || hasSearch) {
             const resetBtn = document.createElement("button");
             resetBtn.type = "button";
             resetBtn.className = "products-reset-btn";
-            resetBtn.textContent = "View All Collections";
-            resetBtn.addEventListener("click", () => setActiveCategory("All"));
+            resetBtn.textContent = "Reset Filters";
+            resetBtn.addEventListener("click", () => {
+              searchQuery = "";
+              if (searchInputEl) searchInputEl.value = "";
+              setActiveCategory("All");
+            });
             empty.appendChild(resetBtn);
           }
 
@@ -539,6 +898,22 @@
         });
       }
 
+      if (searchInputEl) {
+        searchInputEl.addEventListener("input", (event) => {
+          searchQuery = event.target.value || "";
+          renderProducts();
+        });
+      }
+
+      if (sortSelectEl) {
+        sortSelectEl.addEventListener("change", (event) => {
+          sortMode = event.target.value || "featured";
+          renderProducts();
+        });
+      }
+
+      renderSkeletons();
+
       const productsQuery = query(
         collection(db, "products"),
         where("active", "==", true)
@@ -556,6 +931,14 @@
               return String(a.name || "").localeCompare(String(b.name || ""));
             });
           renderProducts();
+          if (activeQuickViewProduct) {
+            const refreshed = liveProducts.find((item) => item.id === activeQuickViewProduct.id);
+            if (refreshed) {
+              openQuickView(refreshed, lastFocusedEl);
+            } else {
+              closeQuickView();
+            }
+          }
         },
         (error) => {
           console.error("Firestore products listener error:", error);
