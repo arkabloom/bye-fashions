@@ -1639,58 +1639,40 @@ body.modal-open {
   gap: 14px;
 }
 
-.cart-section-label {
-  display: block;
+.cart-online-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid rgba(184, 147, 82, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cart-online-kicker {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-muted);
-  margin-bottom: 8px;
+  color: var(--gold);
 }
 
-.fulfillment-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+.cart-visit-link {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  transition: color 0.25s var(--ease);
 }
 
-.fulfillment-option {
-  position: relative;
-  cursor: pointer;
-}
-
-.fulfillment-option input {
-  position: absolute;
-  opacity: 0;
-}
-
-.fulfillment-option span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 10px 8px;
-  border-radius: 10px;
-  border: 1px solid rgba(20, 20, 20, 0.14);
-  background: var(--bg);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.3;
-  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
-}
-
-.fulfillment-option input:checked + span {
-  background: var(--panel);
-  color: var(--bg);
-  border-color: var(--gold);
+.cart-visit-link:hover {
+  color: var(--gold);
 }
 
 .cart-customer-fields {
   display: grid;
   grid-template-columns: 1fr;
   gap: 8px;
-  margin-top: 10px;
 }
 
 .cart-customer-fields input {

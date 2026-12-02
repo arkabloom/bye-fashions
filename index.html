@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header class="site-header">
@@ -67,9 +67,9 @@
       <div class="section-inner assurance-inner">
         <span>Curated Menswear</span>
         <i aria-hidden="true">•</i>
-        <span>In-Store &amp; Pan-India Delivery</span>
+        <span>Online Orders via WhatsApp</span>
         <i aria-hidden="true">•</i>
-        <span>Instant WhatsApp Styling</span>
+        <span>Visit Our Madanapalle Store</span>
       </div>
     </section>
 
@@ -268,22 +268,12 @@
       </div>
       <div class="cart-drawer-items" id="cartItemsContainer"></div>
       <div class="cart-drawer-footer" id="cartDrawerFooter">
-        <div class="cart-fulfillment">
-          <span class="cart-section-label">Fulfillment Method</span>
-          <div class="fulfillment-options" role="radiogroup" aria-label="Fulfillment Method">
-            <label class="fulfillment-option">
-              <input type="radio" name="fulfillmentMode" value="Madanapalle Store Pickup" checked>
-              <span>Madanapalle Store Pickup</span>
-            </label>
-            <label class="fulfillment-option">
-              <input type="radio" name="fulfillmentMode" value="Home Delivery">
-              <span>Home Delivery</span>
-            </label>
-          </div>
-          <div class="cart-customer-fields" id="cartCustomerFields">
-            <input type="text" id="cartCustomerName" placeholder="Your Name (optional)" aria-label="Your Name">
-            <input type="text" id="cartDeliveryAddress" placeholder="Delivery Area / Address (optional)" aria-label="Delivery Area or Address">
-          </div>
+        <div class="cart-online-banner">
+          <span class="cart-online-kicker">ONLINE ORDER VIA WHATSAPP</span>
+          <a class="cart-visit-link" id="cartVisitStoreLink" href="#visit">Want to try it on first? Visit our Madanapalle store in person →</a>
+        </div>
+        <div class="cart-customer-fields" id="cartCustomerFields">
+          <input type="text" id="cartCustomerName" placeholder="Your Name (optional)" aria-label="Your Name">
         </div>
         <div class="cart-subtotal-row">
           <span>Subtotal</span>
@@ -363,7 +353,7 @@
       const cartSubtotalEl = document.getElementById("cartSubtotalAmount");
       const cartCheckoutBtnEl = document.getElementById("cartCheckoutBtn");
       const cartCustomerNameEl = document.getElementById("cartCustomerName");
-      const cartDeliveryAddressEl = document.getElementById("cartDeliveryAddress");
+      const cartVisitStoreLinkEl = document.getElementById("cartVisitStoreLink");
       const mobileBagBarEl = document.getElementById("mobileBagBar");
       const mobileBagCountEl = document.getElementById("mobileBagCount");
       const mobileBagTotalEl = document.getElementById("mobileBagTotal");
@@ -498,37 +488,26 @@
         return `${productId}__${sizeLabel || "STANDARD"}`;
       }
 
-      function getFulfillmentMode() {
-        const checked = document.querySelector('input[name="fulfillmentMode"]:checked');
-        return checked ? checked.value : "Madanapalle Store Pickup";
-      }
-
       function buildBagCheckoutUrl() {
         const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
-        const mode = getFulfillmentMode();
         const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
-        const deliveryArea = cartDeliveryAddressEl ? cartDeliveryAddressEl.value.trim() : "";
 
         let total = 0;
-        const lines = bagItems.map((item, index) => {
+        const lines = bagItems.map((item) => {
           const unit = numericPrice(item.price) || 0;
           const lineTotal = unit * item.qty;
           total += lineTotal;
           const sizePart = item.size ? ` (Size: ${item.size})` : "";
-          return `${index + 1}. ${item.name}${sizePart} × ${item.qty} — ${formatPrice(lineTotal)}`;
+          return `• ${item.name}${sizePart} × ${item.qty} — ${formatPrice(lineTotal)}`;
         });
 
         const parts = [
-          "Hi BYE FASHIONS, I'd like to order from my Shopping Bag:",
-          "",
+          "Hi BYE FASHIONS, I'd like to place an Online Order:",
           ...lines,
-          "",
-          `Total: ${formatPrice(total)}`,
-          `Fulfillment: ${mode}`
+          `Total: ${formatPrice(total)}`
         ];
 
         if (customerName) parts.push(`Name: ${customerName}`);
-        if (deliveryArea) parts.push(`Area / Address: ${deliveryArea}`);
 
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
       }
@@ -1243,22 +1222,21 @@
         });
       }
 
-      document.querySelectorAll('input[name="fulfillmentMode"]').forEach((radio) => {
-        radio.addEventListener("change", () => {
-          if (cartCheckoutBtnEl && bagItems.length > 0) {
-            cartCheckoutBtnEl.href = buildBagCheckoutUrl();
-          }
+      if (cartVisitStoreLinkEl) {
+        cartVisitStoreLinkEl.addEventListener("click", (event) => {
+          event.preventDefault();
+          closeCartDrawer();
+          document.getElementById("visit")?.scrollIntoView({ behavior: "smooth" });
         });
-      });
+      }
 
-      [cartCustomerNameEl, cartDeliveryAddressEl].forEach((input) => {
-        if (!input) return;
-        input.addEventListener("input", () => {
+      if (cartCustomerNameEl) {
+        cartCustomerNameEl.addEventListener("input", () => {
           if (cartCheckoutBtnEl && bagItems.length > 0) {
             cartCheckoutBtnEl.href = buildBagCheckoutUrl();
           }
         });
-      });
+      }
 
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
