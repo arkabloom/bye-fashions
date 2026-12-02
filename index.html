@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header class="site-header">
@@ -49,10 +49,10 @@
         <div class="hero-copy">
           <p class="eyebrow">MEN'S WEAR · MADANAPALLE</p>
           <h1>Your next<br><span>favourite fit</span><br>is waiting.</h1>
-          <p class="hero-sub" id="heroAddress"></p>
+          <p class="hero-sub">Tailored street &amp; smart-casual essentials crafted for modern everyday wear.</p>
           <div class="hero-actions">
-            <a class="button button-gold" data-link="maps" href="#">Get Directions <span class="btn-arrow">↗</span></a>
-            <a class="button button-outline" href="#collections">Explore Collections</a>
+            <a class="button button-gold" href="#collections">Explore Collections <span class="btn-arrow">→</span></a>
+            <a class="button button-outline" href="#visit">Visit Store</a>
           </div>
           <div class="hero-note"><span class="gold-dot"></span> BEYOND YOUR EXPECTATIONS</div>
         </div>
@@ -64,12 +64,14 @@
     </section>
 
     <section class="assurance-strip" aria-label="Brand assurance">
-      <div class="section-inner assurance-inner">
-        <span>Curated Menswear</span>
+      <div class="assurance-track">
+        <span>CURATED MENSWEAR</span>
         <i aria-hidden="true">•</i>
-        <span>Online Orders via WhatsApp</span>
+        <span>COLOR-VERIFIED DROPS</span>
         <i aria-hidden="true">•</i>
-        <span>Visit Our Madanapalle Store</span>
+        <span>PREPAID WHATSAPP ORDERS</span>
+        <i aria-hidden="true">•</i>
+        <span>MADANAPALLE FLAGSHIP</span>
       </div>
     </section>
 
@@ -200,9 +202,20 @@
       <button type="button" class="quick-view-close" id="qvClose" aria-label="Close quick view">×</button>
       <div class="quick-view-media" id="qvMedia"></div>
       <div class="quick-view-body">
-        <span class="quick-view-category" id="qvCategory"></span>
+        <div class="quick-view-top-row">
+          <span class="quick-view-category" id="qvCategory"></span>
+          <button type="button" class="share-btn quick-view-share-btn" id="qvShareBtn" aria-label="Share this outfit" title="Share outfit">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
+        </div>
         <h3 class="quick-view-title" id="qvTitle"></h3>
         <div class="quick-view-price" id="qvPrice"></div>
+        <div class="quick-view-colors-block" id="qvColorsBlock" hidden>
+          <div class="quick-view-sizes-head">
+            <span>Color: <strong id="qvSelectedColorName"></strong></span>
+          </div>
+          <div class="product-colors" id="qvColors"></div>
+        </div>
         <div class="quick-view-sizes-block">
           <div class="quick-view-sizes-head">
             <span>Select Size</span>
@@ -304,6 +317,8 @@
     <button type="button" class="mobile-bag-btn" id="mobileBagOpenBtn">View Bag →</button>
   </div>
 
+  <div class="toast-banner" id="toastNotification" role="status" aria-live="polite"></div>
+
   <a class="floating-whatsapp" data-link="whatsapp" href="#" aria-label="Chat on WhatsApp">
     <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true">
       <path d="M16.04 3C8.86 3 3.04 8.78 3.04 15.91c0 2.55.75 4.93 2.04 6.94L3.74 28.5l5.82-1.52a13.02 13.02 0 0 0 6.48 1.72h.01c7.18 0 13-5.78 13-12.91C29.05 8.78 23.22 3 16.04 3Zm7.57 18.23c-.32.9-1.85 1.72-2.56 1.83-.66.1-1.5.14-2.42-.15-.56-.18-1.28-.42-2.2-.82-3.87-1.66-6.39-5.54-6.58-5.8-.19-.26-1.57-2.08-1.57-3.97s.99-2.81 1.34-3.2c.35-.39.77-.49 1.03-.49.26 0 .51 0 .74.01.24.01.56-.09.87.66.32.77 1.09 2.66 1.19 2.85.1.19.16.42.03.68-.13.26-.19.42-.39.65-.19.23-.41.51-.58.68-.19.19-.39.4-.17.78.22.39.99 1.62 2.13 2.63 1.46 1.29 2.69 1.69 3.08 1.88.39.19.61.16.84-.1.23-.26.97-1.13 1.23-1.52.26-.39.51-.32.87-.19.35.13 2.25 1.06 2.64 1.25.39.19.64.29.74.45.1.16.1.94-.22 1.84Z"/>
@@ -318,7 +333,9 @@
         collection,
         query,
         where,
-        onSnapshot
+        onSnapshot,
+        addDoc,
+        serverTimestamp
       } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
       const firebaseConfig = {
@@ -348,10 +365,15 @@
       const qvCategoryEl = document.getElementById("qvCategory");
       const qvTitleEl = document.getElementById("qvTitle");
       const qvPriceEl = document.getElementById("qvPrice");
+      const qvColorsBlockEl = document.getElementById("qvColorsBlock");
+      const qvSelectedColorNameEl = document.getElementById("qvSelectedColorName");
+      const qvColorsEl = document.getElementById("qvColors");
+      const qvShareBtnEl = document.getElementById("qvShareBtn");
       const qvSizesEl = document.getElementById("qvSizes");
       const qvScarcityEl = document.getElementById("qvScarcity");
       const qvAddBagBtnEl = document.getElementById("qvAddBagBtn");
       const qvWaBtnEl = document.getElementById("qvWaBtn");
+      const toastEl = document.getElementById("toastNotification");
 
       const cartTriggerEl = document.getElementById("cartTrigger");
       const cartCountBadgeEl = document.getElementById("cartCountBadge");
@@ -412,10 +434,69 @@
       let liveProducts = [];
       let hasLoaded = false;
       const selectedSizesById = new Map();
+      const selectedColorsById = new Map();
       let savedIds = loadSavedIds();
       let bagItems = loadBagItems();
       let activeQuickViewProduct = null;
       let lastFocusedEl = null;
+
+      function showToast(message) {
+        if (!toastEl || !message) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastEl._hideTimer);
+        toastEl._hideTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      async function shareProduct(product) {
+        const name = String(product.name || "Untitled Item").trim();
+        const formattedPrice = formatPrice(product.price);
+        const activeColor = getActiveColor(product);
+        const colorPart = activeColor ? ` in ${activeColor.name}` : "";
+        const shareText = `Check out ${name}${colorPart} (${formattedPrice}) at BYE FASHIONS, Madanapalle`;
+        const shareUrl = window.location.href.split("#")[0] + "#collections";
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: `${name} — BYE FASHIONS`,
+              text: shareText,
+              url: shareUrl
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+
+        const clipboardPayload = `${shareText}\n${shareUrl}`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(clipboardPayload);
+            showToast("Outfit details copied to share on WhatsApp!");
+            return;
+          }
+        } catch {
+          // Fallback below
+        }
+
+        const tmp = document.createElement("textarea");
+        tmp.value = clipboardPayload;
+        tmp.setAttribute("readonly", "");
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+          document.execCommand("copy");
+          showToast("Outfit details copied to share on WhatsApp!");
+        } catch {
+          showToast("Share link ready: " + shareUrl);
+        }
+        tmp.remove();
+      }
 
       function loadSavedIds() {
         try {
@@ -486,20 +567,76 @@
         }
       }
 
-      function getMaxStockForSize(product, sizeLabel) {
+      function getProductColors(product) {
+        if (!product || !Array.isArray(product.colors) || product.colors.length === 0) {
+          return [];
+        }
+        return product.colors
+          .filter((c) => c && typeof c === "object")
+          .map((c) => ({
+            name: String(c.name || "Classic").trim(),
+            hex: String(c.hex || "#181818").trim(),
+            imageUrl: String(c.imageUrl || product.imageUrl || "").trim(),
+            sizes: c.sizes !== undefined ? c.sizes : product.sizes
+          }));
+      }
+
+      function getActiveColor(product) {
+        const colors = getProductColors(product);
+        if (colors.length === 0) return null;
+        const chosenName = selectedColorsById.get(product.id);
+        const match = chosenName ? colors.find((c) => c.name === chosenName) : null;
+        if (match) return match;
+        selectedColorsById.set(product.id, colors[0].name);
+        return colors[0];
+      }
+
+      function getActiveImageUrl(product) {
+        const activeColor = getActiveColor(product);
+        if (activeColor && activeColor.imageUrl) return activeColor.imageUrl;
+        return String((product && product.imageUrl) || "").trim();
+      }
+
+      function getActiveSizesField(product) {
+        const activeColor = getActiveColor(product);
+        return activeColor ? activeColor.sizes : (product && product.sizes);
+      }
+
+      function sizeSelectionKey(productId, colorName) {
+        return colorName ? `${productId}::${colorName}` : productId;
+      }
+
+      function getMaxStockForSize(product, sizeLabel, colorName = "") {
         if (!product) return null;
-        const sizes = extractAndSortSizes(product.sizes);
+        const colors = getProductColors(product);
+        let sizesSource = product.sizes;
+        if (colors.length > 0) {
+          const matchedColor = colorName
+            ? colors.find((c) => c.name === colorName)
+            : getActiveColor(product);
+          sizesSource = matchedColor ? matchedColor.sizes : product.sizes;
+        }
+        const sizes = extractAndSortSizes(sizesSource);
         if (sizes.length === 0) return null;
         const entry = sizes.find((s) => s.label === sizeLabel);
         if (!entry || entry.count === null) return null;
         return Math.max(0, entry.count);
       }
 
-      function bagItemKey(productId, sizeLabel) {
-        return `${productId}__${sizeLabel || "STANDARD"}`;
+      function bagItemKey(productId, sizeLabel, colorName) {
+        return `${productId}__${colorName || "DEFAULT"}__${sizeLabel || "STANDARD"}`;
       }
 
-      function buildBagCheckoutUrl() {
+      function generateOrderId() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let suffix = "";
+        for (let i = 0; i < 4; i += 1) {
+          suffix += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return `BYE-${suffix}`;
+      }
+
+      function buildBagCheckoutUrl(orderId) {
         const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
         const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
         const customerTown = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
@@ -509,15 +646,22 @@
           const unit = numericPrice(item.price) || 0;
           const lineTotal = unit * item.qty;
           total += lineTotal;
-          const sizePart = item.size ? ` (Size: ${item.size})` : "";
-          return `• ${item.name}${sizePart} × ${item.qty} — ${formatPrice(lineTotal)}`;
+          const details = [];
+          if (item.size) details.push(`Size: ${item.size}`);
+          if (item.color) details.push(`Color: ${item.color}`);
+          const detailStr = details.length > 0 ? ` (${details.join(" • ")})` : "";
+          return `• ${item.name}${detailStr} × ${item.qty} — ${formatPrice(lineTotal)}`;
         });
 
-        const parts = [
+        const parts = [];
+        if (orderId) {
+          parts.push(`Order ID: #${orderId}`);
+        }
+        parts.push(
           "Hi BYE FASHIONS, I'd like to place an Online Order:",
           ...lines,
           `Subtotal: ${formatPrice(total)} (+ delivery charges)`
-        ];
+        );
 
         if (customerName) parts.push(`Name: ${customerName}`);
         if (customerTown) parts.push(`Town / City: ${customerTown}`);
@@ -526,16 +670,50 @@
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
       }
 
+      function logOnlineOrderToFirestore(orderId) {
+        try {
+          const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
+          const town = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
+          const subtotal = bagItems.reduce((sum, item) => sum + (numericPrice(item.price) || 0) * item.qty, 0);
+          const items = bagItems.map((item) => ({
+            id: item.id,
+            name: item.name,
+            category: item.category || "",
+            size: item.size || "",
+            color: item.color || "",
+            qty: item.qty,
+            price: numericPrice(item.price) || 0
+          }));
+          void addDoc(collection(db, "online_orders"), {
+            orderId,
+            items,
+            subtotal,
+            customerName,
+            town,
+            status: "pending",
+            createdAt: serverTimestamp()
+          }).catch((err) => {
+            console.warn("Could not log online order to Firestore:", err);
+          });
+        } catch (err) {
+          console.warn("Could not initiate Firestore order log:", err);
+        }
+      }
+
       function addToBag(product, selectedSize, triggerBtn) {
-        const sizes = extractAndSortSizes(product.sizes);
+        const activeColor = getActiveColor(product);
+        const colorName = activeColor ? activeColor.name : "";
+        const colorHex = activeColor ? activeColor.hex : "";
+        const activeImage = getActiveImageUrl(product);
+        const sizes = extractAndSortSizes(getActiveSizesField(product));
         const allOut = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
         if (allOut) return false;
 
-        const chosenSize = selectedSize || getDefaultSelectedSize(product.id, sizes) || "";
-        const maxStock = getMaxStockForSize(product, chosenSize);
+        const chosenSize = selectedSize || getDefaultSelectedSize(product.id, sizes, colorName) || "";
+        const maxStock = getMaxStockForSize(product, chosenSize, colorName);
         if (maxStock === 0) return false;
 
-        const key = bagItemKey(product.id, chosenSize);
+        const key = bagItemKey(product.id, chosenSize, colorName);
         const existing = bagItems.find((item) => item.key === key);
         const priceNum = numericPrice(product.price) || 0;
 
@@ -547,7 +725,9 @@
           existing.qty += 1;
           existing.price = priceNum;
           existing.maxStock = maxStock;
-          existing.imageUrl = String(product.imageUrl || "").trim();
+          existing.imageUrl = activeImage;
+          existing.color = colorName;
+          existing.colorHex = colorHex;
         } else {
           bagItems.push({
             key,
@@ -556,15 +736,18 @@
             category: String(product.category || "Menswear").trim(),
             price: priceNum,
             size: chosenSize,
+            color: colorName,
+            colorHex,
             qty: 1,
             maxStock,
-            imageUrl: String(product.imageUrl || "").trim()
+            imageUrl: activeImage
           });
         }
 
         persistBagItems();
         renderCart();
         if (triggerBtn) flashButtonLabel(triggerBtn, "Added to Bag ✓");
+        showToast("Added to Shopping Bag");
         return true;
       }
 
@@ -585,7 +768,7 @@
         if (!item) return;
 
         const liveProduct = liveProducts.find((p) => p.id === item.id);
-        const maxStock = liveProduct ? getMaxStockForSize(liveProduct, item.size) : item.maxStock;
+        const maxStock = liveProduct ? getMaxStockForSize(liveProduct, item.size, item.color) : item.maxStock;
         const nextQty = item.qty + delta;
 
         if (nextQty <= 0) {
@@ -616,7 +799,7 @@
             item.price = livePrice;
             changed = true;
           }
-          const maxStock = getMaxStockForSize(live, item.size);
+          const maxStock = getMaxStockForSize(live, item.size, item.color);
           if (maxStock !== item.maxStock) {
             item.maxStock = maxStock;
             changed = true;
@@ -728,8 +911,12 @@
 
           const itemMeta = document.createElement("div");
           itemMeta.className = "cart-item-meta";
-          itemMeta.textContent = item.size
-            ? `Size: ${item.size} · ${formatPrice(item.price)}`
+          const metaParts = [];
+          if (item.size) metaParts.push(`Size: ${item.size}`);
+          if (item.color) metaParts.push(`Color: ${item.color}`);
+          const variantStr = metaParts.join(" • ");
+          itemMeta.textContent = variantStr
+            ? `${variantStr} · ${formatPrice(item.price)}`
             : formatPrice(item.price);
 
           const controls = document.createElement("div");
@@ -850,15 +1037,16 @@
         return Number.isFinite(parsed) ? parsed : 0;
       }
 
-      function getDefaultSelectedSize(productId, sizes) {
+      function getDefaultSelectedSize(productId, sizes, colorName = "") {
         const inStock = sizes.filter((s) => s.count === null || s.count > 0);
         if (inStock.length === 0) return null;
-        const saved = selectedSizesById.get(productId);
+        const key = sizeSelectionKey(productId, colorName);
+        const saved = selectedSizesById.get(key);
         if (saved && inStock.some((s) => s.label === saved)) {
           return saved;
         }
         const firstAvailable = inStock[0].label;
-        selectedSizesById.set(productId, firstAvailable);
+        selectedSizesById.set(key, firstAvailable);
         return firstAvailable;
       }
 
@@ -870,11 +1058,14 @@
         return "";
       }
 
-      function buildWhatsAppOrderUrl(name, formattedPrice, selectedSize) {
+      function buildWhatsAppOrderUrl(name, formattedPrice, selectedSize, colorName = "") {
         const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
-        const message = selectedSize
-          ? `Hi BYE FASHIONS, I'd like to order ${name} (Size: ${selectedSize}) - ${formattedPrice}`
-          : `Hi BYE FASHIONS, I'd like to order ${name} - ${formattedPrice}. Please share size availability.`;
+        const details = [];
+        if (selectedSize) details.push(`Size: ${selectedSize}`);
+        if (colorName) details.push(`Color: ${colorName}`);
+        const message = details.length > 0
+          ? `Hi BYE FASHIONS, I'd like to order ${name} (${details.join(" • ")}) - ${formattedPrice}`
+          : `Hi BYE FASHIONS, I'd like to order ${name} - ${formattedPrice}. Please share availability.`;
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`;
       }
 
@@ -894,30 +1085,66 @@
         return fallback;
       }
 
+      function setMediaImage(media, imageUrl, altText, crossfade = false) {
+        if (!media) return;
+        const cleanUrl = String(imageUrl || "").trim();
+        const existingImg = media.querySelector("img");
+
+        if (!cleanUrl) {
+          if (existingImg) existingImg.remove();
+          media.classList.add("has-fallback");
+          return;
+        }
+
+        if (existingImg && existingImg.getAttribute("src") === cleanUrl) {
+          media.classList.remove("has-fallback");
+          return;
+        }
+
+        const mountNewImage = () => {
+          const img = document.createElement("img");
+          img.src = cleanUrl;
+          img.alt = altText;
+          img.loading = "lazy";
+          if (crossfade) img.classList.add("is-fading-in");
+          img.addEventListener("load", () => {
+            requestAnimationFrame(() => img.classList.remove("is-fading-in"));
+          });
+          img.addEventListener("error", () => {
+            img.remove();
+            media.classList.add("has-fallback");
+          });
+          media.classList.remove("has-fallback");
+          media.appendChild(img);
+          if (crossfade) {
+            requestAnimationFrame(() => img.classList.remove("is-fading-in"));
+          }
+        };
+
+        if (existingImg && crossfade) {
+          existingImg.classList.add("is-fading-out");
+          setTimeout(() => {
+            existingImg.remove();
+            mountNewImage();
+          }, 160);
+        } else {
+          if (existingImg) existingImg.remove();
+          mountNewImage();
+        }
+      }
+
       function createMediaElement(product, { interactive = true } = {}) {
         const name = String(product.name || "Untitled Item").trim();
         const category = String(product.category || "Menswear").trim();
-        const imageUrl = String(product.imageUrl || "").trim();
-        const sizes = extractAndSortSizes(product.sizes);
+        const imageUrl = getActiveImageUrl(product);
+        const sizes = extractAndSortSizes(getActiveSizesField(product));
         const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
 
         const media = document.createElement("div");
         media.className = "product-media";
         media.appendChild(createFallbackMedia(category));
 
-        if (imageUrl) {
-          const img = document.createElement("img");
-          img.src = imageUrl;
-          img.alt = name;
-          img.loading = "lazy";
-          img.addEventListener("error", () => {
-            img.remove();
-            media.classList.add("has-fallback");
-          });
-          media.appendChild(img);
-        } else {
-          media.classList.add("has-fallback");
-        }
+        setMediaImage(media, imageUrl, name, false);
 
         if (category) {
           const catBadge = document.createElement("span");
@@ -926,12 +1153,11 @@
           media.appendChild(catBadge);
         }
 
-        if (allOutOfStock) {
-          const oosPill = document.createElement("span");
-          oosPill.className = "product-oos-pill";
-          oosPill.textContent = "Out of Stock";
-          media.appendChild(oosPill);
-        }
+        const oosPill = document.createElement("span");
+        oosPill.className = "product-oos-pill";
+        oosPill.textContent = "Out of Stock";
+        oosPill.hidden = !allOutOfStock;
+        media.appendChild(oosPill);
 
         if (interactive) {
           const wishBtn = document.createElement("button");
@@ -946,6 +1172,18 @@
             toggleWishlist(product.id);
           });
           media.appendChild(wishBtn);
+
+          const shareBtn = document.createElement("button");
+          shareBtn.type = "button";
+          shareBtn.className = "share-btn card-share-btn";
+          shareBtn.setAttribute("aria-label", `Share ${name}`);
+          shareBtn.title = "Share outfit";
+          shareBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+          shareBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            shareProduct(product);
+          });
+          media.appendChild(shareBtn);
 
           const quickHint = document.createElement("span");
           quickHint.className = "product-quickview-hint";
@@ -966,10 +1204,53 @@
         return media;
       }
 
+      function renderColorSwatches(container, labelEl, product, onColorChange) {
+        const colors = getProductColors(product);
+        if (!container) return null;
+        container.innerHTML = "";
+        if (colors.length === 0) {
+          if (labelEl) labelEl.textContent = "";
+          return null;
+        }
+
+        let activeColor = getActiveColor(product);
+        if (labelEl) labelEl.textContent = activeColor ? activeColor.name : "";
+
+        for (const color of colors) {
+          const isSelected = activeColor && color.name === activeColor.name;
+          const swatch = document.createElement("button");
+          swatch.type = "button";
+          swatch.className = isSelected ? "color-swatch is-selected" : "color-swatch";
+          swatch.style.setProperty("--swatch-hex", color.hex);
+          swatch.title = color.name;
+          swatch.dataset.color = color.name;
+          swatch.setAttribute("aria-label", `Color: ${color.name}`);
+          swatch.setAttribute("aria-pressed", String(isSelected));
+          swatch.addEventListener("click", () => {
+            selectedColorsById.set(product.id, color.name);
+            activeColor = color;
+            if (labelEl) labelEl.textContent = color.name;
+            container.querySelectorAll(".color-swatch").forEach((btn) => {
+              const active = btn.dataset.color === color.name;
+              btn.classList.toggle("is-selected", active);
+              btn.setAttribute("aria-pressed", String(active));
+            });
+            if (typeof onColorChange === "function") {
+              onColorChange(color);
+            }
+          });
+          container.appendChild(swatch);
+        }
+
+        return activeColor;
+      }
+
       function renderSizePicker(container, scarcityEl, product, onSelect) {
         const productId = product.id;
-        const sizes = extractAndSortSizes(product.sizes);
-        let selectedSize = getDefaultSelectedSize(productId, sizes);
+        const activeColor = getActiveColor(product);
+        const colorName = activeColor ? activeColor.name : "";
+        const sizes = extractAndSortSizes(getActiveSizesField(product));
+        let selectedSize = getDefaultSelectedSize(productId, sizes, colorName);
 
         container.innerHTML = "";
 
@@ -1027,7 +1308,7 @@
             }
             badge.addEventListener("click", () => {
               selectedSize = entry.label;
-              selectedSizesById.set(productId, selectedSize);
+              selectedSizesById.set(sizeSelectionKey(productId, colorName), selectedSize);
               container.querySelectorAll(".size-badge.is-selectable").forEach((btn) => {
                 const active = btn.dataset.size === selectedSize;
                 btn.classList.toggle("is-selected", active);
@@ -1050,13 +1331,11 @@
       function createProductCard(product) {
         const name = String(product.name || "Untitled Item").trim();
         const formattedPrice = formatPrice(product.price);
-        const sizes = extractAndSortSizes(product.sizes);
-        const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
+        const colors = getProductColors(product);
 
         const card = document.createElement("article");
         card.className = "product-card";
         card.dataset.productId = product.id;
-        if (allOutOfStock) card.classList.add("is-sold-out");
 
         const media = createMediaElement(product, { interactive: true });
 
@@ -1086,12 +1365,27 @@
         header.append(title, price);
         body.appendChild(header);
 
+        let colorsWrap = null;
+        let colorNameEl = null;
+        if (colors.length > 0) {
+          const colorsRow = document.createElement("div");
+          colorsRow.className = "product-colors-row";
+          const colorMeta = document.createElement("span");
+          colorMeta.className = "product-colors-label";
+          colorMeta.textContent = "Color: ";
+          colorNameEl = document.createElement("strong");
+          colorMeta.appendChild(colorNameEl);
+          colorsWrap = document.createElement("div");
+          colorsWrap.className = "product-colors";
+          colorsRow.append(colorMeta, colorsWrap);
+          body.appendChild(colorsRow);
+        }
+
         const sizesHeader = document.createElement("div");
         sizesHeader.className = "product-sizes-meta";
 
         const sizesLabel = document.createElement("span");
         sizesLabel.className = "product-sizes-label";
-        sizesLabel.textContent = sizes.length > 0 ? "Select Size" : "Sizing";
 
         const scarcityEl = document.createElement("span");
         scarcityEl.className = "size-scarcity";
@@ -1109,8 +1403,6 @@
         const addBagBtn = document.createElement("button");
         addBagBtn.type = "button";
         addBagBtn.className = "product-bag-btn";
-        addBagBtn.textContent = allOutOfStock ? "Out of Stock" : "Add to Bag";
-        addBagBtn.disabled = allOutOfStock;
 
         const orderBtn = document.createElement("a");
         orderBtn.className = "product-wa-btn";
@@ -1129,35 +1421,90 @@
         actionsRow.append(addBagBtn, orderBtn);
         body.appendChild(actionsRow);
 
-        const updateCardWaLink = (chosenSize) => {
-          orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize);
+        const refreshVariantState = ({ crossfadeImage = false } = {}) => {
+          const activeColor = getActiveColor(product);
+          const colorName = activeColor ? activeColor.name : "";
+          const sizes = extractAndSortSizes(getActiveSizesField(product));
+          const allOut = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
+
+          card.classList.toggle("is-sold-out", allOut);
+          const oosPill = media.querySelector(".product-oos-pill");
+          if (oosPill) oosPill.hidden = !allOut;
+
+          if (crossfadeImage) {
+            setMediaImage(media, getActiveImageUrl(product), name, true);
+          }
+
+          sizesLabel.textContent = sizes.length > 0 ? "Select Size" : "Sizing";
+          addBagBtn.disabled = allOut;
+          addBagBtn.textContent = allOut ? "Out of Stock" : "Add to Bag";
+
+          const chosenSize = renderSizePicker(sizesWrap, scarcityEl, product, (nextSize) => {
+            orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize, colorName);
+          });
+          orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize, colorName);
         };
 
-        const initialSize = renderSizePicker(sizesWrap, scarcityEl, product, updateCardWaLink);
-        updateCardWaLink(initialSize);
+        if (colorsWrap) {
+          renderColorSwatches(colorsWrap, colorNameEl, product, () => {
+            refreshVariantState({ crossfadeImage: true });
+          });
+        }
+
+        refreshVariantState({ crossfadeImage: false });
 
         addBagBtn.addEventListener("click", () => {
-          addToBag(product, selectedSizesById.get(product.id), addBagBtn);
+          const activeColor = getActiveColor(product);
+          const colorName = activeColor ? activeColor.name : "";
+          const chosenSize = selectedSizesById.get(sizeSelectionKey(product.id, colorName));
+          addToBag(product, chosenSize, addBagBtn);
         });
 
         card.append(media, body);
         return card;
       }
 
-      function syncCardSelection(product) {
+      function syncCardSelection(product, { crossfadeImage = false } = {}) {
         const card = gridEl && gridEl.querySelector(`.product-card[data-product-id="${CSS.escape(product.id)}"]`);
         if (!card) return;
         const name = String(product.name || "Untitled Item").trim();
         const formattedPrice = formatPrice(product.price);
+        const media = card.querySelector(".product-media");
+        const colorsWrap = card.querySelector(".product-colors");
+        const colorNameEl = card.querySelector(".product-colors-label strong");
         const sizesWrap = card.querySelector(".product-sizes");
         const scarcityEl = card.querySelector(".size-scarcity");
+        const addBagBtn = card.querySelector(".product-bag-btn");
         const waBtn = card.querySelector(".product-wa-btn");
         if (!sizesWrap || !waBtn) return;
 
+        const activeColor = getActiveColor(product);
+        const colorName = activeColor ? activeColor.name : "";
+        const sizes = extractAndSortSizes(getActiveSizesField(product));
+        const allOut = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
+
+        if (colorsWrap) {
+          renderColorSwatches(colorsWrap, colorNameEl, product, () => {
+            syncCardSelection(product, { crossfadeImage: true });
+          });
+        }
+
+        if (crossfadeImage && media) {
+          setMediaImage(media, getActiveImageUrl(product), name, true);
+        }
+
+        card.classList.toggle("is-sold-out", allOut);
+        const oosPill = media && media.querySelector(".product-oos-pill");
+        if (oosPill) oosPill.hidden = !allOut;
+        if (addBagBtn) {
+          addBagBtn.disabled = allOut;
+          addBagBtn.textContent = allOut ? "Out of Stock" : "Add to Bag";
+        }
+
         const chosen = renderSizePicker(sizesWrap, scarcityEl, product, (nextSize) => {
-          waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize);
+          waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize, colorName);
         });
-        waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosen);
+        waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosen, colorName);
       }
 
       function openQuickView(product, triggerEl) {
@@ -1168,31 +1515,63 @@
         const name = String(product.name || "Untitled Item").trim();
         const category = String(product.category || "Menswear").trim();
         const formattedPrice = formatPrice(product.price);
-        const sizes = extractAndSortSizes(product.sizes);
-        const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
+        const colors = getProductColors(product);
 
         qvMediaEl.innerHTML = "";
-        qvMediaEl.appendChild(createMediaElement(product, { interactive: false }));
+        const modalMedia = createMediaElement(product, { interactive: false });
+        qvMediaEl.appendChild(modalMedia);
 
         if (qvCategoryEl) qvCategoryEl.textContent = category;
         qvTitleEl.textContent = name;
         qvPriceEl.textContent = formattedPrice;
 
-        const updateModalActions = (chosenSize) => {
-          qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize);
-          syncCardSelection(product);
+        if (qvShareBtnEl) {
+          qvShareBtnEl.onclick = () => shareProduct(product);
+        }
+
+        const refreshModalVariant = ({ crossfadeImage = false } = {}) => {
+          const activeColor = getActiveColor(product);
+          const colorName = activeColor ? activeColor.name : "";
+          const sizes = extractAndSortSizes(getActiveSizesField(product));
+          const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
+
+          if (crossfadeImage) {
+            setMediaImage(modalMedia, getActiveImageUrl(product), name, true);
+          }
+
+          const oosPill = modalMedia.querySelector(".product-oos-pill");
+          if (oosPill) oosPill.hidden = !allOutOfStock;
+
+          const chosenSize = renderSizePicker(qvSizesEl, qvScarcityEl, product, (nextSize) => {
+            qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize, colorName);
+            syncCardSelection(product, { crossfadeImage: false });
+          });
+          qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize, colorName);
+
+          if (qvAddBagBtnEl) {
+            qvAddBagBtnEl.disabled = allOutOfStock;
+            qvAddBagBtnEl.textContent = allOutOfStock ? "Out of Stock" : "Add to Bag";
+            qvAddBagBtnEl.onclick = () => {
+              const currentSize = selectedSizesById.get(sizeSelectionKey(product.id, colorName));
+              addToBag(product, currentSize, qvAddBagBtnEl);
+            };
+          }
         };
 
-        const initialSize = renderSizePicker(qvSizesEl, qvScarcityEl, product, updateModalActions);
-        qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, initialSize);
-
-        if (qvAddBagBtnEl) {
-          qvAddBagBtnEl.disabled = allOutOfStock;
-          qvAddBagBtnEl.textContent = allOutOfStock ? "Out of Stock" : "Add to Bag";
-          qvAddBagBtnEl.onclick = () => {
-            addToBag(product, selectedSizesById.get(product.id), qvAddBagBtnEl);
-          };
+        if (qvColorsBlockEl && qvColorsEl) {
+          if (colors.length > 0) {
+            qvColorsBlockEl.hidden = false;
+            renderColorSwatches(qvColorsEl, qvSelectedColorNameEl, product, () => {
+              refreshModalVariant({ crossfadeImage: true });
+              syncCardSelection(product, { crossfadeImage: true });
+            });
+          } else {
+            qvColorsBlockEl.hidden = true;
+            qvColorsEl.innerHTML = "";
+          }
         }
+
+        refreshModalVariant({ crossfadeImage: false });
 
         qvModalEl.classList.add("is-open");
         qvModalEl.setAttribute("aria-hidden", "false");
@@ -1279,7 +1658,9 @@
             }
             return;
           }
-          cartCheckoutBtnEl.href = buildBagCheckoutUrl();
+          const orderId = generateOrderId();
+          cartCheckoutBtnEl.href = buildBagCheckoutUrl(orderId);
+          logOnlineOrderToFirestore(orderId);
         });
       }
 

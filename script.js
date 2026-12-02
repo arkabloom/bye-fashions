@@ -28,7 +28,6 @@
     a.rel="noopener noreferrer";
   });
 
-  if($("#heroAddress")) $("#heroAddress").textContent = c.address || "";
   if($("#shopAddress")) $("#shopAddress").textContent = c.address || "";
   if($("#shopPhone")) {
     $("#shopPhone").textContent = c.phoneDisplay || "";
