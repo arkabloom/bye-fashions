@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#141414">
   <meta name="description" content="BYE FASHIONS — Beyond Your Expectations. Premium men's wear in Madanapalle, Andhra Pradesh. Explore collections, grand opening offers, and visit our store.">
   <meta property="og:title" content="BYE FASHIONS | Beyond Your Expectations">
   <meta property="og:description" content="Premium men's fashion & garments in Madanapalle. Explore Shirts, Pants, T-Shirts, Jeans, Jackets, Accessories and Grand Opening Offers.">
@@ -14,14 +14,15 @@
   <link rel="icon" type="image/png" href="assets/bye-fashions-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div class="announcement" id="announcement">TWO LUCKY-DRAW OFFERS · SHOP ₹500+ OR ABOVE ₹5,000 · DISCOUNTS + GIFTS</div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="BYE FASHIONS home">
       <img src="assets/bye-fashions-logo.png" alt="BYE FASHIONS logo">
+      <span class="brand-wordmark">BYE FASHIONS</span>
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav id="mainNav">
@@ -37,125 +38,137 @@
   <main>
     <section class="hero" id="home">
       <div class="hero-glow"></div>
-      <div class="hero-copy">
-        <p class="eyebrow">MEN'S WEAR · MADANAPALLE</p>
-        <h1>Your next<br><span>favourite fit</span><br>is waiting.</h1>
-        <p class="hero-sub" id="heroAddress"></p>
-        <div class="hero-actions">
-          <a class="button button-gold" data-link="maps" href="#">Get Directions <span>↗</span></a>
-          <a class="button button-outline" href="#collections">Explore Collections</a>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">MEN'S WEAR · MADANAPALLE</p>
+          <h1>Your next<br><span>favourite fit</span><br>is waiting.</h1>
+          <p class="hero-sub" id="heroAddress"></p>
+          <div class="hero-actions">
+            <a class="button button-gold" data-link="maps" href="#">Get Directions <span class="btn-arrow">↗</span></a>
+            <a class="button button-outline" href="#collections">Explore Collections</a>
+          </div>
+          <div class="hero-note"><span class="gold-dot"></span> BEYOND YOUR EXPECTATIONS</div>
         </div>
-        <div class="hero-note"><span class="gold-dot"></span> BEYOND YOUR EXPECTATIONS</div>
-      </div>
-      <div class="hero-art" aria-label="BYE FASHIONS editorial menswear collection">
-        <img class="hero-editorial-image" src="assets/bye-fashions-hero-editorial.jpg"
-             alt="BYE FASHIONS menswear collection featuring shirts, trousers and everyday styles">
+        <div class="hero-art" aria-label="BYE FASHIONS editorial menswear collection">
+          <img class="hero-editorial-image" src="assets/bye-fashions-hero-editorial.jpg"
+               alt="BYE FASHIONS menswear collection featuring shirts, trousers and everyday styles">
+        </div>
       </div>
     </section>
 
     <section class="ticker" aria-label="Brand promise"><span>SHARP LOOKS</span><i>✦</i><span>EVERYDAY STYLE</span><i>✦</i><span>NEW FINDS</span><i>✦</i><span>BYE FASHIONS</span></section>
 
-    <section class="section collections-section" id="collections">
-      <div class="section-heading">
-        <div><p class="eyebrow">FIND YOUR EVERYDAY LOOK</p><h2>Explore Our <em>Collections</em></h2></div>
-        <span class="section-index">01 / COLLECTIONS</span>
-      </div>
-      <p class="section-intro">Browse live arrivals from our store inventory. Filter by category, check available sizes, and order directly on WhatsApp.</p>
-      <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Product categories">
-        <button type="button" class="category-tab is-active" data-category="All" role="tab" aria-selected="true">All</button>
-        <button type="button" class="category-tab" data-category="Shirts" role="tab" aria-selected="false">Shirts</button>
-        <button type="button" class="category-tab" data-category="Pants" role="tab" aria-selected="false">Pants</button>
-        <button type="button" class="category-tab" data-category="T-Shirts" role="tab" aria-selected="false">T-Shirts</button>
-        <button type="button" class="category-tab" data-category="Jeans" role="tab" aria-selected="false">Jeans</button>
-        <button type="button" class="category-tab" data-category="Jackets" role="tab" aria-selected="false">Jackets</button>
-        <button type="button" class="category-tab" data-category="Accessories" role="tab" aria-selected="false">Accessories</button>
-      </div>
-      <div class="products-status" id="productsStatus" aria-live="polite">Loading live collections…</div>
-      <div class="product-grid" id="productGrid"></div>
-      <div class="community-invite">
-        <div>
-          <span class="community-kicker">WHATSAPP COMMUNITY</span>
-          <h3>Join Our Arrivals &amp; Restock Group</h3>
-          <p>Get first access to fresh menswear drops, size restocks, and in-store exclusives directly on WhatsApp.</p>
+    <section class="section collections-section reveal-section" id="collections">
+      <div class="section-inner">
+        <div class="section-heading">
+          <div><p class="eyebrow">FIND YOUR EVERYDAY LOOK</p><h2>Explore Our <em>Collections</em></h2></div>
+          <span class="section-index">01 / COLLECTIONS</span>
         </div>
-        <a class="community-button" data-link="whatsappGroup" href="https://chat.whatsapp.com/E4lYMnunEx90iemK81GIgt" target="_blank" rel="noopener noreferrer">JOIN WHATSAPP GROUP ↗</a>
-      </div>
-    </section>
-
-    <section class="section offers-section" id="offers">
-      <div class="section-heading">
-        <div><p class="eyebrow">A NEW STYLE DESTINATION</p><h2>Grand Opening <em>Offers</em></h2></div>
-        <span class="section-index">02 / OFFERS</span>
-      </div>
-      <div class="offer-panel">
-        <div class="offer-content">
-          <span class="offer-label">GRAND OPENING · LUCKY SLIP OFFERS</span>
-          <div class="offer-item">
-            <h3 class="offer-side-heading">OFFER 1 — SHOP &amp; WIN A DISCOUNT</h3>
-            <div class="offer-deal">
-              <strong>3%, 4%, 5%, 7% OR 10% OFF</strong>
-              <span>Every eligible purchase above ₹500 receives one random discount lucky slip.</span>
-              <b>Maximum discount: ₹250 per bill</b>
-            </div>
-          </div>
-          <div class="offer-item">
-            <h3 class="offer-side-heading">OFFER 2 — PREMIUM LUCKY DRAW</h3>
-            <div class="offer-deal offer-premium">
-              <strong>SHOP FOR ABOVE ₹5,000</strong>
-              <span>Receive one premium lucky slip containing ONLY ONE reward: either a random 3%–10% discount (maximum ₹500) OR one gift printed on the slip — never both.</span>
-              <b>Gift possibilities: Earbuds · Branded Smart Watch · Power Bank · Perfume</b>
-            </div>
-          </div>
-          <p class="offer-terms">One lucky slip per eligible purchase. Each slip gives only the reward printed on it. Offers are subject to in-store terms and availability.</p>
+        <p class="section-intro">Browse live arrivals from our store inventory. Filter by category, check available sizes, and order directly on WhatsApp.</p>
+        <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Product categories">
+          <button type="button" class="category-tab is-active" data-category="All" role="tab" aria-selected="true">All</button>
+          <button type="button" class="category-tab" data-category="Shirts" role="tab" aria-selected="false">Shirts</button>
+          <button type="button" class="category-tab" data-category="Pants" role="tab" aria-selected="false">Pants</button>
+          <button type="button" class="category-tab" data-category="T-Shirts" role="tab" aria-selected="false">T-Shirts</button>
+          <button type="button" class="category-tab" data-category="Jeans" role="tab" aria-selected="false">Jeans</button>
+          <button type="button" class="category-tab" data-category="Jackets" role="tab" aria-selected="false">Jackets</button>
+          <button type="button" class="category-tab" data-category="Accessories" role="tab" aria-selected="false">Accessories</button>
         </div>
-        <a class="button button-dark" data-link="instagram" href="#">Follow for Updates ↗</a>
+        <div class="products-status" id="productsStatus" aria-live="polite">Loading live collections…</div>
+        <div class="products-grid" id="productGrid"></div>
+        <div class="community-invite">
+          <div>
+            <span class="community-kicker">WHATSAPP COMMUNITY</span>
+            <h3>Join Our Arrivals &amp; Restock Group</h3>
+            <p>Get first access to fresh menswear drops, size restocks, and in-store exclusives directly on WhatsApp.</p>
+          </div>
+          <a class="community-button" data-link="whatsappGroup" href="https://chat.whatsapp.com/E4lYMnunEx90iemK81GIgt" target="_blank" rel="noopener noreferrer">JOIN WHATSAPP GROUP <span>↗</span></a>
+        </div>
       </div>
     </section>
 
-    <section class="section video-section" id="videos">
-      <div class="section-heading">
-        <div><p class="eyebrow">WATCH · DISCOVER · VISIT</p><h2>Inside the <em>Style</em></h2></div>
-        <span class="section-index">03 / VIDEOS</span>
+    <section class="section offers-section reveal-section" id="offers">
+      <div class="section-inner">
+        <div class="section-heading">
+          <div><p class="eyebrow">A NEW STYLE DESTINATION</p><h2>Grand Opening <em>Offers</em></h2></div>
+          <span class="section-index">02 / OFFERS</span>
+        </div>
+        <div class="offer-panel">
+          <div class="offer-content">
+            <span class="offer-label">GRAND OPENING · LUCKY SLIP OFFERS</span>
+            <div class="offer-item">
+              <h3 class="offer-side-heading">OFFER 1 — SHOP &amp; WIN A DISCOUNT</h3>
+              <div class="offer-deal">
+                <strong>3%, 4%, 5%, 7% OR 10% OFF</strong>
+                <span>Every eligible purchase above ₹500 receives one random discount lucky slip.</span>
+                <b>Maximum discount: ₹250 per bill</b>
+              </div>
+            </div>
+            <div class="offer-item">
+              <h3 class="offer-side-heading">OFFER 2 — PREMIUM LUCKY DRAW</h3>
+              <div class="offer-deal offer-premium">
+                <strong>SHOP FOR ABOVE ₹5,000</strong>
+                <span>Receive one premium lucky slip containing ONLY ONE reward: either a random 3%–10% discount (maximum ₹500) OR one gift printed on the slip — never both.</span>
+                <b>Gift possibilities: Earbuds · Branded Smart Watch · Power Bank · Perfume</b>
+              </div>
+            </div>
+            <p class="offer-terms">One lucky slip per eligible purchase. Each slip gives only the reward printed on it. Offers are subject to in-store terms and availability.</p>
+          </div>
+          <a class="button button-gold" data-link="instagram" href="#">Follow for Updates <span class="btn-arrow">↗</span></a>
+        </div>
       </div>
-      <p class="section-intro">Watch our latest shop promos and new arrivals directly below.</p>
-      <div class="video-grid">
-        <div class="video-placeholder" id="promoVideo1"><div class="play-icon">▶</div><b>SHOP PROMO</b><small>Watch the latest BYE FASHIONS shop promo</small></div>
-        <div class="video-placeholder video-alt" id="promoVideo2"><div class="play-icon">▶</div><b>NEW ARRIVALS</b><small>Watch our latest arrivals</small></div>
-      </div>
-      <div class="center-action"><a class="text-link" data-link="youtube" href="#">Watch more on YouTube ↗</a></div>
     </section>
 
-    <section class="visit-section" id="visit">
-      <div class="visit-copy">
-        <p class="eyebrow">COME SAY HELLO</p>
-        <h2>Visit Our<br><em>Madanapalle</em><br>Store.</h2>
-        <p class="address" id="shopAddress"></p>
-        <div class="visit-actions"><a class="button button-gold" data-link="maps" href="#">Get Directions ↗</a><a class="button button-outline light" data-link="whatsapp" href="#">Contact Us</a></div>
+    <section class="section video-section reveal-section" id="videos">
+      <div class="section-inner">
+        <div class="section-heading">
+          <div><p class="eyebrow">WATCH · DISCOVER · VISIT</p><h2>Inside the <em>Style</em></h2></div>
+          <span class="section-index">03 / VIDEOS</span>
+        </div>
+        <p class="section-intro">Watch our latest shop promos and new arrivals directly below.</p>
+        <div class="video-grid">
+          <div class="video-placeholder" id="promoVideo1"><div class="play-icon">▶</div><b>SHOP PROMO</b><small>Watch the latest BYE FASHIONS shop promo</small></div>
+          <div class="video-placeholder video-alt" id="promoVideo2"><div class="play-icon">▶</div><b>NEW ARRIVALS</b><small>Watch our latest arrivals</small></div>
+        </div>
+        <div class="center-action"><a class="text-link" data-link="youtube" href="#">Watch more on YouTube ↗</a></div>
       </div>
-      <div class="visit-details">
-        <div><small>CALL / WHATSAPP</small><a id="shopPhone" href="#"></a></div>
-        <div><small>EMAIL</small><a id="shopEmail" href="#"></a></div>
-        <div><small>STORE</small><span>BYE FASHIONS · MEN'S WEAR</span></div>
-        <div class="map-card"><span>📍</span><b>VISIT BYE FASHIONS</b><small>Madanapalle, Andhra Pradesh</small><a data-link="maps" href="#">OPEN SHARED MAP LINK ↗</a><a data-link="mapsSearch" href="#">SEARCH BYE FASHIONS ON MAPS ↗</a></div>
+    </section>
+
+    <section class="visit-section reveal-section" id="visit">
+      <div class="section-inner visit-grid">
+        <div class="visit-copy">
+          <p class="eyebrow">COME SAY HELLO</p>
+          <h2>Visit Our<br><em>Madanapalle</em><br>Store.</h2>
+          <p class="address" id="shopAddress"></p>
+          <div class="visit-actions"><a class="button button-gold" data-link="maps" href="#">Get Directions <span class="btn-arrow">↗</span></a><a class="button button-outline" data-link="whatsapp" href="#">Contact Us</a></div>
+        </div>
+        <div class="visit-details">
+          <div class="visit-detail-card"><small>CALL / WHATSAPP</small><a id="shopPhone" href="#"></a></div>
+          <div class="visit-detail-card"><small>EMAIL</small><a id="shopEmail" href="#"></a></div>
+          <div class="visit-detail-card visit-store-card"><small>STORE</small><span>BYE FASHIONS · MEN'S WEAR</span></div>
+          <div class="map-card"><span>📍</span><b>VISIT BYE FASHIONS</b><small>Madanapalle, Andhra Pradesh</small><a data-link="maps" href="#">OPEN SHARED MAP LINK ↗</a><a data-link="mapsSearch" href="#">SEARCH BYE FASHIONS ON MAPS ↗</a></div>
+        </div>
       </div>
     </section>
   </main>
 
-  <div class="social-navigation" aria-label="Follow BYE FASHIONS">
-    <span class="social-navigation-title">FOLLOW BYE FASHIONS</span>
-    <div class="social-navigation-links">
-      <a href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-        <img src="assets/social-youtube.png" alt="" loading="lazy"><span>YouTube</span>
-      </a>
-      <a href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-        <img src="assets/social-instagram.png" alt="" loading="lazy"><span>Instagram</span>
-      </a>
-      <a href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-        <img src="assets/social-facebook.png" alt="" loading="lazy"><span>Facebook</span>
-      </a>
-      <a href="https://linktr.ee/byefashions" target="_blank" rel="noopener noreferrer" aria-label="Linktree">
-        <img src="assets/social-linktree.png" alt="" loading="lazy"><span>Linktree</span>
-      </a>
+  <div class="social-navigation reveal-section" aria-label="Follow BYE FASHIONS">
+    <div class="section-inner">
+      <span class="social-navigation-title">FOLLOW BYE FASHIONS</span>
+      <div class="social-navigation-links">
+        <a href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+          <img src="assets/social-youtube.png" alt="" loading="lazy"><span>YouTube</span>
+        </a>
+        <a href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <img src="assets/social-instagram.png" alt="" loading="lazy"><span>Instagram</span>
+        </a>
+        <a href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <img src="assets/social-facebook.png" alt="" loading="lazy"><span>Facebook</span>
+        </a>
+        <a href="https://linktr.ee/byefashions" target="_blank" rel="noopener noreferrer" aria-label="Linktree">
+          <img src="assets/social-linktree.png" alt="" loading="lazy"><span>Linktree</span>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -262,6 +275,14 @@
         return [3, 0, upper];
       }
 
+      function compareSizes(a, b) {
+        const [gA, nA, sA] = sizeSortRank(a.label);
+        const [gB, nB, sB] = sizeSortRank(b.label);
+        if (gA !== gB) return gA - gB;
+        if (nA !== nB) return nA - nB;
+        return sA.localeCompare(sB);
+      }
+
       function extractAndSortSizes(sizesField) {
         const entries = [];
         if (Array.isArray(sizesField)) {
@@ -286,13 +307,7 @@
           }
         }
 
-        return entries.sort((a, b) => {
-          const [gA, nA, sA] = sizeSortRank(a.label);
-          const [gB, nB, sB] = sizeSortRank(b.label);
-          if (gA !== gB) return gA - gB;
-          if (nA !== nB) return nA - nB;
-          return sA.localeCompare(sB);
-        });
+        return entries.sort(compareSizes);
       }
 
       function getTimestampMs(value) {
@@ -424,12 +439,49 @@
         orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice);
         orderBtn.target = "_blank";
         orderBtn.rel = "noopener noreferrer";
-        orderBtn.textContent = "Order on WhatsApp";
+
+        const btnLabel = document.createElement("span");
+        btnLabel.textContent = "Order on WhatsApp";
+
+        const btnArrow = document.createElement("span");
+        btnArrow.className = "wa-btn-arrow";
+        btnArrow.setAttribute("aria-hidden", "true");
+        btnArrow.textContent = "→";
+
+        orderBtn.append(btnLabel, btnArrow);
         body.appendChild(orderBtn);
 
         card.append(media, body);
         return card;
       }
+
+      const revealObserver = ("IntersectionObserver" in window)
+        ? new IntersectionObserver((entries, observer) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            }
+          }, { threshold: 0.06, rootMargin: "0px 0px -24px 0px" })
+        : null;
+
+      function observeReveal(element, delayMs = 0) {
+        if (!element) return;
+        if (delayMs > 0) {
+          element.style.transitionDelay = `${delayMs}ms`;
+        }
+        if (!revealObserver) {
+          element.classList.add("is-visible");
+          return;
+        }
+        element.classList.add("reveal-ready");
+        revealObserver.observe(element);
+      }
+
+      document.querySelectorAll(".reveal-section").forEach((section) => {
+        observeReveal(section);
+      });
 
       function setActiveCategory(category) {
         activeCategory = category;
@@ -505,9 +557,11 @@
         statusEl.textContent = `Showing ${filtered.length} ${countWord}`;
 
         const fragment = document.createDocumentFragment();
-        for (const product of filtered) {
-          fragment.appendChild(createProductCard(product));
-        }
+        filtered.forEach((product, idx) => {
+          const card = createProductCard(product);
+          observeReveal(card, Math.min(idx * 45, 225));
+          fragment.appendChild(card);
+        });
         gridEl.appendChild(fragment);
       }
 
