@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <header class="site-header">
@@ -105,7 +105,7 @@
         <div class="collections-toolbar">
           <div class="search-field">
             <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="productSearch" placeholder="Search shirts, pants, styles..." aria-label="Search products">
+            <input type="search" id="productSearch" placeholder="Search shirts, linen, olive..." aria-label="Search products">
           </div>
           <div class="toolbar-right">
             <button type="button" class="saved-filter-btn" id="savedFilterBtn" aria-pressed="false">
@@ -116,11 +116,22 @@
             <div class="sort-field">
               <label for="productSort">Sort</label>
               <select id="productSort" aria-label="Sort products">
-                <option value="featured">Featured</option>
+                <option value="newest">Newest Drops</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
               </select>
             </div>
+          </div>
+        </div>
+        <div class="size-filter-bar" id="sizeFilterBar" role="group" aria-label="Filter by My Size">
+          <span class="size-filter-label">My Size:</span>
+          <div class="size-filter-pills">
+            <button type="button" class="size-filter-pill is-active" data-size="All" aria-pressed="true">All Sizes</button>
+            <button type="button" class="size-filter-pill" data-size="S" aria-pressed="false">S</button>
+            <button type="button" class="size-filter-pill" data-size="M" aria-pressed="false">M</button>
+            <button type="button" class="size-filter-pill" data-size="L" aria-pressed="false">L</button>
+            <button type="button" class="size-filter-pill" data-size="XL" aria-pressed="false">XL</button>
+            <button type="button" class="size-filter-pill" data-size="XXL" aria-pressed="false">XXL</button>
           </div>
         </div>
         <div class="products-status" id="productsStatus" aria-live="polite">Loading live collections…</div>
@@ -315,6 +326,18 @@
             <li>No Return or Exchange</li>
           </ul>
         </div>
+        <details class="cart-delivery-guide" id="cartDeliveryGuide">
+          <summary>
+            <span>Delivery Charges</span>
+            <small class="delivery-guide-summary">Madanapalle Free · AP/TS ₹70 · India ₹100</small>
+          </summary>
+          <ul class="delivery-tier-list">
+            <li><span>Madanapalle Town</span><strong>Free / Same-Day Pickup</strong></li>
+            <li><span>AP &amp; Telangana</span><strong>₹70</strong></li>
+            <li><span>Rest of India</span><strong>₹100</strong></li>
+          </ul>
+          <p class="delivery-tier-note">Exact prepaid shipping is confirmed on WhatsApp before dispatch.</p>
+        </details>
         <div class="cart-subtotal-row">
           <span class="cart-subtotal-label">Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
           <strong id="cartSubtotalAmount">₹0</strong>
@@ -399,6 +422,20 @@
         <strong id="receiptSubtotal">₹0</strong>
       </div>
       <div class="receipt-meta-note" id="receiptDestination"></div>
+      <div class="receipt-upi-box" id="receiptUpiBox">
+        <div class="receipt-upi-head">
+          <span class="receipt-upi-kicker">QUICK PREPAID PAYMENT</span>
+          <span class="receipt-upi-meta">Order <strong id="receiptUpiOrderRef">#BYE-0000</strong> · Subtotal <strong id="receiptUpiSubtotal">₹0</strong></span>
+        </div>
+        <div class="receipt-upi-row">
+          <div>
+            <small>STORE UPI ID</small>
+            <strong id="receiptUpiId">byefashions@upi</strong>
+          </div>
+          <button type="button" class="receipt-copy-btn receipt-upi-copy-btn" id="receiptCopyUpiBtn">Copy UPI ID</button>
+        </div>
+        <p class="receipt-upi-note">Complete prepaid UPI payment and attach the payment screenshot in WhatsApp so our team can verify and dispatch.</p>
+      </div>
       <div class="receipt-reminder">
         <strong>Next Step:</strong> Please send your order message and prepaid payment confirmation screenshot in the opened WhatsApp chat so our team can confirm delivery charges and dispatch.
       </div>
@@ -460,6 +497,7 @@
       const categoryTabsEl = document.getElementById("categoryTabs");
       const searchInputEl = document.getElementById("productSearch");
       const sortSelectEl = document.getElementById("productSort");
+      const sizeFilterBarEl = document.getElementById("sizeFilterBar");
       const savedFilterBtnEl = document.getElementById("savedFilterBtn");
       const savedCountBadgeEl = document.getElementById("savedCountBadge");
       const statusEl = document.getElementById("productsStatus");
@@ -496,6 +534,10 @@
       const receiptItemsListEl = document.getElementById("receiptItemsList");
       const receiptSubtotalEl = document.getElementById("receiptSubtotal");
       const receiptDestinationEl = document.getElementById("receiptDestination");
+      const receiptUpiOrderRefEl = document.getElementById("receiptUpiOrderRef");
+      const receiptUpiSubtotalEl = document.getElementById("receiptUpiSubtotal");
+      const receiptUpiIdEl = document.getElementById("receiptUpiId");
+      const receiptCopyUpiBtnEl = document.getElementById("receiptCopyUpiBtn");
       const receiptReopenWaEl = document.getElementById("receiptReopenWa");
 
       const cartTriggerEl = document.getElementById("cartTrigger");
@@ -557,11 +599,19 @@
 
       let activeCategory = "All";
       let searchQuery = "";
-      let sortMode = "featured";
+      let sortMode = "newest";
+      let selectedMySize = "All";
       let showSavedOnly = false;
       let liveProducts = [];
       let liveProductsById = new Map();
       let hasLoaded = false;
+      let pendingDeepLinkItemId = (() => {
+        try {
+          return String(new URLSearchParams(window.location.search).get("item") || "").trim();
+        } catch {
+          return "";
+        }
+      })();
       const selectedSizesById = new Map();
       const selectedColorsById = new Map();
       let savedIds = loadSavedIds();
@@ -627,13 +677,42 @@
         }, actionLabel ? 3600 : 2600);
       }
 
+      async function copyTextToClipboard(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {
+          // Fallback below
+        }
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        tmp.setAttribute("readonly", "");
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.appendChild(tmp);
+        tmp.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch {
+          ok = false;
+        }
+        tmp.remove();
+        return ok;
+      }
+
       async function shareProduct(product) {
         const name = String(product.name || "Untitled Item").trim();
         const formattedPrice = formatPrice(product.price);
         const activeColor = getActiveColor(product);
         const colorPart = activeColor ? ` in ${activeColor.name}` : "";
         const shareText = `Check out ${name}${colorPart} (${formattedPrice}) at BYE FASHIONS, Madanapalle`;
-        const shareUrl = window.location.href.split("#")[0] + "#collections";
+        const urlObj = new URL(window.location.href);
+        urlObj.searchParams.set("item", product.id);
+        urlObj.hash = "collections";
+        const shareUrl = urlObj.toString();
 
         if (navigator.share) {
           try {
@@ -649,30 +728,8 @@
         }
 
         const clipboardPayload = `${shareText}\n${shareUrl}`;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(clipboardPayload);
-            showToast("Outfit details copied to share on WhatsApp!");
-            return;
-          }
-        } catch {
-          // Fallback below
-        }
-
-        const tmp = document.createElement("textarea");
-        tmp.value = clipboardPayload;
-        tmp.setAttribute("readonly", "");
-        tmp.style.position = "fixed";
-        tmp.style.opacity = "0";
-        document.body.appendChild(tmp);
-        tmp.select();
-        try {
-          document.execCommand("copy");
-          showToast("Outfit details copied to share on WhatsApp!");
-        } catch {
-          showToast("Share link ready: " + shareUrl);
-        }
-        tmp.remove();
+        const copied = await copyTextToClipboard(clipboardPayload);
+        showToast(copied ? "Product link copied to share!" : ("Share link ready: " + shareUrl));
       }
 
       function loadSavedIds() {
@@ -1481,10 +1538,40 @@
         return Number.isFinite(parsed) ? parsed : 0;
       }
 
+      function normalizeSizeToken(label) {
+        const upper = String(label || "").trim().toUpperCase();
+        return upper === "2XL" ? "XXL" : upper;
+      }
+
+      function sizesMatch(a, b) {
+        return normalizeSizeToken(a) === normalizeSizeToken(b);
+      }
+
+      function findInStockSizeEntry(sizesField, targetSize) {
+        const entries = extractAndSortSizes(sizesField);
+        return entries.find((entry) => sizesMatch(entry.label, targetSize) && (entry.count === null || entry.count > 0)) || null;
+      }
+
+      function productHasStockInSize(product, targetSize) {
+        if (!targetSize || targetSize === "All") return true;
+        const colors = getProductColors(product);
+        if (colors.length > 0) {
+          return colors.some((color) => !isColorOutOfStock(color, product.sizes) && Boolean(findInStockSizeEntry(color.sizes, targetSize)));
+        }
+        return Boolean(findInStockSizeEntry(product.sizes, targetSize));
+      }
+
       function getDefaultSelectedSize(productId, sizes, colorName = "") {
         const inStock = sizes.filter((s) => s.count === null || s.count > 0);
         if (inStock.length === 0) return null;
         const key = sizeSelectionKey(productId, colorName);
+        if (selectedMySize !== "All") {
+          const myMatch = inStock.find((s) => sizesMatch(s.label, selectedMySize));
+          if (myMatch) {
+            selectedSizesById.set(key, myMatch.label);
+            return myMatch.label;
+          }
+        }
         const saved = selectedSizesById.get(key);
         if (saved && inStock.some((s) => s.label === saved)) {
           return saved;
@@ -2068,12 +2155,27 @@
         document.body.classList.toggle("modal-open", anyOpen);
       }
 
+      function clearItemQueryParam() {
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has("item")) {
+            url.searchParams.delete("item");
+            const nextSearch = url.searchParams.toString();
+            const nextUrl = url.pathname + (nextSearch ? `?${nextSearch}` : "") + url.hash;
+            window.history.replaceState(null, "", nextUrl);
+          }
+        } catch {
+          // Ignore history errors
+        }
+      }
+
       function closeQuickView() {
         if (!qvModalEl || !qvModalEl.classList.contains("is-open")) return;
         qvModalEl.classList.remove("is-open");
         qvModalEl.setAttribute("aria-hidden", "true");
         updateBodyModalLock();
         activeQuickViewProduct = null;
+        clearItemQueryParam();
         if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
           lastFocusedEl.focus();
         }
@@ -2129,6 +2231,22 @@
           receiptDestinationEl.textContent = parts.join(" • ");
         }
 
+        const storeUpiId = (window.BYE_CONFIG && window.BYE_CONFIG.upiId)
+          ? String(window.BYE_CONFIG.upiId).trim()
+          : "byefashions@upi";
+        if (receiptUpiOrderRefEl) receiptUpiOrderRefEl.textContent = `#${orderId}`;
+        if (receiptUpiSubtotalEl) receiptUpiSubtotalEl.textContent = formatPrice(subtotal);
+        if (receiptUpiIdEl) receiptUpiIdEl.textContent = storeUpiId;
+
+        if (receiptCopyUpiBtnEl) {
+          receiptCopyUpiBtnEl.textContent = "Copy UPI ID";
+          receiptCopyUpiBtnEl.onclick = async () => {
+            await copyTextToClipboard(storeUpiId);
+            flashButtonLabel(receiptCopyUpiBtnEl, "Copied ✓");
+            showToast(`UPI ID ${storeUpiId} copied — attach screenshot in WhatsApp`);
+          };
+        }
+
         if (receiptReopenWaEl) {
           receiptReopenWaEl.href = waUrl;
         }
@@ -2137,13 +2255,7 @@
           receiptCopyBtnEl.textContent = "Copy Order ID";
           receiptCopyBtnEl.onclick = async () => {
             const copyVal = `#${orderId}`;
-            try {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(copyVal);
-              }
-            } catch {
-              // Fallback silent
-            }
+            await copyTextToClipboard(copyVal);
             flashButtonLabel(receiptCopyBtnEl, "Copied ✓");
             showToast(`Order ID ${copyVal} copied`);
           };
@@ -2493,6 +2605,44 @@
         renderProducts();
       }
 
+      function setActiveMySize(size) {
+        selectedMySize = size || "All";
+        if (sizeFilterBarEl) {
+          sizeFilterBarEl.querySelectorAll(".size-filter-pill").forEach((btn) => {
+            const isActive = btn.dataset.size === selectedMySize;
+            btn.classList.toggle("is-active", isActive);
+            btn.setAttribute("aria-pressed", String(isActive));
+          });
+        }
+        if (selectedMySize !== "All") {
+          for (const product of liveProducts) {
+            const colors = getProductColors(product);
+            if (colors.length > 0) {
+              const activeColor = getActiveColor(product);
+              const activeMatches = activeColor
+                && !isColorOutOfStock(activeColor, product.sizes)
+                && findInStockSizeEntry(activeColor.sizes, selectedMySize);
+              const targetColor = activeMatches
+                ? activeColor
+                : colors.find((c) => !isColorOutOfStock(c, product.sizes) && findInStockSizeEntry(c.sizes, selectedMySize));
+              if (targetColor) {
+                selectedColorsById.set(product.id, targetColor.name);
+                const matchedEntry = findInStockSizeEntry(targetColor.sizes, selectedMySize);
+                if (matchedEntry) {
+                  selectedSizesById.set(sizeSelectionKey(product.id, targetColor.name), matchedEntry.label);
+                }
+              }
+            } else {
+              const matchedEntry = findInStockSizeEntry(product.sizes, selectedMySize);
+              if (matchedEntry) {
+                selectedSizesById.set(sizeSelectionKey(product.id, ""), matchedEntry.label);
+              }
+            }
+          }
+        }
+        renderProducts();
+      }
+
       function getFilteredAndSortedProducts() {
         const targetCat = canonicalCategory(activeCategory);
         const term = searchQuery.trim().toLowerCase();
@@ -2507,8 +2657,12 @@
           if (activeCategory !== "All" && canonicalCategory(product.category) !== targetCat) {
             return false;
           }
+          if (selectedMySize !== "All" && !productHasStockInSize(product, selectedMySize)) {
+            return false;
+          }
           if (term) {
-            const haystack = `${product.name || ""} ${product.category || ""}`.toLowerCase();
+            const colorTerms = getProductColors(product).map((c) => c.name).join(" ");
+            const haystack = `${product.name || ""} ${product.category || ""} ${colorTerms} ${product.description || ""}`.toLowerCase();
             if (!haystack.includes(term)) return false;
           }
           return true;
@@ -2549,13 +2703,16 @@
 
         if (filtered.length === 0) {
           const hasSearch = searchQuery.trim().length > 0;
+          const hasSizeFilter = selectedMySize !== "All";
           statusEl.textContent = showSavedOnly
             ? "No saved outfits match your current filter."
             : hasSearch
               ? `No matching products for "${searchQuery.trim()}"`
-              : activeCategory === "All"
-                ? "No active products listed right now."
-                : `No ${activeCategory} listed right now.`;
+              : hasSizeFilter
+                ? `No active ${activeCategory === "All" ? "items" : activeCategory} in size ${selectedMySize}.`
+                : activeCategory === "All"
+                  ? "No active products listed right now."
+                  : `No ${activeCategory} listed right now.`;
 
           const empty = document.createElement("div");
           empty.className = "products-empty";
@@ -2565,12 +2722,14 @@
             ? "Tap the heart icon on any piece to save your favourite outfits here."
             : hasSearch
               ? "Try another product keyword, clear your search, or explore all collections."
-              : activeCategory === "All"
-                ? "New arrivals are being updated. Message us on WhatsApp for today's in-store stock."
-                : `We don't have active ${activeCategory} listed right now. Explore all collections or enquire on WhatsApp.`;
+              : hasSizeFilter
+                ? `Currently no ${activeCategory === "All" ? "styles" : activeCategory} are in stock for size ${selectedMySize}. Try another size or view All Sizes.`
+                : activeCategory === "All"
+                  ? "New arrivals are being updated. Message us on WhatsApp for today's in-store stock."
+                  : `We don't have active ${activeCategory} listed right now. Explore all collections or enquire on WhatsApp.`;
           empty.appendChild(msg);
 
-          if (activeCategory !== "All" || hasSearch || showSavedOnly) {
+          if (activeCategory !== "All" || hasSearch || showSavedOnly || hasSizeFilter) {
             const resetBtn = document.createElement("button");
             resetBtn.type = "button";
             resetBtn.className = "products-reset-btn";
@@ -2580,6 +2739,7 @@
               showSavedOnly = false;
               if (searchInputEl) searchInputEl.value = "";
               updateSavedBadge();
+              setActiveMySize("All");
               setActiveCategory("All");
             });
             empty.appendChild(resetBtn);
@@ -2610,7 +2770,8 @@
         const countWord = filtered.length === 1
           ? (singularMap[activeCategory] || "product")
           : (pluralMap[activeCategory] || "products");
-        statusEl.textContent = `Showing ${filtered.length} ${countWord}`;
+        const sizeNote = selectedMySize !== "All" ? ` in size ${selectedMySize}` : "";
+        statusEl.textContent = `Showing ${filtered.length} ${countWord}${sizeNote}`;
 
         const fragment = document.createDocumentFragment();
         filtered.forEach((product, idx) => {
@@ -2629,6 +2790,14 @@
         });
       }
 
+      if (sizeFilterBarEl) {
+        sizeFilterBarEl.addEventListener("click", (event) => {
+          const btn = event.target.closest(".size-filter-pill");
+          if (!btn || !btn.dataset.size) return;
+          setActiveMySize(btn.dataset.size);
+        });
+      }
+
       if (searchInputEl) {
         searchInputEl.addEventListener("input", (event) => {
           searchQuery = event.target.value || "";
@@ -2638,7 +2807,7 @@
 
       if (sortSelectEl) {
         sortSelectEl.addEventListener("change", (event) => {
-          sortMode = event.target.value || "featured";
+          sortMode = event.target.value || "newest";
           renderProducts();
         });
       }
@@ -2678,6 +2847,17 @@
           renderHeroFeaturedDrop();
           renderProducts();
           renderRecentlyViewed();
+          if (pendingDeepLinkItemId) {
+            const targetId = pendingDeepLinkItemId;
+            pendingDeepLinkItemId = "";
+            const deepLinked = liveProductsById.get(targetId) || liveProducts.find((item) => item.id === targetId);
+            if (deepLinked) {
+              openQuickView(deepLinked, null, { recordHistory: true });
+            } else {
+              clearItemQueryParam();
+              showToast("That item is currently sold out or unavailable");
+            }
+          }
           if (activeQuickViewProduct) {
             const refreshed = liveProducts.find((item) => item.id === activeQuickViewProduct.id);
             if (refreshed) {

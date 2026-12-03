@@ -1,6 +1,9 @@
 (function(){
   const c = window.BYE_CONFIG || {};
   const $ = (s)=>document.querySelector(s);
+  // Store owner: update `window.BYE_CONFIG.upiId` in config.js (or fallback below) to change the receipt UPI ID.
+  const storeUpiId = String(c.upiId || "byefashions@upi").trim() || "byefashions@upi";
+  if(window.BYE_CONFIG && !window.BYE_CONFIG.upiId) window.BYE_CONFIG.upiId = storeUpiId;
   const waPhoneDigits = String(c.phoneDigits || "918143060470").replace(/\D/g, "") || "918143060470";
   const WHATSAPP_INQUIRY_GREETING = "Hello BYE FASHIONS, I am contacting you from your website. I would like to inquire about your collection and store visit hours (10:00 AM – 9:30 PM, Madanapalle).";
   const wa = (message)=>`https://wa.me/${waPhoneDigits}?text=${encodeURIComponent(message || WHATSAPP_INQUIRY_GREETING)}`;

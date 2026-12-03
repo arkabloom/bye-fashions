@@ -3,6 +3,8 @@ window.BYE_CONFIG = {
   shopName: "BYE FASHIONS",
   phoneDisplay: "+91 81430 60470",
   phoneDigits: "918143060470",
+  // Store owner: replace with your active GPay / PhonePe / Paytm UPI ID for Quick Prepaid Payment
+  upiId: "byefashions@upi",
   email: "byefashionsmpl@gmail.com",
   address: "2nd Room, 1st Floor, Masjid Rooms, Bangalore Road, Opp. Jandaman, Nakkaladinne, Madanapalle, Andhra Pradesh – 517325",
   mapsUrl: "https://maps.app.goo.gl/Tu2j81Bz3i5gDDq7A?g_st=aw",
