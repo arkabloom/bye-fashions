@@ -2,9 +2,12 @@
   const c = window.BYE_CONFIG || {};
   const $ = (s)=>document.querySelector(s);
   const waPhoneDigits = String(c.phoneDigits || "918143060470").replace(/\D/g, "") || "918143060470";
-  const wa = (message)=>`https://wa.me/${waPhoneDigits}?text=${encodeURIComponent(message || "Hi BYE FASHIONS, I'd like to know more about your collections.")}`;
+  const WHATSAPP_INQUIRY_GREETING = "Hello BYE FASHIONS, I am contacting you from your website. I would like to inquire about your collection and store visit hours (10:00 AM – 9:30 PM, Madanapalle).";
+  const wa = (message)=>`https://wa.me/${waPhoneDigits}?text=${encodeURIComponent(message || WHATSAPP_INQUIRY_GREETING)}`;
+  const getWhatsAppInquiryUrl = (message)=>wa(message);
+  window.getWhatsAppInquiryUrl = getWhatsAppInquiryUrl;
   const links = {
-    whatsapp: wa(),
+    whatsapp: getWhatsAppInquiryUrl(),
     whatsappGroup: c.whatsappGroup || wa("Hi BYE FASHIONS, please share your WhatsApp collections group invite link."),
     instagram: c.instagram || "#",
     facebook: c.facebook || "#",
@@ -24,9 +27,17 @@
   });
 
   document.querySelectorAll("[data-wa-message]").forEach(a=>{
-    a.href=wa(a.dataset.waMessage);
+    a.href=getWhatsAppInquiryUrl(a.dataset.waMessage);
     a.target="_blank";
     a.rel="noopener noreferrer";
+  });
+
+  ["#contactUsBtn", "#floatingWhatsAppBtn"].forEach(sel=>{
+    const el=$(sel);
+    if(!el) return;
+    el.href=getWhatsAppInquiryUrl();
+    el.target="_blank";
+    el.rel="noopener noreferrer";
   });
 
   if($("#shopAddress")) $("#shopAddress").textContent = c.address || "";
