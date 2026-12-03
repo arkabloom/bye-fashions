@@ -5,7 +5,7 @@
   const storeUpiId = String(c.upiId || "byefashions@upi").trim() || "byefashions@upi";
   if(window.BYE_CONFIG && !window.BYE_CONFIG.upiId) window.BYE_CONFIG.upiId = storeUpiId;
   const waPhoneDigits = String(c.phoneDigits || "918143060470").replace(/\D/g, "") || "918143060470";
-  const WHATSAPP_INQUIRY_GREETING = "Hello BYE FASHIONS, I am contacting you from your website. I would like to inquire about your collection and store visit hours (10:00 AM – 9:30 PM, Madanapalle).";
+  const WHATSAPP_INQUIRY_GREETING = "Hello BYE FASHIONS, I'm contacting you from your website regarding your collection.";
   const wa = (message)=>`https://wa.me/${waPhoneDigits}?text=${encodeURIComponent(message || WHATSAPP_INQUIRY_GREETING)}`;
   const getWhatsAppInquiryUrl = (message)=>wa(message);
   window.getWhatsAppInquiryUrl = getWhatsAppInquiryUrl;
