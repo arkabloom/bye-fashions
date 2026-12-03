@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
   <header class="site-header">
@@ -385,31 +385,41 @@
           <button type="button" class="sg-unit-pill" data-unit="cm" aria-pressed="false">Centimeters (cm)</button>
         </div>
       </div>
+      <div class="sg-free-size-callout" id="sgFreeSizeCallout" hidden>
+        <div class="sg-free-size-copy">
+          <span class="sg-free-size-kicker">ONE-SIZE FIT</span>
+          <p>This item is a tailored Free Size / One-Size fit.</p>
+        </div>
+        <button type="button" class="sg-select-btn sg-free-select-btn" id="sgFreeSizeBtn">Select FREE Size</button>
+      </div>
       <div class="sg-table-wrap">
-        <table class="sg-precision-table">
+        <table class="sg-precision-table" id="sgTopsTable">
           <thead>
             <tr>
               <th>Size</th>
               <th>Chest</th>
               <th>Front Length</th>
               <th>Shoulder</th>
-              <th class="sg-action-col">Action</th>
+              <th class="sg-action-col" id="sgTopsActionHeader">Action</th>
             </tr>
           </thead>
           <tbody id="sgPrecisionBody"></tbody>
         </table>
       </div>
-      <details class="sg-bottoms-ref">
-        <summary>Pants &amp; Jeans Waist Reference (Inches)</summary>
-        <div class="sg-bottoms-grid">
-          <span><strong>28</strong> Waist 28" · Inseam 30"</span>
-          <span><strong>30</strong> Waist 30" · Inseam 30.5"</span>
-          <span><strong>32</strong> Waist 32" · Inseam 31"</span>
-          <span><strong>34</strong> Waist 34" · Inseam 31.5"</span>
-          <span><strong>36</strong> Waist 36" · Inseam 32"</span>
-          <span><strong>38</strong> Waist 38" · Inseam 32"</span>
-          <span><strong>40</strong> Waist 40" · Inseam 32"</span>
-          <span><strong>42</strong> Waist 42" · Inseam 32"</span>
+      <details class="sg-bottoms-ref" id="sgBottomsAccordion">
+        <summary>Pants &amp; Jeans Waist Reference</summary>
+        <div class="sg-table-wrap sg-bottoms-table-wrap">
+          <table class="sg-precision-table sg-bottoms-table" id="sgBottomsTable">
+            <thead>
+              <tr>
+                <th>Waist Size</th>
+                <th>Waist</th>
+                <th>Inseam</th>
+                <th class="sg-action-col" id="sgBottomsActionHeader">Action</th>
+              </tr>
+            </thead>
+            <tbody id="sgBottomsBody"></tbody>
+          </table>
         </div>
       </details>
     </div>
@@ -545,7 +555,13 @@
       const sizeGuideModalEl = document.getElementById("sizeGuideModal");
       const sgCloseEl = document.getElementById("sgClose");
       const sgUnitToggleEl = document.getElementById("sgUnitToggle");
+      const sgFreeSizeCalloutEl = document.getElementById("sgFreeSizeCallout");
+      const sgFreeSizeBtnEl = document.getElementById("sgFreeSizeBtn");
+      const sgTopsActionHeaderEl = document.getElementById("sgTopsActionHeader");
       const sgPrecisionBodyEl = document.getElementById("sgPrecisionBody");
+      const sgBottomsAccordionEl = document.getElementById("sgBottomsAccordion");
+      const sgBottomsActionHeaderEl = document.getElementById("sgBottomsActionHeader");
+      const sgBottomsBodyEl = document.getElementById("sgBottomsBody");
 
       const receiptModalEl = document.getElementById("orderReceiptModal");
       const receiptCloseEl = document.getElementById("receiptClose");
@@ -2509,12 +2525,19 @@
         { size: "XL", chestIn: '44.0"', lengthIn: '30.5"', shoulderIn: '19.3"', chestCm: "112.0 cm", lengthCm: "77.5 cm", shoulderCm: "49.0 cm" },
         { size: "XXL", chestIn: '46.0"', lengthIn: '31.5"', shoulderIn: '20.0"', chestCm: "117.0 cm", lengthCm: "80.0 cm", shoulderCm: "51.0 cm" }
       ];
+      const BOTTOMS_SIZE_ROWS = [
+        { size: "28", waistIn: '28.0"', inseamIn: '30.0"', waistCm: "71.0 cm", inseamCm: "76.0 cm" },
+        { size: "30", waistIn: '30.0"', inseamIn: '30.5"', waistCm: "76.0 cm", inseamCm: "77.5 cm" },
+        { size: "32", waistIn: '32.0"', inseamIn: '31.0"', waistCm: "81.5 cm", inseamCm: "78.5 cm" },
+        { size: "34", waistIn: '34.0"', inseamIn: '31.5"', waistCm: "86.5 cm", inseamCm: "80.0 cm" },
+        { size: "36", waistIn: '36.0"', inseamIn: '32.0"', waistCm: "91.5 cm", inseamCm: "81.5 cm" }
+      ];
       let sizeGuideUnit = "in";
-      let sizeGuideContextProduct = null;
+      let activeSizeGuideProduct = null;
       let lastSizeGuideTrigger = null;
 
       function applySizeFromSizeGuide(rowSize) {
-        const targetProduct = sizeGuideContextProduct || activeQuickViewProduct;
+        const targetProduct = activeSizeGuideProduct || activeQuickViewProduct;
         if (!targetProduct) {
           closeSizeGuideModal();
           return;
@@ -2563,23 +2586,85 @@
         showToast(`Selected size ${matchedEntry.label}`);
       }
 
+      function buildSizeGuideActionCell(rowSize, context, currentSelected) {
+        const tdAction = document.createElement("td");
+        tdAction.className = "sg-action-col";
+        if (context.hideActionColumn) {
+          tdAction.hidden = true;
+          return tdAction;
+        }
+        const rowState = typeof window.resolveSizeGuideRowState === "function"
+          ? window.resolveSizeGuideRowState(rowSize, context)
+          : { state: "reference", label: rowSize };
+
+        if (rowState.state === "in-stock") {
+          const isCurrent = Boolean(currentSelected && sizesMatch(currentSelected, rowState.label));
+          const selectBtn = document.createElement("button");
+          selectBtn.type = "button";
+          selectBtn.className = isCurrent ? "sg-select-btn is-selected" : "sg-select-btn";
+          selectBtn.textContent = isCurrent ? "Selected" : "Select";
+          selectBtn.addEventListener("click", () => applySizeFromSizeGuide(rowState.label));
+          tdAction.appendChild(selectBtn);
+        } else if (rowState.state === "sold-out") {
+          const soldBadge = document.createElement("span");
+          soldBadge.className = "sg-soldout-pill";
+          soldBadge.textContent = "Sold Out";
+          tdAction.appendChild(soldBadge);
+        } else {
+          const naText = document.createElement("span");
+          naText.className = "sg-na-label";
+          naText.textContent = "N/A";
+          tdAction.appendChild(naText);
+        }
+        return tdAction;
+      }
+
       function renderPrecisionSizeGuideTable() {
         if (!sgPrecisionBodyEl) return;
-        sgPrecisionBodyEl.innerHTML = "";
-        const targetProduct = sizeGuideContextProduct || activeQuickViewProduct;
+        const targetProduct = activeSizeGuideProduct;
         const activeColor = targetProduct ? getActiveColor(targetProduct) : null;
         const activeSizes = targetProduct ? extractAndSortSizes(getActiveSizesField(targetProduct)) : [];
         const currentSelected = (targetProduct && activeSizes.length > 0)
-          ? selectedSizesById.get(sizeSelectionKey(targetProduct.id, activeColor ? activeColor.name : ""))
+          ? (selectedSizesById.get(sizeSelectionKey(targetProduct.id, activeColor ? activeColor.name : "")) || "")
           : "";
 
-        const frag = document.createDocumentFragment();
+        const context = typeof window.analyzeSizeGuideContext === "function"
+          ? window.analyzeSizeGuideContext(targetProduct, activeSizes)
+          : { isProductScoped: Boolean(targetProduct), hasFreeSize: false, freeEntry: null, hideActionColumn: !targetProduct, isBottoms: false, sizes: activeSizes };
+
+        if (sgFreeSizeCalloutEl && sgFreeSizeBtnEl) {
+          if (context.hasFreeSize && context.freeEntry) {
+            sgFreeSizeCalloutEl.hidden = false;
+            const freeInStock = context.freeEntry.count === null || context.freeEntry.count > 0;
+            const isFreeSelected = Boolean(currentSelected && sizesMatch(currentSelected, context.freeEntry.label));
+            sgFreeSizeBtnEl.disabled = !freeInStock;
+            sgFreeSizeBtnEl.classList.toggle("is-selected", isFreeSelected && freeInStock);
+            sgFreeSizeBtnEl.textContent = !freeInStock
+              ? `${context.freeEntry.label} — Sold Out`
+              : (isFreeSelected ? `${context.freeEntry.label} Selected` : `Select ${context.freeEntry.label} Size`);
+            sgFreeSizeBtnEl.onclick = freeInStock
+              ? () => applySizeFromSizeGuide(context.freeEntry.label)
+              : null;
+          } else {
+            sgFreeSizeCalloutEl.hidden = true;
+            sgFreeSizeBtnEl.onclick = null;
+          }
+        }
+
+        if (sgTopsActionHeaderEl) sgTopsActionHeaderEl.hidden = context.hideActionColumn;
+        if (sgBottomsActionHeaderEl) sgBottomsActionHeaderEl.hidden = context.hideActionColumn;
+        if (sgBottomsAccordionEl) {
+          sgBottomsAccordionEl.open = context.isBottoms;
+          sgBottomsAccordionEl.classList.toggle("is-highlighted", context.isBottoms);
+        }
+
+        sgPrecisionBodyEl.innerHTML = "";
+        const topsFrag = document.createDocumentFragment();
         for (const row of PRECISION_SIZE_ROWS) {
           const tr = document.createElement("tr");
-          const isCurrent = Boolean(currentSelected && sizesMatch(currentSelected, row.size));
+          const isCurrent = Boolean(!context.hideActionColumn && currentSelected && sizesMatch(currentSelected, row.size));
           if (isCurrent) tr.classList.add("is-current-size");
 
-          const hasStock = targetProduct ? productHasStockInSize(targetProduct, row.size) : true;
           const tdSize = document.createElement("td");
           const sizeStrong = document.createElement("strong");
           sizeStrong.textContent = row.size;
@@ -2594,24 +2679,35 @@
           const tdShoulder = document.createElement("td");
           tdShoulder.textContent = sizeGuideUnit === "cm" ? row.shoulderCm : row.shoulderIn;
 
-          const tdAction = document.createElement("td");
-          tdAction.className = "sg-action-col";
-          const selectBtn = document.createElement("button");
-          selectBtn.type = "button";
-          selectBtn.className = isCurrent ? "sg-select-btn is-selected" : "sg-select-btn";
-          if (targetProduct && !hasStock) {
-            selectBtn.disabled = true;
-            selectBtn.textContent = "Sold Out";
-          } else {
-            selectBtn.textContent = isCurrent ? "Selected" : "Select";
-            selectBtn.addEventListener("click", () => applySizeFromSizeGuide(row.size));
-          }
-          tdAction.appendChild(selectBtn);
-
-          tr.append(tdSize, tdChest, tdLength, tdShoulder, tdAction);
-          frag.appendChild(tr);
+          tr.append(tdSize, tdChest, tdLength, tdShoulder, buildSizeGuideActionCell(row.size, context, currentSelected));
+          topsFrag.appendChild(tr);
         }
-        sgPrecisionBodyEl.appendChild(frag);
+        sgPrecisionBodyEl.appendChild(topsFrag);
+
+        if (sgBottomsBodyEl) {
+          sgBottomsBodyEl.innerHTML = "";
+          const bottomsFrag = document.createDocumentFragment();
+          for (const row of BOTTOMS_SIZE_ROWS) {
+            const tr = document.createElement("tr");
+            const isCurrent = Boolean(!context.hideActionColumn && currentSelected && sizesMatch(currentSelected, row.size));
+            if (isCurrent) tr.classList.add("is-current-size");
+
+            const tdSize = document.createElement("td");
+            const sizeStrong = document.createElement("strong");
+            sizeStrong.textContent = row.size;
+            tdSize.appendChild(sizeStrong);
+
+            const tdWaist = document.createElement("td");
+            tdWaist.textContent = sizeGuideUnit === "cm" ? row.waistCm : row.waistIn;
+
+            const tdInseam = document.createElement("td");
+            tdInseam.textContent = sizeGuideUnit === "cm" ? row.inseamCm : row.inseamIn;
+
+            tr.append(tdSize, tdWaist, tdInseam, buildSizeGuideActionCell(row.size, context, currentSelected));
+            bottomsFrag.appendChild(tr);
+          }
+          sgBottomsBodyEl.appendChild(bottomsFrag);
+        }
       }
 
       if (sgUnitToggleEl) {
@@ -2631,7 +2727,7 @@
       function openSizeGuideModal(triggerEl, product = null) {
         if (!sizeGuideModalEl) return;
         lastSizeGuideTrigger = triggerEl || document.activeElement;
-        sizeGuideContextProduct = product || activeQuickViewProduct || null;
+        activeSizeGuideProduct = product || activeQuickViewProduct || null;
         renderPrecisionSizeGuideTable();
         sizeGuideModalEl.classList.add("is-open");
         sizeGuideModalEl.setAttribute("aria-hidden", "false");
@@ -2639,11 +2735,13 @@
         if (sgCloseEl) sgCloseEl.focus();
       }
 
+      window.openSizeGuideModal = (product = null) => openSizeGuideModal(document.activeElement, product);
+
       function closeSizeGuideModal() {
         if (!sizeGuideModalEl || !sizeGuideModalEl.classList.contains("is-open")) return;
         sizeGuideModalEl.classList.remove("is-open");
         sizeGuideModalEl.setAttribute("aria-hidden", "true");
-        sizeGuideContextProduct = null;
+        activeSizeGuideProduct = null;
         updateBodyModalLock();
         if (lastSizeGuideTrigger && typeof lastSizeGuideTrigger.focus === "function") {
           lastSizeGuideTrigger.focus();

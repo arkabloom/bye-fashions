@@ -433,4 +433,68 @@
   }
 
   window.updateSelectedSizeHeading = updateSelectedSizeHeading;
+
+  const FREE_SIZE_TOKENS = new Set(["FREE", "FREESIZE", "FREE SIZE", "ONESIZE", "ONE SIZE"]);
+
+  function normalizeSgSizeToken(label){
+    const upper = String(label || "").trim().toUpperCase().replace(/\s+/g, " ");
+    return upper === "2XL" ? "XXL" : upper;
+  }
+
+  function isFreeSizeLabel(label){
+    const upper = normalizeSgSizeToken(label);
+    return FREE_SIZE_TOKENS.has(upper) || FREE_SIZE_TOKENS.has(upper.replace(/\s+/g, ""));
+  }
+
+  /**
+   * Computes row availability state ("in-stock", "sold-out", "na", or "reference")
+   * and Free-Size / bottoms metadata for the context-aware Garment Size Chart modal.
+   */
+  function analyzeSizeGuideContext(product, activeColorSizes){
+    if(!product){
+      return {
+        isProductScoped: false,
+        hasFreeSize: false,
+        freeEntry: null,
+        hideActionColumn: true,
+        isBottoms: false,
+        sizes: []
+      };
+    }
+    const list = Array.isArray(activeColorSizes) ? activeColorSizes : [];
+    const freeEntry = list.find((entry)=>isFreeSizeLabel(entry.label)) || null;
+    const nonFreeEntries = list.filter((entry)=>!isFreeSizeLabel(entry.label));
+    const cat = String(product.category || "").toLowerCase();
+    const isBottoms = /pant|jean|trouser|bottom/.test(cat);
+    const hideActionColumn = Boolean(freeEntry && nonFreeEntries.length === 0) || list.length === 0;
+
+    return {
+      isProductScoped: true,
+      hasFreeSize: Boolean(freeEntry),
+      freeEntry,
+      hideActionColumn,
+      isBottoms,
+      sizes: list
+    };
+  }
+
+  function resolveSizeGuideRowState(rowSize, context){
+    if(!context || !context.isProductScoped || context.hideActionColumn){
+      return { state: "reference", label: rowSize };
+    }
+    const targetNorm = normalizeSgSizeToken(rowSize);
+    const matched = context.sizes.find((entry)=>normalizeSgSizeToken(entry.label) === targetNorm);
+    if(!matched){
+      return { state: "na", label: rowSize };
+    }
+    const inStock = matched.count === null || matched.count > 0;
+    return {
+      state: inStock ? "in-stock" : "sold-out",
+      label: matched.label
+    };
+  }
+
+  window.isFreeSizeLabel = isFreeSizeLabel;
+  window.analyzeSizeGuideContext = analyzeSizeGuideContext;
+  window.resolveSizeGuideRowState = resolveSizeGuideRowState;
 })();
