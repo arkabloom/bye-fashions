@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <header class="site-header">
@@ -109,7 +109,7 @@
         <div class="collections-toolbar">
           <div class="search-field">
             <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="productSearch" placeholder="Search shirts, linen, olive..." aria-label="Search products">
+            <input type="search" id="productSearch" placeholder="Search shirts, jeans, linen, olive..." aria-label="Search products">
           </div>
           <div class="toolbar-right">
             <button type="button" class="saved-filter-btn" id="savedFilterBtn" aria-pressed="false">
@@ -129,7 +129,7 @@
         </div>
         <div class="size-filter-bar" id="sizeFilterBar" role="group" aria-label="Filter by My Size">
           <span class="size-filter-label">My Size:</span>
-          <div class="size-filter-pills">
+          <div class="size-filter-pills" id="sizeFilterPills">
             <button type="button" class="size-filter-pill is-active" data-size="All" aria-pressed="true">All Sizes</button>
             <button type="button" class="size-filter-pill" data-size="S" aria-pressed="false">S</button>
             <button type="button" class="size-filter-pill" data-size="M" aria-pressed="false">M</button>
@@ -523,6 +523,7 @@
       const searchInputEl = document.getElementById("productSearch");
       const sortSelectEl = document.getElementById("productSort");
       const sizeFilterBarEl = document.getElementById("sizeFilterBar");
+      const sizeFilterPillsEl = document.getElementById("sizeFilterPills");
       const savedFilterBtnEl = document.getElementById("savedFilterBtn");
       const savedCountBadgeEl = document.getElementById("savedCountBadge");
       const statusEl = document.getElementById("productsStatus");
@@ -868,12 +869,13 @@
               if (Array.isArray(product.imageUrls)) product.imageUrls.forEach(addUrl);
               addUrl(product.imageUrl);
             }
+            const fallbackSizes = product.sizes !== undefined ? product.sizes : product.stock;
             return {
               name: String(c.name || "Classic").trim(),
               hex: String(c.hex || "#181818").trim(),
               imageUrl: gallery[0] || "",
               imageUrls: gallery,
-              sizes: c.sizes !== undefined ? c.sizes : product.sizes
+              sizes: c.sizes !== undefined ? c.sizes : (c.stock !== undefined ? c.stock : fallbackSizes)
             };
           });
       }
@@ -937,7 +939,8 @@
           if (hasUncounted) return false;
           if (anyHasSizes) return total <= 0;
         }
-        const topInfo = getSizesListStock(product.sizes);
+        const topSizesSource = product.sizes !== undefined ? product.sizes : product.stock;
+        const topInfo = getSizesListStock(topSizesSource);
         if (topInfo.hasUncounted) return false;
         if (!topInfo.hasSizes) {
           if (typeof product.totalStock === "number") return product.totalStock <= 0;
@@ -952,8 +955,8 @@
         if (colors.length === 0) return null;
         const chosenName = selectedColorsById.get(product.id);
         const match = chosenName ? colors.find((c) => c.name === chosenName) : null;
-        if (match && !isColorOutOfStock(match, product.sizes)) return match;
-        const firstAvailable = colors.find((c) => !isColorOutOfStock(c, product.sizes)) || colors[0];
+        if (match && !isColorOutOfStock(match, product.sizes !== undefined ? product.sizes : product.stock)) return match;
+        const firstAvailable = colors.find((c) => !isColorOutOfStock(c, product.sizes !== undefined ? product.sizes : product.stock)) || colors[0];
         selectedColorsById.set(product.id, firstAvailable.name);
         return firstAvailable;
       }
@@ -966,7 +969,7 @@
 
       function getActiveSizesField(product) {
         const activeColor = getActiveColor(product);
-        return activeColor ? activeColor.sizes : (product && product.sizes);
+        return activeColor ? activeColor.sizes : (product && (product.sizes !== undefined ? product.sizes : product.stock));
       }
 
       function sizeSelectionKey(productId, colorName) {
@@ -1684,8 +1687,13 @@
       }
 
       function normalizeSizeToken(label) {
-        const upper = String(label || "").trim().toUpperCase();
-        return upper === "2XL" ? "XXL" : upper;
+        if (typeof window.normalizeMySizeToken === "function") {
+          return window.normalizeMySizeToken(label);
+        }
+        const upper = String(label || "").trim().toUpperCase().replace(/\s+/g, " ");
+        if (upper === "2XL") return "XXL";
+        const waistMatch = upper.match(/^(\d{2,3})W$/);
+        return waistMatch ? waistMatch[1] : upper;
       }
 
       function sizesMatch(a, b) {
@@ -1698,12 +1706,13 @@
       }
 
       function productHasStockInSize(product, targetSize) {
-        if (!targetSize || targetSize === "All") return true;
+        if (!targetSize || targetSize === "All" || targetSize === "ALL") return true;
+        const fallbackSizes = product.sizes !== undefined ? product.sizes : product.stock;
         const colors = getProductColors(product);
         if (colors.length > 0) {
-          return colors.some((color) => !isColorOutOfStock(color, product.sizes) && Boolean(findInStockSizeEntry(color.sizes, targetSize)));
+          return colors.some((color) => !isColorOutOfStock(color, fallbackSizes) && Boolean(findInStockSizeEntry(color.sizes, targetSize)));
         }
-        return Boolean(findInStockSizeEntry(product.sizes, targetSize));
+        return Boolean(findInStockSizeEntry(fallbackSizes, targetSize));
       }
 
       function getDefaultSelectedSize(productId, sizes, colorName = "") {
@@ -3155,6 +3164,49 @@
         observeReveal(section);
       });
 
+      function renderMySizeFilterBar() {
+        const host = sizeFilterPillsEl || (sizeFilterBarEl && sizeFilterBarEl.querySelector(".size-filter-pills"));
+        if (!host) return;
+        const options = typeof window.getCategorySizeFilterOptions === "function"
+          ? window.getCategorySizeFilterOptions(activeCategory, liveProducts)
+          : [
+              { value: "All", label: "All Sizes", kind: "all" },
+              { value: "S", label: "S", kind: "letter" },
+              { value: "M", label: "M", kind: "letter" },
+              { value: "L", label: "L", kind: "letter" },
+              { value: "XL", label: "XL", kind: "letter" },
+              { value: "XXL", label: "XXL", kind: "letter" }
+            ];
+
+        if (selectedMySize !== "All" && !options.some((opt) => sizesMatch(opt.value, selectedMySize))) {
+          selectedMySize = "All";
+        }
+
+        host.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        let prevKind = "";
+        for (const opt of options) {
+          if (prevKind === "numeric" && opt.kind === "letter") {
+            const divider = document.createElement("span");
+            divider.className = "size-filter-divider";
+            divider.setAttribute("aria-hidden", "true");
+            frag.appendChild(divider);
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isActive = opt.value === "All"
+            ? selectedMySize === "All"
+            : sizesMatch(selectedMySize, opt.value);
+          btn.className = `size-filter-pill${isActive ? " is-active" : ""}`;
+          btn.dataset.size = opt.value;
+          btn.setAttribute("aria-pressed", String(isActive));
+          btn.textContent = opt.label;
+          frag.appendChild(btn);
+          prevKind = opt.kind || "";
+        }
+        host.appendChild(frag);
+      }
+
       function setActiveCategory(category) {
         activeCategory = category;
         if (categoryTabsEl) {
@@ -3164,6 +3216,7 @@
             btn.setAttribute("aria-selected", String(isActive));
           });
         }
+        renderMySizeFilterBar();
         renderProducts();
       }
 
@@ -3383,6 +3436,7 @@
       }
 
       updateSavedBadge();
+      renderMySizeFilterBar();
       renderCart();
       renderSkeletons();
 
@@ -3427,6 +3481,7 @@
           liveProductsById = new Map(liveProducts.map((p) => [p.id, p]));
           validateCartAvailability();
           renderCart();
+          renderMySizeFilterBar();
           renderHeroFeaturedDrop();
           renderProducts();
           renderRecentlyViewed();

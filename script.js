@@ -497,4 +497,134 @@
   window.isFreeSizeLabel = isFreeSizeLabel;
   window.analyzeSizeGuideContext = analyzeSizeGuideContext;
   window.resolveSizeGuideRowState = resolveSizeGuideRowState;
+
+  const STANDARD_TOP_SIZES = ["S", "M", "L", "XL", "XXL"];
+  const STANDARD_BOTTOM_SIZES = ["28", "30", "32", "34", "36", "38"];
+
+  function normalizeMySizeToken(label){
+    const upper = normalizeSgSizeToken(label);
+    const waistMatch = upper.match(/^(\d{2,3})W$/);
+    return waistMatch ? waistMatch[1] : upper;
+  }
+
+  function extractInStockTokensFromField(field, outList){
+    if(!field) return;
+    if(Array.isArray(field)){
+      for(const item of field){
+        if(item && typeof item === "object"){
+          const lbl = normalizeMySizeToken(item.size ?? item.label ?? item.name ?? "");
+          const rawCnt = item.count ?? item.qty ?? item.quantity ?? item.stock;
+          const cnt = rawCnt === undefined || rawCnt === null || rawCnt === "" ? null : Number(rawCnt);
+          if(lbl && (cnt === null || Number.isNaN(cnt) || cnt > 0)) outList.push(lbl);
+        } else if(item !== null && item !== undefined){
+          const lbl = normalizeMySizeToken(item);
+          if(lbl) outList.push(lbl);
+        }
+      }
+    } else if(typeof field === "object"){
+      for(const [k, v] of Object.entries(field)){
+        const lbl = normalizeMySizeToken(k);
+        const cnt = v === undefined || v === null || v === "" ? 0 : Number(v);
+        if(lbl && !Number.isNaN(cnt) && cnt > 0) outList.push(lbl);
+      }
+    }
+  }
+
+  function collectActiveProductSizeTokens(productsList){
+    const tokens = [];
+    for(const product of (productsList || [])){
+      if(!product) continue;
+      if(Array.isArray(product.colors) && product.colors.length > 0){
+        for(const color of product.colors){
+          if(!color || typeof color !== "object") continue;
+          const src = color.sizes !== undefined ? color.sizes
+            : (color.stock !== undefined ? color.stock
+              : (product.sizes !== undefined ? product.sizes : product.stock));
+          extractInStockTokensFromField(src, tokens);
+        }
+      } else {
+        const src = product.sizes !== undefined ? product.sizes : product.stock;
+        extractInStockTokensFromField(src, tokens);
+      }
+    }
+    return tokens;
+  }
+
+  /**
+   * Builds dynamic #sizeFilterBar pill options based on the active category and live products.
+   */
+  function getCategorySizeFilterOptions(category, productsList){
+    const canonCat = canonicalComboCategory(category || "All");
+    const allProducts = Array.isArray(productsList) ? productsList : [];
+    const scoped = (canonCat && canonCat !== "all")
+      ? allProducts.filter((p)=>canonicalComboCategory(p && p.category) === canonCat)
+      : allProducts;
+
+    const liveTokens = collectActiveProductSizeTokens(scoped);
+    const liveNumeric = new Set();
+    const liveLetters = new Set();
+    let hasFree = false;
+
+    for(const tok of liveTokens){
+      if(isFreeSizeLabel(tok)){
+        hasFree = true;
+      } else if(/^\d+(\.\d+)?$/.test(tok)){
+        liveNumeric.add(tok);
+      } else if(tok){
+        liveLetters.add(tok);
+      }
+    }
+
+    const sortNumeric = (a, b)=>Number(a) - Number(b);
+    const topOrderMap = new Map([["XS", 0], ["S", 1], ["M", 2], ["L", 3], ["XL", 4], ["XXL", 5], ["XXXL", 6], ["3XL", 6]]);
+    const sortLetters = (a, b)=>{
+      const rA = topOrderMap.has(a) ? topOrderMap.get(a) : 99;
+      const rB = topOrderMap.has(b) ? topOrderMap.get(b) : 99;
+      return rA !== rB ? rA - rB : a.localeCompare(b);
+    };
+
+    const options = [{ value: "All", label: "All Sizes", kind: "all" }];
+
+    if(canonCat === "jeans" || canonCat === "pants"){
+      const numSet = new Set(STANDARD_BOTTOM_SIZES);
+      liveNumeric.forEach((n)=>numSet.add(n));
+      [...numSet].sort(sortNumeric).forEach((n)=>options.push({ value: n, label: n, kind: "numeric" }));
+
+      const letterSet = new Set(STANDARD_TOP_SIZES);
+      liveLetters.forEach((l)=>letterSet.add(l));
+      [...letterSet].sort(sortLetters).forEach((l)=>options.push({ value: l, label: l, kind: "letter" }));
+
+      if(hasFree) options.push({ value: "FREE", label: "FREE", kind: "free" });
+      return options;
+    }
+
+    if(canonCat === "shirts" || canonCat === "tshirts" || canonCat === "jackets"){
+      const letterSet = new Set(STANDARD_TOP_SIZES);
+      liveLetters.forEach((l)=>letterSet.add(l));
+      [...letterSet].sort(sortLetters).forEach((l)=>options.push({ value: l, label: l, kind: "letter" }));
+      if(hasFree) options.push({ value: "FREE", label: "FREE", kind: "free" });
+      return options;
+    }
+
+    if(canonCat === "all"){
+      STANDARD_TOP_SIZES.forEach((l)=>options.push({ value: l, label: l, kind: "letter" }));
+      liveLetters.forEach((l)=>{
+        if(!STANDARD_TOP_SIZES.includes(l)) options.push({ value: l, label: l, kind: "letter" });
+      });
+      [...liveNumeric].sort(sortNumeric).forEach((n)=>options.push({ value: n, label: n, kind: "numeric" }));
+      if(hasFree) options.push({ value: "FREE", label: "FREE", kind: "free" });
+      return options;
+    }
+
+    // Accessories or custom categories: show live sizes carried by items in this category
+    [...liveNumeric].sort(sortNumeric).forEach((n)=>options.push({ value: n, label: n, kind: "numeric" }));
+    [...liveLetters].sort(sortLetters).forEach((l)=>options.push({ value: l, label: l, kind: "letter" }));
+    if(hasFree || (liveNumeric.size === 0 && liveLetters.size === 0)){
+      options.push({ value: "FREE", label: "FREE", kind: "free" });
+    }
+    return options;
+  }
+
+  window.normalizeMySizeToken = normalizeMySizeToken;
+  window.getCategorySizeFilterOptions = getCategorySizeFilterOptions;
 })();
