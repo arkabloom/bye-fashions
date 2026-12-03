@@ -181,4 +181,217 @@
       toggle.setAttribute("aria-expanded","false");
     }));
   }
+
+  const COMBO_CATEGORY_ALIASES = {
+    shirt: "shirts",
+    shirts: "shirts",
+    pant: "pants",
+    pants: "pants",
+    trouser: "pants",
+    trousers: "pants",
+    tshirt: "tshirts",
+    tshirts: "tshirts",
+    tee: "tshirts",
+    tees: "tshirts",
+    jean: "jeans",
+    jeans: "jeans",
+    denim: "jeans",
+    jacket: "jackets",
+    jackets: "jackets",
+    accessory: "accessories",
+    accessories: "accessories"
+  };
+
+  function canonicalComboCategory(value){
+    const norm = String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+    return COMBO_CATEGORY_ALIASES[norm] || norm;
+  }
+
+  function normalizeComboOffer(raw){
+    if(!raw || raw.isActive === false) return null;
+    const requiredQty = Math.floor(Number(raw.requiredQty ?? raw.qty ?? raw.quantity ?? raw.minQty) || 0);
+    const bundlePrice = Number(raw.bundlePrice ?? raw.price ?? raw.comboPrice);
+    if(requiredQty < 2 || !Number.isFinite(bundlePrice) || bundlePrice < 0) return null;
+
+    const idSet = new Set();
+    if(Array.isArray(raw.productIds)) raw.productIds.forEach((id)=>{ const s=String(id||"").trim(); if(s) idSet.add(s); });
+    if(raw.productId){ const s=String(raw.productId).trim(); if(s) idSet.add(s); }
+
+    const catSet = new Set();
+    if(Array.isArray(raw.categories)) raw.categories.forEach((cat)=>{ const k=canonicalComboCategory(cat); if(k) catSet.add(k); });
+    if(raw.category){ const k=canonicalComboCategory(raw.category); if(k) catSet.add(k); }
+
+    const catLabel = raw.category || (Array.isArray(raw.categories) && raw.categories[0]) || "Items";
+    const title = String(raw.title || raw.name || `Buy ${requiredQty} ${catLabel} for ₹${bundlePrice.toLocaleString("en-IN")}`).trim();
+
+    return {
+      id: String(raw.id || title),
+      title,
+      requiredQty,
+      bundlePrice,
+      idSet,
+      catSet
+    };
+  }
+
+  function itemMatchesNormalizedOffer(item, offer){
+    if(!item || !offer) return false;
+    if(offer.idSet.size === 0 && offer.catSet.size === 0) return true;
+    if(offer.idSet.has(String(item.id || "").trim())) return true;
+    const cat = canonicalComboCategory(item.category);
+    return Boolean(cat && offer.catSet.has(cat));
+  }
+
+  /**
+   * Checks whether a product qualifies for at least one active combo offer.
+   */
+  function productMatchesCombo(product, activeOffers){
+    if(!product || !Array.isArray(activeOffers) || activeOffers.length === 0) return false;
+    return activeOffers.some((raw)=>{
+      const offer = normalizeComboOffer(raw);
+      return offer ? itemMatchesNormalizedOffer(product, offer) : false;
+    });
+  }
+
+  /**
+   * Groups eligible items into full bundles of requiredQty at bundlePrice to maximize customer savings.
+   */
+  function calculateBagCombos(validCartItems, activeOffers){
+    const items = Array.isArray(validCartItems) ? validCartItems : [];
+    const offers = (Array.isArray(activeOffers) ? activeOffers : [])
+      .map(normalizeComboOffer)
+      .filter(Boolean);
+
+    const regularSubtotal = items.reduce((sum, item)=>{
+      const unit = Number(item && item.price);
+      const qty = Math.max(0, Math.floor(Number(item && item.qty) || 0));
+      return sum + (Number.isFinite(unit) ? unit : 0) * qty;
+    }, 0);
+
+    if(items.length === 0 || offers.length === 0){
+      return { regularSubtotal, comboDiscount: 0, finalTotal: regularSubtotal, appliedCombos: [] };
+    }
+
+    const units = [];
+    items.forEach((item, idx)=>{
+      const unitPrice = Number(item && item.price);
+      const qty = Math.max(0, Math.floor(Number(item && item.qty) || 0));
+      if(!Number.isFinite(unitPrice) || qty <= 0) return;
+      for(let q=0; q<qty; q+=1){
+        units.push({
+          uid: idx + "_" + q,
+          id: String(item.id || "").trim(),
+          category: canonicalComboCategory(item.category),
+          unitPrice,
+          used: false
+        });
+      }
+    });
+
+    const appliedByOffer = new Map();
+    while(true){
+      let bestPick = null;
+      for(const offer of offers){
+        const eligible = units
+          .filter((u)=>!u.used && itemMatchesNormalizedOffer(u, offer))
+          .sort((a, b)=>b.unitPrice - a.unitPrice);
+        if(eligible.length < offer.requiredQty) continue;
+
+        const chosen = eligible.slice(0, offer.requiredQty);
+        const regularSum = chosen.reduce((s, u)=>s + u.unitPrice, 0);
+        const savings = regularSum - offer.bundlePrice;
+        if(savings <= 0) continue;
+
+        if(!bestPick || savings > bestPick.savings || (savings === bestPick.savings && offer.requiredQty < bestPick.offer.requiredQty)){
+          bestPick = { offer, chosen, regularSum, savings };
+        }
+      }
+
+      if(!bestPick) break;
+      bestPick.chosen.forEach((u)=>{ u.used = true; });
+      const prev = appliedByOffer.get(bestPick.offer.id) || {
+        offerId: bestPick.offer.id,
+        title: bestPick.offer.title,
+        requiredQty: bestPick.offer.requiredQty,
+        bundlePrice: bestPick.offer.bundlePrice,
+        bundleCount: 0,
+        regularTotal: 0,
+        discount: 0
+      };
+      prev.bundleCount += 1;
+      prev.regularTotal += bestPick.regularSum;
+      prev.discount += bestPick.savings;
+      appliedByOffer.set(bestPick.offer.id, prev);
+    }
+
+    const appliedCombos = [...appliedByOffer.values()];
+    const comboDiscount = appliedCombos.reduce((sum, c)=>sum + c.discount, 0);
+    const finalTotal = Math.max(0, regularSubtotal - comboDiscount);
+
+    return {
+      regularSubtotal,
+      comboDiscount,
+      finalTotal,
+      appliedCombos
+    };
+  }
+
+  window.productMatchesCombo = productMatchesCombo;
+  window.calculateBagCombos = calculateBagCombos;
+
+  const canHover3D = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function bind3DSpatialTilt(el, maxDeg = 5){
+    if(!el || !canHover3D || prefersReducedMotion || el.dataset.spatialTiltBound === "1") return;
+    el.dataset.spatialTiltBound = "1";
+    let rafId = 0;
+
+    el.addEventListener("pointermove", (event)=>{
+      if(event.pointerType && event.pointerType !== "mouse") return;
+      const clientX = event.clientX;
+      const clientY = event.clientY;
+      if(rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(()=>{
+        const rect = el.getBoundingClientRect();
+        if(!rect.width || !rect.height) return;
+        const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+        const ry = ((px - 0.5) * 2 * maxDeg).toFixed(2);
+        const rx = ((0.5 - py) * 2 * maxDeg).toFixed(2);
+        el.style.setProperty("--rx", rx + "deg");
+        el.style.setProperty("--ry", ry + "deg");
+        el.style.setProperty("--lift", "-5px");
+        el.style.setProperty("--mouse-x", (px * 100).toFixed(1) + "%");
+        el.style.setProperty("--mouse-y", (py * 100).toFixed(1) + "%");
+      });
+    });
+
+    el.addEventListener("pointerleave", ()=>{
+      if(rafId) cancelAnimationFrame(rafId);
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--lift", "0px");
+    });
+  }
+
+  window.bind3DSpatialTilt = bind3DSpatialTilt;
+
+  const heroSection = document.querySelector(".hero");
+  const heroArt = document.querySelector(".hero-art");
+  if(heroArt && canHover3D && !prefersReducedMotion){
+    const featuredCard = heroArt.querySelector("#heroFeaturedDrop");
+    if(featuredCard) bind3DSpatialTilt(featuredCard, 4.5);
+    if(heroSection){
+      let scrollRaf = 0;
+      const updateParallax = ()=>{
+        scrollRaf = 0;
+        const y = Math.min(window.scrollY || 0, 560);
+        heroArt.style.setProperty("--hero-parallax", (y * 0.045).toFixed(1) + "px");
+      };
+      window.addEventListener("scroll", ()=>{
+        if(!scrollRaf) scrollRaf = requestAnimationFrame(updateParallax);
+      }, { passive: true });
+    }
+  }
 })();

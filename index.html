@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <header class="site-header">
@@ -93,6 +93,10 @@
           <span class="section-index">01 / COLLECTIONS</span>
         </div>
         <p class="section-intro">Browse live arrivals from our store inventory. Filter by category, pick your size, and order directly on WhatsApp.</p>
+        <div class="combo-offers-strip" id="comboOffersStrip" hidden aria-live="polite">
+          <span class="combo-offers-kicker">ACTIVE STORE OFFERS</span>
+          <div class="combo-offers-list" id="comboOffersList"></div>
+        </div>
         <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Product categories">
           <button type="button" class="category-tab is-active" data-category="All" role="tab" aria-selected="true">All</button>
           <button type="button" class="category-tab" data-category="Shirts" role="tab" aria-selected="false">Shirts</button>
@@ -248,7 +252,10 @@
         <div class="quick-view-sizes-block">
           <div class="quick-view-sizes-head">
             <span>Select Size</span>
-            <span class="size-scarcity" id="qvScarcity"></span>
+            <div class="quick-view-size-tools">
+              <span class="size-scarcity" id="qvScarcity"></span>
+              <button type="button" class="card-size-guide-btn qv-size-guide-trigger" id="qvOpenSizeGuideBtn">Size Guide (In / CM)</button>
+            </div>
           </div>
           <div class="product-sizes" id="qvSizes"></div>
         </div>
@@ -338,8 +345,12 @@
           </ul>
           <p class="delivery-tier-note">Exact prepaid shipping is confirmed on WhatsApp before dispatch.</p>
         </details>
+        <div class="cart-combo-savings-row" id="cartComboSavingsRow" hidden>
+          <span id="cartComboLabel">Combo Savings</span>
+          <strong id="cartComboDiscount">-₹0</strong>
+        </div>
         <div class="cart-subtotal-row">
-          <span class="cart-subtotal-label">Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
+          <span class="cart-subtotal-label"><span id="cartSubtotalLabelText">Subtotal</span> <small class="subtotal-note">(+ delivery charges)</small></span>
           <strong id="cartSubtotalAmount">₹0</strong>
         </div>
         <div class="cart-availability-notice" id="cartAvailabilityNotice" role="alert" hidden>
@@ -365,42 +376,42 @@
   <div class="quick-view-backdrop size-guide-modal-backdrop" id="sizeGuideModal" role="dialog" aria-modal="true" aria-labelledby="sgTitle" aria-hidden="true">
     <div class="size-guide-dialog">
       <button type="button" class="quick-view-close" id="sgClose" aria-label="Close size guide">×</button>
-      <span class="quick-view-category">FIT &amp; MEASUREMENTS</span>
-      <h3 class="size-guide-modal-title" id="sgTitle">Size Guide (Inches)</h3>
-      <p class="size-guide-modal-sub">All BYE FASHIONS garments are store-verified for a clean tailored fit.</p>
-      <div class="size-guide-tables">
-        <div>
-          <strong>Shirts &amp; T-Shirts</strong>
-          <table>
-            <thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead>
-            <tbody>
-              <tr><td>XS</td><td>36"</td><td>26.5"</td></tr>
-              <tr><td>S</td><td>38"</td><td>27.5"</td></tr>
-              <tr><td>M</td><td>40"</td><td>28.5"</td></tr>
-              <tr><td>L</td><td>42"</td><td>29.5"</td></tr>
-              <tr><td>XL</td><td>44"</td><td>30.5"</td></tr>
-              <tr><td>2XL</td><td>46"</td><td>31.5"</td></tr>
-              <tr><td>3XL</td><td>48"</td><td>32.0"</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <strong>Pants &amp; Jeans</strong>
-          <table>
-            <thead><tr><th>Size</th><th>Waist</th><th>Inseam</th></tr></thead>
-            <tbody>
-              <tr><td>28</td><td>28"</td><td>30"</td></tr>
-              <tr><td>30</td><td>30"</td><td>30.5"</td></tr>
-              <tr><td>32</td><td>32"</td><td>31"</td></tr>
-              <tr><td>34</td><td>34"</td><td>31.5"</td></tr>
-              <tr><td>36</td><td>36"</td><td>32"</td></tr>
-              <tr><td>38</td><td>38"</td><td>32"</td></tr>
-              <tr><td>40</td><td>40"</td><td>32"</td></tr>
-              <tr><td>42</td><td>42"</td><td>32"</td></tr>
-            </tbody>
-          </table>
+      <span class="quick-view-category">PRECISION FIT &amp; MEASUREMENTS</span>
+      <h3 class="size-guide-modal-title" id="sgTitle">Garment Size Chart</h3>
+      <div class="sg-toolbar">
+        <span class="sg-fit-note">Tailored Modern Fit • True to Size</span>
+        <div class="sg-unit-toggle" id="sgUnitToggle" role="group" aria-label="Measurement unit">
+          <button type="button" class="sg-unit-pill is-active" data-unit="in" aria-pressed="true">Inches (in)</button>
+          <button type="button" class="sg-unit-pill" data-unit="cm" aria-pressed="false">Centimeters (cm)</button>
         </div>
       </div>
+      <div class="sg-table-wrap">
+        <table class="sg-precision-table">
+          <thead>
+            <tr>
+              <th>Size</th>
+              <th>Chest</th>
+              <th>Front Length</th>
+              <th>Shoulder</th>
+              <th class="sg-action-col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="sgPrecisionBody"></tbody>
+        </table>
+      </div>
+      <details class="sg-bottoms-ref">
+        <summary>Pants &amp; Jeans Waist Reference (Inches)</summary>
+        <div class="sg-bottoms-grid">
+          <span><strong>28</strong> Waist 28" · Inseam 30"</span>
+          <span><strong>30</strong> Waist 30" · Inseam 30.5"</span>
+          <span><strong>32</strong> Waist 32" · Inseam 31"</span>
+          <span><strong>34</strong> Waist 34" · Inseam 31.5"</span>
+          <span><strong>36</strong> Waist 36" · Inseam 32"</span>
+          <span><strong>38</strong> Waist 38" · Inseam 32"</span>
+          <span><strong>40</strong> Waist 40" · Inseam 32"</span>
+          <span><strong>42</strong> Waist 42" · Inseam 32"</span>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -417,8 +428,12 @@
         <button type="button" class="receipt-copy-btn" id="receiptCopyBtn">Copy Order ID</button>
       </div>
       <div class="receipt-items-list" id="receiptItemsList"></div>
+      <div class="receipt-combo-row" id="receiptComboRow" hidden>
+        <span>Combo Savings</span>
+        <strong id="receiptComboVal">-₹0</strong>
+      </div>
       <div class="receipt-total-row">
-        <span>Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
+        <span id="receiptTotalLabel">Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
         <strong id="receiptSubtotal">₹0</strong>
       </div>
       <div class="receipt-meta-note" id="receiptDestination"></div>
@@ -502,6 +517,8 @@
       const savedCountBadgeEl = document.getElementById("savedCountBadge");
       const statusEl = document.getElementById("productsStatus");
       const gridEl = document.getElementById("productGrid");
+      const comboOffersStripEl = document.getElementById("comboOffersStrip");
+      const comboOffersListEl = document.getElementById("comboOffersList");
 
       const qvModalEl = document.getElementById("quickViewModal");
       const qvCloseEl = document.getElementById("qvClose");
@@ -515,6 +532,7 @@
       const qvShareBtnEl = document.getElementById("qvShareBtn");
       const qvSizesEl = document.getElementById("qvSizes");
       const qvScarcityEl = document.getElementById("qvScarcity");
+      const qvOpenSizeGuideBtnEl = document.getElementById("qvOpenSizeGuideBtn");
       const qvAddBagBtnEl = document.getElementById("qvAddBagBtn");
       const qvWaBtnEl = document.getElementById("qvWaBtn");
       const toastEl = document.getElementById("toastNotification");
@@ -525,6 +543,8 @@
 
       const sizeGuideModalEl = document.getElementById("sizeGuideModal");
       const sgCloseEl = document.getElementById("sgClose");
+      const sgUnitToggleEl = document.getElementById("sgUnitToggle");
+      const sgPrecisionBodyEl = document.getElementById("sgPrecisionBody");
 
       const receiptModalEl = document.getElementById("orderReceiptModal");
       const receiptCloseEl = document.getElementById("receiptClose");
@@ -532,6 +552,9 @@
       const receiptOrderIdEl = document.getElementById("receiptOrderId");
       const receiptCopyBtnEl = document.getElementById("receiptCopyBtn");
       const receiptItemsListEl = document.getElementById("receiptItemsList");
+      const receiptComboRowEl = document.getElementById("receiptComboRow");
+      const receiptComboValEl = document.getElementById("receiptComboVal");
+      const receiptTotalLabelEl = document.getElementById("receiptTotalLabel");
       const receiptSubtotalEl = document.getElementById("receiptSubtotal");
       const receiptDestinationEl = document.getElementById("receiptDestination");
       const receiptUpiOrderRefEl = document.getElementById("receiptUpiOrderRef");
@@ -547,6 +570,10 @@
       const cartCloseBtnEl = document.getElementById("cartCloseBtn");
       const cartItemsEl = document.getElementById("cartItemsContainer");
       const cartFooterEl = document.getElementById("cartDrawerFooter");
+      const cartComboSavingsRowEl = document.getElementById("cartComboSavingsRow");
+      const cartComboLabelEl = document.getElementById("cartComboLabel");
+      const cartComboDiscountEl = document.getElementById("cartComboDiscount");
+      const cartSubtotalLabelTextEl = document.getElementById("cartSubtotalLabelText");
       const cartSubtotalEl = document.getElementById("cartSubtotalAmount");
       const cartAvailabilityNoticeEl = document.getElementById("cartAvailabilityNotice");
       const cartAvailabilityTextEl = document.getElementById("cartAvailabilityText");
@@ -604,6 +631,7 @@
       let showSavedOnly = false;
       let liveProducts = [];
       let liveProductsById = new Map();
+      let activeComboOffers = [];
       let hasLoaded = false;
       let pendingDeepLinkItemId = (() => {
         try {
@@ -807,12 +835,49 @@
         }
         return product.colors
           .filter((c) => c && typeof c === "object")
-          .map((c) => ({
-            name: String(c.name || "Classic").trim(),
-            hex: String(c.hex || "#181818").trim(),
-            imageUrl: String(c.imageUrl || product.imageUrl || "").trim(),
-            sizes: c.sizes !== undefined ? c.sizes : product.sizes
-          }));
+          .map((c) => {
+            const gallery = [];
+            const seen = new Set();
+            const addUrl = (val) => {
+              const clean = String(val || "").trim();
+              if (clean && !seen.has(clean)) {
+                seen.add(clean);
+                gallery.push(clean);
+              }
+            };
+            if (Array.isArray(c.imageUrls)) c.imageUrls.forEach(addUrl);
+            addUrl(c.imageUrl);
+            if (gallery.length === 0) {
+              if (Array.isArray(product.imageUrls)) product.imageUrls.forEach(addUrl);
+              addUrl(product.imageUrl);
+            }
+            return {
+              name: String(c.name || "Classic").trim(),
+              hex: String(c.hex || "#181818").trim(),
+              imageUrl: gallery[0] || "",
+              imageUrls: gallery,
+              sizes: c.sizes !== undefined ? c.sizes : product.sizes
+            };
+          });
+      }
+
+      function getActiveGalleryImages(product) {
+        const activeColor = getActiveColor(product);
+        if (activeColor && Array.isArray(activeColor.imageUrls) && activeColor.imageUrls.length > 0) {
+          return activeColor.imageUrls;
+        }
+        const gallery = [];
+        const seen = new Set();
+        const addUrl = (val) => {
+          const clean = String(val || "").trim();
+          if (clean && !seen.has(clean)) {
+            seen.add(clean);
+            gallery.push(clean);
+          }
+        };
+        if (product && Array.isArray(product.imageUrls)) product.imageUrls.forEach(addUrl);
+        if (product) addUrl(product.imageUrl);
+        return gallery;
       }
 
       function getSizesListStock(sizesField) {
@@ -921,17 +986,47 @@
         return `BYE-${suffix}`;
       }
 
+      function getBagComboBreakdown(validItems) {
+        const regularSubtotal = validItems.reduce((sum, item) => sum + (numericPrice(item.price) || 0) * item.qty, 0);
+        if (typeof window.calculateBagCombos === "function") {
+          return window.calculateBagCombos(validItems, activeComboOffers);
+        }
+        return { regularSubtotal, comboDiscount: 0, finalTotal: regularSubtotal, appliedCombos: [] };
+      }
+
+      function renderComboOffersStrip() {
+        if (!comboOffersStripEl || !comboOffersListEl) return;
+        comboOffersListEl.innerHTML = "";
+        if (!Array.isArray(activeComboOffers) || activeComboOffers.length === 0) {
+          comboOffersStripEl.hidden = true;
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        for (const offer of activeComboOffers) {
+          const pill = document.createElement("span");
+          pill.className = "combo-offer-pill";
+          const qty = Math.floor(Number(offer.requiredQty ?? offer.qty ?? offer.quantity ?? offer.minQty) || 0);
+          const price = Number(offer.bundlePrice ?? offer.price ?? offer.comboPrice);
+          const cat = offer.category || (Array.isArray(offer.categories) && offer.categories[0]) || "Items";
+          pill.textContent = String(offer.title || offer.name || (qty >= 2 && Number.isFinite(price)
+            ? `Buy ${qty} ${cat} for ${formatPrice(price)}`
+            : "Special Bundle Deal")).trim();
+          frag.appendChild(pill);
+        }
+        comboOffersListEl.appendChild(frag);
+        comboOffersStripEl.hidden = false;
+      }
+
       function buildBagCheckoutUrl(orderId) {
         const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
         const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
         const customerTown = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
 
-        let total = 0;
         const validItems = bagItems.filter((item) => !item.unavailable);
+        const comboBreakdown = getBagComboBreakdown(validItems);
         const lines = validItems.map((item) => {
           const unit = numericPrice(item.price) || 0;
           const lineTotal = unit * item.qty;
-          total += lineTotal;
           const details = [];
           if (item.size) details.push(`Size: ${item.size}`);
           if (item.color) details.push(`Color: ${item.color}`);
@@ -945,9 +1040,19 @@
         }
         parts.push(
           "Hi BYE FASHIONS, I'd like to place an Online Order:",
-          ...lines,
-          `Subtotal: ${formatPrice(total)} (+ delivery charges)`
+          ...lines
         );
+
+        if (comboBreakdown.comboDiscount > 0) {
+          parts.push(`Regular Subtotal: ${formatPrice(comboBreakdown.regularSubtotal)}`);
+          comboBreakdown.appliedCombos.forEach((combo) => {
+            const times = combo.bundleCount > 1 ? ` × ${combo.bundleCount}` : "";
+            parts.push(`Combo Applied (${combo.title}${times}): -${formatPrice(combo.discount)}`);
+          });
+          parts.push(`Final Payable Total: ${formatPrice(comboBreakdown.finalTotal)} (+ delivery charges)`);
+        } else {
+          parts.push(`Subtotal: ${formatPrice(comboBreakdown.finalTotal)} (+ delivery charges)`);
+        }
 
         if (customerName) parts.push(`Name: ${customerName}`);
         if (customerTown) parts.push(`Town / City: ${customerTown}`);
@@ -961,7 +1066,7 @@
           const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
           const town = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
           const validItems = bagItems.filter((item) => !item.unavailable);
-          const subtotal = validItems.reduce((sum, item) => sum + (numericPrice(item.price) || 0) * item.qty, 0);
+          const comboBreakdown = getBagComboBreakdown(validItems);
           const items = validItems.map((item) => ({
             id: item.id,
             name: item.name,
@@ -974,7 +1079,10 @@
           void addDoc(collection(db, "online_orders"), {
             orderId,
             items,
-            subtotal,
+            regularSubtotal: comboBreakdown.regularSubtotal,
+            comboDiscount: comboBreakdown.comboDiscount,
+            appliedCombos: comboBreakdown.appliedCombos,
+            subtotal: comboBreakdown.finalTotal,
             customerName,
             town,
             status: "pending",
@@ -1239,7 +1347,8 @@
       function renderCart() {
         const totalCount = bagItems.reduce((sum, item) => sum + item.qty, 0);
         const validItems = bagItems.filter((item) => !item.unavailable);
-        const subtotal = validItems.reduce((sum, item) => sum + (numericPrice(item.price) || 0) * item.qty, 0);
+        const comboBreakdown = getBagComboBreakdown(validItems);
+        const finalPayable = comboBreakdown.finalTotal;
         const hasUnavailable = bagItems.some((item) => Boolean(item.unavailable));
         const hasExceedsStock = bagItems.some((item) => !item.unavailable && Boolean(item.exceedsStock));
         const hasIssues = hasUnavailable || hasExceedsStock;
@@ -1261,7 +1370,7 @@
           mobileBagCountEl.textContent = hasUnavailable
             ? `${totalCount} ${totalCount === 1 ? "item" : "items"} · Action needed`
             : `${totalCount} ${totalCount === 1 ? "item" : "items"}`;
-          mobileBagTotalEl.textContent = formatPrice(subtotal);
+          mobileBagTotalEl.textContent = formatPrice(finalPayable);
         }
 
         if (!cartItemsEl || !cartFooterEl || !cartSubtotalEl || !cartCheckoutBtnEl) return;
@@ -1269,6 +1378,7 @@
 
         if (bagItems.length === 0) {
           cartFooterEl.hidden = true;
+          if (cartComboSavingsRowEl) cartComboSavingsRowEl.hidden = true;
           if (cartAvailabilityNoticeEl) cartAvailabilityNoticeEl.hidden = true;
           cartCheckoutBtnEl.disabled = true;
           const empty = document.createElement("div");
@@ -1289,7 +1399,22 @@
         }
 
         cartFooterEl.hidden = false;
-        cartSubtotalEl.textContent = formatPrice(subtotal);
+        if (cartComboSavingsRowEl && cartComboLabelEl && cartComboDiscountEl) {
+          if (comboBreakdown.comboDiscount > 0) {
+            const comboNames = comboBreakdown.appliedCombos
+              .map((c) => c.bundleCount > 1 ? `${c.title} × ${c.bundleCount}` : c.title)
+              .join(" • ");
+            cartComboLabelEl.textContent = comboNames ? `Combo Savings (${comboNames})` : "Combo Savings";
+            cartComboDiscountEl.textContent = `-${formatPrice(comboBreakdown.comboDiscount)}`;
+            cartComboSavingsRowEl.hidden = false;
+          } else {
+            cartComboSavingsRowEl.hidden = true;
+          }
+        }
+        if (cartSubtotalLabelTextEl) {
+          cartSubtotalLabelTextEl.textContent = comboBreakdown.comboDiscount > 0 ? "Final Payable Total" : "Subtotal";
+        }
+        cartSubtotalEl.textContent = formatPrice(finalPayable);
         if (cartAvailabilityNoticeEl) {
           cartAvailabilityNoticeEl.hidden = !hasIssues;
           if (cartAvailabilityTextEl) {
@@ -1678,6 +1803,7 @@
         setMediaImage(media, imageUrl, name, false);
 
         const showNewDrop = isNewDrop(product);
+        const showComboDeal = typeof window.productMatchesCombo === "function" && window.productMatchesCombo(product, activeComboOffers);
         if (showNewDrop) {
           const newBadge = document.createElement("span");
           newBadge.className = "product-new-badge";
@@ -1685,9 +1811,18 @@
           media.appendChild(newBadge);
         }
 
+        if (showComboDeal) {
+          const comboBadge = document.createElement("span");
+          comboBadge.className = showNewDrop ? "product-combo-badge below-new-drop" : "product-combo-badge";
+          comboBadge.textContent = "COMBO DEAL";
+          media.appendChild(comboBadge);
+        }
+
         if (category) {
           const catBadge = document.createElement("span");
-          catBadge.className = showNewDrop ? "product-category-pill below-new-drop" : "product-category-pill";
+          catBadge.className = (showNewDrop || showComboDeal)
+            ? ((showNewDrop && showComboDeal) ? "product-category-pill below-two-badges" : "product-category-pill below-new-drop")
+            : "product-category-pill";
           catBadge.textContent = category;
           media.appendChild(catBadge);
         }
@@ -1945,7 +2080,7 @@
         sizeGuideBtn.type = "button";
         sizeGuideBtn.className = "card-size-guide-btn";
         sizeGuideBtn.textContent = "Size Guide";
-        sizeGuideBtn.addEventListener("click", () => openSizeGuideModal(sizeGuideBtn));
+        sizeGuideBtn.addEventListener("click", () => openSizeGuideModal(sizeGuideBtn, product));
 
         sizesLabelGroup.append(sizesLabel, sizeGuideBtn);
 
@@ -2028,6 +2163,9 @@
         });
 
         card.append(media, body);
+        if (typeof window.bind3DSpatialTilt === "function") {
+          window.bind3DSpatialTilt(card, 5);
+        }
         return card;
       }
 
@@ -2074,6 +2212,97 @@
         waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosen, colorName);
       }
 
+      let activeQuickViewRefreshVariant = null;
+
+      function attachQuickViewZoom(stageEl, zoomToggleBtn, zoomPillEl) {
+        if (!stageEl) return { resetZoom: () => {} };
+        const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        if (zoomPillEl) {
+          zoomPillEl.textContent = isCoarse ? "Tap to Zoom 2x" : "Hover to Inspect Fabric";
+        }
+
+        let pinnedZoom = false;
+        let isDragging = false;
+        let lastTapTime = 0;
+
+        const updateZoomOrigin = (clientX, clientY) => {
+          const rect = stageEl.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+          const y = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+          stageEl.style.setProperty("--zoom-x", x.toFixed(1) + "%");
+          stageEl.style.setProperty("--zoom-y", y.toFixed(1) + "%");
+        };
+
+        const syncPinState = (next) => {
+          pinnedZoom = next;
+          stageEl.classList.toggle("is-pin-zoomed", pinnedZoom);
+          if (!pinnedZoom) {
+            stageEl.classList.remove("is-hover-zooming");
+            stageEl.style.setProperty("--zoom-x", "50%");
+            stageEl.style.setProperty("--zoom-y", "50%");
+          }
+          if (zoomToggleBtn) {
+            zoomToggleBtn.textContent = pinnedZoom ? "1x Reset" : "2x Zoom";
+            zoomToggleBtn.setAttribute("aria-pressed", String(pinnedZoom));
+          }
+          if (zoomPillEl) {
+            zoomPillEl.textContent = pinnedZoom
+              ? "2x Fabric Zoom · Drag to Pan"
+              : (isCoarse ? "Double-tap or Zoom" : "Hover to Inspect Fabric");
+          }
+        };
+
+        stageEl.addEventListener("mousemove", (event) => {
+          if (pinnedZoom) return;
+          updateZoomOrigin(event.clientX, event.clientY);
+          stageEl.classList.add("is-hover-zooming");
+        });
+
+        stageEl.addEventListener("mouseleave", () => {
+          if (!pinnedZoom) {
+            stageEl.classList.remove("is-hover-zooming");
+          }
+        });
+
+        stageEl.addEventListener("pointerdown", (event) => {
+          if (event.target.closest("button")) return;
+          if (event.pointerType === "touch") {
+            const now = Date.now();
+            if (now - lastTapTime < 320) {
+              event.preventDefault();
+              syncPinState(!pinnedZoom);
+              if (pinnedZoom) updateZoomOrigin(event.clientX, event.clientY);
+              lastTapTime = 0;
+              return;
+            }
+            lastTapTime = now;
+          }
+          if (pinnedZoom) {
+            isDragging = true;
+            updateZoomOrigin(event.clientX, event.clientY);
+          }
+        });
+
+        stageEl.addEventListener("pointermove", (event) => {
+          if (!pinnedZoom || !isDragging) return;
+          updateZoomOrigin(event.clientX, event.clientY);
+        });
+
+        window.addEventListener("pointerup", () => {
+          isDragging = false;
+        });
+
+        if (zoomToggleBtn) {
+          zoomToggleBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            syncPinState(!pinnedZoom);
+          });
+        }
+
+        return { resetZoom: () => syncPinState(false) };
+      }
+
       function openQuickView(product, triggerEl, { recordHistory = true } = {}) {
         if (!qvModalEl || !qvMediaEl || !qvTitleEl || !qvPriceEl || !qvSizesEl || !qvWaBtnEl) return;
         activeQuickViewProduct = product;
@@ -2089,7 +2318,63 @@
 
         qvMediaEl.innerHTML = "";
         const modalMedia = createMediaElement(product, { interactive: false });
-        qvMediaEl.appendChild(modalMedia);
+        modalMedia.classList.add("qv-zoom-stage");
+
+        const zoomPill = document.createElement("span");
+        zoomPill.className = "qv-zoom-pill";
+        zoomPill.textContent = "Hover to Inspect Fabric";
+
+        const zoomToggleBtn = document.createElement("button");
+        zoomToggleBtn.type = "button";
+        zoomToggleBtn.className = "qv-zoom-toggle-btn";
+        zoomToggleBtn.textContent = "2x Zoom";
+        zoomToggleBtn.setAttribute("aria-pressed", "false");
+        zoomToggleBtn.setAttribute("aria-label", "Toggle 2x fabric zoom");
+
+        modalMedia.append(zoomPill, zoomToggleBtn);
+        const zoomController = attachQuickViewZoom(modalMedia, zoomToggleBtn, zoomPill);
+
+        const thumbsStrip = document.createElement("div");
+        thumbsStrip.className = "qv-gallery-thumbs";
+        thumbsStrip.hidden = true;
+
+        qvMediaEl.append(modalMedia, thumbsStrip);
+
+        const renderQuickViewGallery = (resetPhoto = true) => {
+          const images = getActiveGalleryImages(product);
+          thumbsStrip.innerHTML = "";
+          if (resetPhoto) {
+            zoomController.resetZoom();
+            setMediaImage(modalMedia, images[0] || "", name, false);
+          }
+          if (images.length <= 1) {
+            thumbsStrip.hidden = true;
+            return;
+          }
+          thumbsStrip.hidden = false;
+          images.forEach((url, index) => {
+            const thumbBtn = document.createElement("button");
+            thumbBtn.type = "button";
+            thumbBtn.className = index === 0 ? "qv-thumb-btn is-active" : "qv-thumb-btn";
+            thumbBtn.setAttribute("aria-label", `View angle ${index + 1} of ${name}`);
+            thumbBtn.setAttribute("aria-pressed", String(index === 0));
+            const thumbImg = document.createElement("img");
+            thumbImg.src = url;
+            thumbImg.alt = `${name} angle ${index + 1}`;
+            thumbImg.loading = "lazy";
+            thumbBtn.appendChild(thumbImg);
+            thumbBtn.addEventListener("click", () => {
+              zoomController.resetZoom();
+              thumbsStrip.querySelectorAll(".qv-thumb-btn").forEach((b) => {
+                const active = b === thumbBtn;
+                b.classList.toggle("is-active", active);
+                b.setAttribute("aria-pressed", String(active));
+              });
+              setMediaImage(modalMedia, url, name, true);
+            });
+            thumbsStrip.appendChild(thumbBtn);
+          });
+        };
 
         if (qvCategoryEl) qvCategoryEl.textContent = category;
         qvTitleEl.textContent = name;
@@ -2097,6 +2382,9 @@
 
         if (qvShareBtnEl) {
           qvShareBtnEl.onclick = () => shareProduct(product);
+        }
+        if (qvOpenSizeGuideBtnEl) {
+          qvOpenSizeGuideBtnEl.onclick = () => openSizeGuideModal(qvOpenSizeGuideBtnEl, product);
         }
 
         const refreshModalVariant = ({ crossfadeImage = false } = {}) => {
@@ -2106,7 +2394,10 @@
           const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
 
           if (crossfadeImage) {
-            setMediaImage(modalMedia, getActiveImageUrl(product), name, true);
+            zoomController.resetZoom();
+            const images = getActiveGalleryImages(product);
+            setMediaImage(modalMedia, images[0] || "", name, true);
+            renderQuickViewGallery(false);
           }
 
           const oosPill = modalMedia.querySelector(".product-oos-pill");
@@ -2128,6 +2419,8 @@
           }
         };
 
+        activeQuickViewRefreshVariant = refreshModalVariant;
+
         if (qvColorsBlockEl && qvColorsEl) {
           if (colors.length > 0) {
             qvColorsBlockEl.hidden = false;
@@ -2141,6 +2434,7 @@
           }
         }
 
+        renderQuickViewGallery(true);
         refreshModalVariant({ crossfadeImage: false });
 
         qvModalEl.classList.add("is-open");
@@ -2175,16 +2469,144 @@
         qvModalEl.setAttribute("aria-hidden", "true");
         updateBodyModalLock();
         activeQuickViewProduct = null;
+        activeQuickViewRefreshVariant = null;
         clearItemQueryParam();
         if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
           lastFocusedEl.focus();
         }
       }
 
+      const PRECISION_SIZE_ROWS = [
+        { size: "S", chestIn: '38.0"', lengthIn: '27.5"', shoulderIn: '17.0"', chestCm: "96.5 cm", lengthCm: "70.0 cm", shoulderCm: "43.0 cm" },
+        { size: "M", chestIn: '40.0"', lengthIn: '28.5"', shoulderIn: '17.8"', chestCm: "101.5 cm", lengthCm: "72.5 cm", shoulderCm: "45.0 cm" },
+        { size: "L", chestIn: '42.0"', lengthIn: '29.5"', shoulderIn: '18.5"', chestCm: "106.5 cm", lengthCm: "75.0 cm", shoulderCm: "47.0 cm" },
+        { size: "XL", chestIn: '44.0"', lengthIn: '30.5"', shoulderIn: '19.3"', chestCm: "112.0 cm", lengthCm: "77.5 cm", shoulderCm: "49.0 cm" },
+        { size: "XXL", chestIn: '46.0"', lengthIn: '31.5"', shoulderIn: '20.0"', chestCm: "117.0 cm", lengthCm: "80.0 cm", shoulderCm: "51.0 cm" }
+      ];
+      let sizeGuideUnit = "in";
+      let sizeGuideContextProduct = null;
       let lastSizeGuideTrigger = null;
-      function openSizeGuideModal(triggerEl) {
+
+      function applySizeFromSizeGuide(rowSize) {
+        const targetProduct = sizeGuideContextProduct || activeQuickViewProduct;
+        if (!targetProduct) {
+          closeSizeGuideModal();
+          return;
+        }
+        const colors = getProductColors(targetProduct);
+        let matchedColor = null;
+        let matchedEntry = null;
+        if (colors.length > 0) {
+          const activeColor = getActiveColor(targetProduct);
+          const activeEntry = activeColor ? findInStockSizeEntry(activeColor.sizes, rowSize) : null;
+          if (activeColor && activeEntry && !isColorOutOfStock(activeColor, targetProduct.sizes)) {
+            matchedColor = activeColor;
+            matchedEntry = activeEntry;
+          } else {
+            for (const c of colors) {
+              if (isColorOutOfStock(c, targetProduct.sizes)) continue;
+              const cand = findInStockSizeEntry(c.sizes, rowSize);
+              if (cand) {
+                matchedColor = c;
+                matchedEntry = cand;
+                break;
+              }
+            }
+          }
+          if (matchedColor && matchedEntry) {
+            selectedColorsById.set(targetProduct.id, matchedColor.name);
+            selectedSizesById.set(sizeSelectionKey(targetProduct.id, matchedColor.name), matchedEntry.label);
+          }
+        } else {
+          matchedEntry = findInStockSizeEntry(targetProduct.sizes, rowSize);
+          if (matchedEntry) {
+            selectedSizesById.set(sizeSelectionKey(targetProduct.id, ""), matchedEntry.label);
+          }
+        }
+
+        if (!matchedEntry) {
+          showToast(`Size ${rowSize} is out of stock for this item`);
+          return;
+        }
+
+        syncCardSelection(targetProduct, { crossfadeImage: Boolean(matchedColor) });
+        if (activeQuickViewProduct && activeQuickViewProduct.id === targetProduct.id && typeof activeQuickViewRefreshVariant === "function") {
+          activeQuickViewRefreshVariant({ crossfadeImage: Boolean(matchedColor) });
+        }
+        closeSizeGuideModal();
+        showToast(`Selected size ${matchedEntry.label}`);
+      }
+
+      function renderPrecisionSizeGuideTable() {
+        if (!sgPrecisionBodyEl) return;
+        sgPrecisionBodyEl.innerHTML = "";
+        const targetProduct = sizeGuideContextProduct || activeQuickViewProduct;
+        const activeColor = targetProduct ? getActiveColor(targetProduct) : null;
+        const activeSizes = targetProduct ? extractAndSortSizes(getActiveSizesField(targetProduct)) : [];
+        const currentSelected = (targetProduct && activeSizes.length > 0)
+          ? selectedSizesById.get(sizeSelectionKey(targetProduct.id, activeColor ? activeColor.name : ""))
+          : "";
+
+        const frag = document.createDocumentFragment();
+        for (const row of PRECISION_SIZE_ROWS) {
+          const tr = document.createElement("tr");
+          const isCurrent = Boolean(currentSelected && sizesMatch(currentSelected, row.size));
+          if (isCurrent) tr.classList.add("is-current-size");
+
+          const hasStock = targetProduct ? productHasStockInSize(targetProduct, row.size) : true;
+          const tdSize = document.createElement("td");
+          const sizeStrong = document.createElement("strong");
+          sizeStrong.textContent = row.size;
+          tdSize.appendChild(sizeStrong);
+
+          const tdChest = document.createElement("td");
+          tdChest.textContent = sizeGuideUnit === "cm" ? row.chestCm : row.chestIn;
+
+          const tdLength = document.createElement("td");
+          tdLength.textContent = sizeGuideUnit === "cm" ? row.lengthCm : row.lengthIn;
+
+          const tdShoulder = document.createElement("td");
+          tdShoulder.textContent = sizeGuideUnit === "cm" ? row.shoulderCm : row.shoulderIn;
+
+          const tdAction = document.createElement("td");
+          tdAction.className = "sg-action-col";
+          const selectBtn = document.createElement("button");
+          selectBtn.type = "button";
+          selectBtn.className = isCurrent ? "sg-select-btn is-selected" : "sg-select-btn";
+          if (targetProduct && !hasStock) {
+            selectBtn.disabled = true;
+            selectBtn.textContent = "Sold Out";
+          } else {
+            selectBtn.textContent = isCurrent ? "Selected" : "Select";
+            selectBtn.addEventListener("click", () => applySizeFromSizeGuide(row.size));
+          }
+          tdAction.appendChild(selectBtn);
+
+          tr.append(tdSize, tdChest, tdLength, tdShoulder, tdAction);
+          frag.appendChild(tr);
+        }
+        sgPrecisionBodyEl.appendChild(frag);
+      }
+
+      if (sgUnitToggleEl) {
+        sgUnitToggleEl.addEventListener("click", (event) => {
+          const btn = event.target.closest(".sg-unit-pill");
+          if (!btn || !btn.dataset.unit) return;
+          sizeGuideUnit = btn.dataset.unit === "cm" ? "cm" : "in";
+          sgUnitToggleEl.querySelectorAll(".sg-unit-pill").forEach((pill) => {
+            const active = pill.dataset.unit === sizeGuideUnit;
+            pill.classList.toggle("is-active", active);
+            pill.setAttribute("aria-pressed", String(active));
+          });
+          renderPrecisionSizeGuideTable();
+        });
+      }
+
+      function openSizeGuideModal(triggerEl, product = null) {
         if (!sizeGuideModalEl) return;
         lastSizeGuideTrigger = triggerEl || document.activeElement;
+        sizeGuideContextProduct = product || activeQuickViewProduct || null;
+        renderPrecisionSizeGuideTable();
         sizeGuideModalEl.classList.add("is-open");
         sizeGuideModalEl.setAttribute("aria-hidden", "false");
         updateBodyModalLock();
@@ -2195,15 +2617,29 @@
         if (!sizeGuideModalEl || !sizeGuideModalEl.classList.contains("is-open")) return;
         sizeGuideModalEl.classList.remove("is-open");
         sizeGuideModalEl.setAttribute("aria-hidden", "true");
+        sizeGuideContextProduct = null;
         updateBodyModalLock();
         if (lastSizeGuideTrigger && typeof lastSizeGuideTrigger.focus === "function") {
           lastSizeGuideTrigger.focus();
         }
       }
 
-      function openOrderReceiptModal({ orderId, items, subtotal, customerName, town }, waUrl) {
+      function openOrderReceiptModal({ orderId, items, subtotal, comboDiscount = 0, customerName, town }, waUrl) {
         if (!receiptModalEl || !receiptOrderIdEl || !receiptItemsListEl || !receiptSubtotalEl) return;
         receiptOrderIdEl.textContent = `#${orderId}`;
+        if (receiptComboRowEl && receiptComboValEl) {
+          if (comboDiscount > 0) {
+            receiptComboValEl.textContent = `-${formatPrice(comboDiscount)}`;
+            receiptComboRowEl.hidden = false;
+          } else {
+            receiptComboRowEl.hidden = true;
+          }
+        }
+        if (receiptTotalLabelEl) {
+          receiptTotalLabelEl.innerHTML = comboDiscount > 0
+            ? 'Final Payable Total <small class="subtotal-note">(+ delivery charges)</small>'
+            : 'Subtotal <small class="subtotal-note">(+ delivery charges)</small>';
+        }
         receiptSubtotalEl.textContent = formatPrice(subtotal);
 
         receiptItemsListEl.innerHTML = "";
@@ -2511,10 +2947,12 @@
           const orderId = generateOrderId();
           const waUrl = buildBagCheckoutUrl(orderId);
           const validItems = bagItems.filter((item) => !item.unavailable);
+          const comboBreakdown = getBagComboBreakdown(validItems);
           const receiptSnapshot = {
             orderId,
             items: validItems.map((item) => ({ ...item })),
-            subtotal: validItems.reduce((sum, item) => sum + (numericPrice(item.price) || 0) * item.qty, 0),
+            subtotal: comboBreakdown.finalTotal,
+            comboDiscount: comboBreakdown.comboDiscount,
             customerName: cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "",
             town: townVal
           };
@@ -2823,6 +3261,27 @@
       updateSavedBadge();
       renderCart();
       renderSkeletons();
+
+      const comboOffersQuery = query(
+        collection(db, "combo_offers"),
+        where("isActive", "==", true)
+      );
+
+      onSnapshot(
+        comboOffersQuery,
+        (snapshot) => {
+          activeComboOffers = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+          renderComboOffersStrip();
+          renderCart();
+          if (hasLoaded) renderProducts();
+        },
+        (error) => {
+          console.warn("Firestore combo_offers listener unavailable:", error);
+          activeComboOffers = [];
+          renderComboOffersStrip();
+          renderCart();
+        }
+      );
 
       const productsQuery = query(
         collection(db, "products"),
