@@ -1007,7 +1007,10 @@
           pill.className = "combo-offer-pill";
           const qty = Math.floor(Number(offer.requiredQty ?? offer.qty ?? offer.quantity ?? offer.minQty) || 0);
           const price = Number(offer.bundlePrice ?? offer.price ?? offer.comboPrice);
-          const cat = offer.category || (Array.isArray(offer.categories) && offer.categories[0]) || "Items";
+          const cat = (Array.isArray(offer.targetCategories) && offer.targetCategories[0])
+            || offer.category
+            || (Array.isArray(offer.categories) && offer.categories[0])
+            || "Items";
           pill.textContent = String(offer.title || offer.name || (qty >= 2 && Number.isFinite(price)
             ? `Buy ${qty} ${cat} for ${formatPrice(price)}`
             : "Special Bundle Deal")).trim();
@@ -2216,9 +2219,9 @@
 
       function attachQuickViewZoom(stageEl, zoomToggleBtn, zoomPillEl) {
         if (!stageEl) return { resetZoom: () => {} };
-        const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        const canHoverFine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
         if (zoomPillEl) {
-          zoomPillEl.textContent = isCoarse ? "Tap to Zoom 2x" : "Hover to Inspect Fabric";
+          zoomPillEl.textContent = canHoverFine ? "Hover to Inspect Fabric" : "Double-tap or Zoom";
         }
 
         let pinnedZoom = false;
@@ -2249,21 +2252,23 @@
           if (zoomPillEl) {
             zoomPillEl.textContent = pinnedZoom
               ? "2x Fabric Zoom · Drag to Pan"
-              : (isCoarse ? "Double-tap or Zoom" : "Hover to Inspect Fabric");
+              : (canHoverFine ? "Hover to Inspect Fabric" : "Double-tap or Zoom");
           }
         };
 
-        stageEl.addEventListener("mousemove", (event) => {
-          if (pinnedZoom) return;
-          updateZoomOrigin(event.clientX, event.clientY);
-          stageEl.classList.add("is-hover-zooming");
-        });
+        if (canHoverFine) {
+          stageEl.addEventListener("mousemove", (event) => {
+            if (pinnedZoom) return;
+            updateZoomOrigin(event.clientX, event.clientY);
+            stageEl.classList.add("is-hover-zooming");
+          });
 
-        stageEl.addEventListener("mouseleave", () => {
-          if (!pinnedZoom) {
-            stageEl.classList.remove("is-hover-zooming");
-          }
-        });
+          stageEl.addEventListener("mouseleave", () => {
+            if (!pinnedZoom) {
+              stageEl.classList.remove("is-hover-zooming");
+            }
+          });
+        }
 
         stageEl.addEventListener("pointerdown", (event) => {
           if (event.target.closest("button")) return;
@@ -2289,9 +2294,16 @@
           updateZoomOrigin(event.clientX, event.clientY);
         });
 
-        window.addEventListener("pointerup", () => {
+        const endDrag = () => {
+          if (!document.contains(stageEl)) {
+            window.removeEventListener("pointerup", endDrag);
+            window.removeEventListener("pointercancel", endDrag);
+            return;
+          }
           isDragging = false;
-        });
+        };
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
 
         if (zoomToggleBtn) {
           zoomToggleBtn.addEventListener("click", (event) => {

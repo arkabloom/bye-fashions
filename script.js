@@ -213,15 +213,22 @@
     const bundlePrice = Number(raw.bundlePrice ?? raw.price ?? raw.comboPrice);
     if(requiredQty < 2 || !Number.isFinite(bundlePrice) || bundlePrice < 0) return null;
 
+    const scopeType = String(raw.scopeType || "").trim().toLowerCase();
+
     const idSet = new Set();
+    if(Array.isArray(raw.targetProductIds)) raw.targetProductIds.forEach((id)=>{ const s=String(id||"").trim(); if(s) idSet.add(s); });
     if(Array.isArray(raw.productIds)) raw.productIds.forEach((id)=>{ const s=String(id||"").trim(); if(s) idSet.add(s); });
     if(raw.productId){ const s=String(raw.productId).trim(); if(s) idSet.add(s); }
 
     const catSet = new Set();
+    if(Array.isArray(raw.targetCategories)) raw.targetCategories.forEach((cat)=>{ const k=canonicalComboCategory(cat); if(k) catSet.add(k); });
     if(Array.isArray(raw.categories)) raw.categories.forEach((cat)=>{ const k=canonicalComboCategory(cat); if(k) catSet.add(k); });
     if(raw.category){ const k=canonicalComboCategory(raw.category); if(k) catSet.add(k); }
 
-    const catLabel = raw.category || (Array.isArray(raw.categories) && raw.categories[0]) || "Items";
+    const catLabel = (Array.isArray(raw.targetCategories) && raw.targetCategories[0])
+      || raw.category
+      || (Array.isArray(raw.categories) && raw.categories[0])
+      || "Items";
     const title = String(raw.title || raw.name || `Buy ${requiredQty} ${catLabel} for ₹${bundlePrice.toLocaleString("en-IN")}`).trim();
 
     return {
@@ -229,6 +236,7 @@
       title,
       requiredQty,
       bundlePrice,
+      scopeType,
       idSet,
       catSet
     };
@@ -236,9 +244,16 @@
 
   function itemMatchesNormalizedOffer(item, offer){
     if(!item || !offer) return false;
-    if(offer.idSet.size === 0 && offer.catSet.size === 0) return true;
-    if(offer.idSet.has(String(item.id || "").trim())) return true;
+    const itemId = String(item.id || "").trim();
     const cat = canonicalComboCategory(item.category);
+    if(offer.scopeType === "products"){
+      return Boolean(itemId && offer.idSet.has(itemId));
+    }
+    if(offer.scopeType === "category"){
+      return Boolean(cat && offer.catSet.has(cat));
+    }
+    if(offer.idSet.size === 0 && offer.catSet.size === 0) return true;
+    if(itemId && offer.idSet.has(itemId)) return true;
     return Boolean(cat && offer.catSet.has(cat));
   }
 
