@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <header class="site-header">
@@ -25,10 +25,8 @@
     </a>
     <nav id="mainNav">
       <a href="#collections">Collections</a>
-      <a href="#videos">Videos</a>
-      <a href="#visit">Contact</a>
-      <a data-link="linktree" href="https://linktr.ee/byefashions" target="_blank" rel="noopener noreferrer">All Links</a>
-      <a class="nav-cta" data-link="whatsapp" href="#">WhatsApp Us</a>
+      <a href="#videos">Lookbook</a>
+      <a href="#visit">Visit Store</a>
     </nav>
     <div class="header-actions">
       <button type="button" class="cart-trigger" id="cartTrigger" aria-label="Open shopping bag" aria-expanded="false">
@@ -56,9 +54,21 @@
           </div>
           <div class="hero-note"><span class="gold-dot"></span> BEYOND YOUR EXPECTATIONS</div>
         </div>
-        <div class="hero-art" aria-label="BYE FASHIONS editorial menswear collection">
-          <img class="hero-editorial-image" src="assets/bye-fashions-hero-editorial.jpg"
-               alt="BYE FASHIONS menswear collection featuring shirts, trousers and everyday styles">
+        <div class="hero-art" aria-label="Featured Drop">
+          <div class="hero-featured-card" id="heroFeaturedDrop" role="button" tabindex="0" aria-label="View featured drop">
+            <div class="hero-featured-media">
+              <img class="hero-editorial-image" src="assets/bye-fashions-hero-editorial.jpg"
+                   alt="BYE FASHIONS latest featured menswear drop">
+              <span class="hero-featured-pill">FEATURED DROP</span>
+            </div>
+            <div class="hero-featured-meta">
+              <div>
+                <span class="hero-featured-cat">LATEST ARRIVAL</span>
+                <strong class="hero-featured-title">Curated Menswear Drop</strong>
+              </div>
+              <span class="hero-featured-price">Explore →</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -128,13 +138,13 @@
     <section class="section video-section reveal-section" id="videos">
       <div class="section-inner">
         <div class="section-heading">
-          <div><p class="eyebrow">WATCH · DISCOVER · VISIT</p><h2>Inside the <em>Style</em></h2></div>
-          <span class="section-index">02 / VIDEOS</span>
+          <div><p class="eyebrow">WATCH · DISCOVER · STYLE</p><h2>Editorial <em>Lookbook</em></h2></div>
+          <span class="section-index">02 / LOOKBOOK</span>
         </div>
-        <p class="section-intro">Watch our latest shop promos and new arrivals directly below.</p>
-        <div class="video-grid">
-          <div class="video-placeholder" id="promoVideo1"><div class="play-icon">▶</div><b>SHOP PROMO</b><small>Watch the latest BYE FASHIONS shop promo</small></div>
-          <div class="video-placeholder video-alt" id="promoVideo2"><div class="play-icon">▶</div><b>NEW ARRIVALS</b><small>Watch our latest arrivals</small></div>
+        <p class="section-intro">Preview our latest outfit reels in vertical 9:16 lookbook format—tap to play anytime.</p>
+        <div class="video-grid lookbook-grid">
+          <div class="video-placeholder lookbook-card" id="promoVideo1"><div class="play-icon">▶</div><b>LOOKBOOK 01</b><small>Watch the latest BYE FASHIONS shop promo</small></div>
+          <div class="video-placeholder lookbook-card video-alt" id="promoVideo2"><div class="play-icon">▶</div><b>LOOKBOOK 02</b><small>Watch our latest arrivals</small></div>
         </div>
         <div class="center-action"><a class="text-link" data-link="youtube" href="#">Watch more on YouTube ↗</a></div>
       </div>
@@ -145,6 +155,7 @@
         <div class="visit-copy">
           <p class="eyebrow">COME SAY HELLO</p>
           <h2>Visit Our<br><em>Madanapalle</em><br>Store.</h2>
+          <div class="store-hours-badge" id="storeHoursBadge" aria-live="polite"></div>
           <p class="address" id="shopAddress"></p>
           <div class="visit-actions"><a class="button button-gold" data-link="maps" href="#">Get Directions <span class="btn-arrow">↗</span></a><a class="button button-outline" data-link="whatsapp" href="#">Contact Us</a></div>
         </div>
@@ -171,31 +182,37 @@
     </section>
   </main>
 
-  <div class="social-navigation reveal-section" aria-label="Follow BYE FASHIONS">
+  <section class="section recently-viewed-section reveal-section" id="recentlyViewedSection" hidden>
     <div class="section-inner">
-      <span class="social-navigation-title">FOLLOW BYE FASHIONS</span>
-      <div class="social-navigation-links">
-        <a href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-          <img src="assets/social-youtube.png" alt="" loading="lazy"><span>YouTube</span>
-        </a>
-        <a href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <img src="assets/social-instagram.png" alt="" loading="lazy"><span>Instagram</span>
-        </a>
-        <a href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-          <img src="assets/social-facebook.png" alt="" loading="lazy"><span>Facebook</span>
-        </a>
-        <a href="https://linktr.ee/byefashions" target="_blank" rel="noopener noreferrer" aria-label="Linktree">
-          <img src="assets/social-linktree.png" alt="" loading="lazy"><span>Linktree</span>
-        </a>
+      <div class="section-heading">
+        <div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Recently <em>Viewed</em></h2></div>
+        <span class="section-index">YOUR HISTORY</span>
       </div>
+      <div class="recently-viewed-grid" id="recentlyViewedGrid"></div>
     </div>
-  </div>
+  </section>
 
-  <footer>
-    <img src="assets/bye-fashions-logo.png" alt="BYE FASHIONS" loading="lazy">
-    <p>BEYOND YOUR EXPECTATIONS</p>
-    <div class="footer-links"><a href="#collections">Collections</a><a href="#videos">Videos</a><a href="#visit">Contact</a><a href="https://linktr.ee/byefashions" target="_blank" rel="noopener noreferrer">All Links</a></div>
-    <small>© <span id="year"></span> BYE FASHIONS. All rights reserved.</small>
+  <footer class="site-footer">
+    <div class="section-inner footer-inner">
+      <div class="footer-brand-block">
+        <img src="assets/bye-fashions-logo.png" alt="BYE FASHIONS" loading="lazy">
+        <p>BEYOND YOUR EXPECTATIONS</p>
+      </div>
+      <div class="footer-nav-columns">
+        <div class="footer-links">
+          <a href="#collections">Collections</a>
+          <a href="#videos">Lookbook</a>
+          <a href="#visit">Visit Store</a>
+        </div>
+        <div class="footer-social-links" aria-label="Connect with BYE FASHIONS">
+          <a data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a data-link="youtube" href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a data-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a data-link="maps" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
+        </div>
+      </div>
+      <small>© <span id="year"></span> BYE FASHIONS · Madanapalle. All rights reserved.</small>
+    </div>
   </footer>
   <div class="quick-view-backdrop" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle" aria-hidden="true">
     <div class="quick-view-dialog">
@@ -317,6 +334,79 @@
     <button type="button" class="mobile-bag-btn" id="mobileBagOpenBtn">View Bag →</button>
   </div>
 
+  <div class="quick-view-backdrop size-guide-modal-backdrop" id="sizeGuideModal" role="dialog" aria-modal="true" aria-labelledby="sgTitle" aria-hidden="true">
+    <div class="size-guide-dialog">
+      <button type="button" class="quick-view-close" id="sgClose" aria-label="Close size guide">×</button>
+      <span class="quick-view-category">FIT &amp; MEASUREMENTS</span>
+      <h3 class="size-guide-modal-title" id="sgTitle">Size Guide (Inches)</h3>
+      <p class="size-guide-modal-sub">All BYE FASHIONS garments are store-verified for a clean tailored fit.</p>
+      <div class="size-guide-tables">
+        <div>
+          <strong>Shirts &amp; T-Shirts</strong>
+          <table>
+            <thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead>
+            <tbody>
+              <tr><td>XS</td><td>36"</td><td>26.5"</td></tr>
+              <tr><td>S</td><td>38"</td><td>27.5"</td></tr>
+              <tr><td>M</td><td>40"</td><td>28.5"</td></tr>
+              <tr><td>L</td><td>42"</td><td>29.5"</td></tr>
+              <tr><td>XL</td><td>44"</td><td>30.5"</td></tr>
+              <tr><td>2XL</td><td>46"</td><td>31.5"</td></tr>
+              <tr><td>3XL</td><td>48"</td><td>32.0"</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <strong>Pants &amp; Jeans</strong>
+          <table>
+            <thead><tr><th>Size</th><th>Waist</th><th>Inseam</th></tr></thead>
+            <tbody>
+              <tr><td>28</td><td>28"</td><td>30"</td></tr>
+              <tr><td>30</td><td>30"</td><td>30.5"</td></tr>
+              <tr><td>32</td><td>32"</td><td>31"</td></tr>
+              <tr><td>34</td><td>34"</td><td>31.5"</td></tr>
+              <tr><td>36</td><td>36"</td><td>32"</td></tr>
+              <tr><td>38</td><td>38"</td><td>32"</td></tr>
+              <tr><td>40</td><td>40"</td><td>32"</td></tr>
+              <tr><td>42</td><td>42"</td><td>32"</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-view-backdrop order-receipt-backdrop" id="orderReceiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle" aria-hidden="true">
+    <div class="order-receipt-dialog">
+      <button type="button" class="quick-view-close" id="receiptClose" aria-label="Close order receipt">×</button>
+      <span class="receipt-kicker">ORDER LOGGED · WHATSAPP CHECKOUT</span>
+      <h3 class="receipt-title" id="receiptTitle">Order Receipt</h3>
+      <div class="receipt-id-box">
+        <div>
+          <small>ORDER REFERENCE</small>
+          <strong id="receiptOrderId">#BYE-0000</strong>
+        </div>
+        <button type="button" class="receipt-copy-btn" id="receiptCopyBtn">Copy Order ID</button>
+      </div>
+      <div class="receipt-items-list" id="receiptItemsList"></div>
+      <div class="receipt-total-row">
+        <span>Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
+        <strong id="receiptSubtotal">₹0</strong>
+      </div>
+      <div class="receipt-meta-note" id="receiptDestination"></div>
+      <div class="receipt-reminder">
+        <strong>Next Step:</strong> Please send your order message and prepaid payment confirmation screenshot in the opened WhatsApp chat so our team can confirm delivery charges and dispatch.
+      </div>
+      <div class="receipt-actions">
+        <a class="cart-checkout-btn receipt-wa-reopen" id="receiptReopenWa" href="#" target="_blank" rel="noopener noreferrer">
+          <span>Open WhatsApp Chat</span>
+          <span class="wa-btn-arrow" aria-hidden="true">→</span>
+        </a>
+        <button type="button" class="products-reset-btn receipt-done-btn" id="receiptDoneBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-banner" id="toastNotification" role="status" aria-live="polite"></div>
 
   <a class="floating-whatsapp" data-link="whatsapp" href="#" aria-label="Chat on WhatsApp">
@@ -375,6 +465,23 @@
       const qvWaBtnEl = document.getElementById("qvWaBtn");
       const toastEl = document.getElementById("toastNotification");
 
+      const heroFeaturedEl = document.getElementById("heroFeaturedDrop");
+      const recentlyViewedSectionEl = document.getElementById("recentlyViewedSection");
+      const recentlyViewedGridEl = document.getElementById("recentlyViewedGrid");
+
+      const sizeGuideModalEl = document.getElementById("sizeGuideModal");
+      const sgCloseEl = document.getElementById("sgClose");
+
+      const receiptModalEl = document.getElementById("orderReceiptModal");
+      const receiptCloseEl = document.getElementById("receiptClose");
+      const receiptDoneBtnEl = document.getElementById("receiptDoneBtn");
+      const receiptOrderIdEl = document.getElementById("receiptOrderId");
+      const receiptCopyBtnEl = document.getElementById("receiptCopyBtn");
+      const receiptItemsListEl = document.getElementById("receiptItemsList");
+      const receiptSubtotalEl = document.getElementById("receiptSubtotal");
+      const receiptDestinationEl = document.getElementById("receiptDestination");
+      const receiptReopenWaEl = document.getElementById("receiptReopenWa");
+
       const cartTriggerEl = document.getElementById("cartTrigger");
       const cartCountBadgeEl = document.getElementById("cartCountBadge");
       const cartDrawerBackdropEl = document.getElementById("cartDrawerBackdrop");
@@ -394,6 +501,7 @@
 
       const WISHLIST_STORAGE_KEY = "bye_fashions_wishlist_v1";
       const BAG_STORAGE_KEY = "bye_fashions_bag_v1";
+      const RECENTLY_VIEWED_STORAGE_KEY = "bye_fashions_recently_viewed_v1";
 
       const CATEGORY_ALIASES = {
         shirt: "shirts",
@@ -437,17 +545,65 @@
       const selectedColorsById = new Map();
       let savedIds = loadSavedIds();
       let bagItems = loadBagItems();
+      let recentlyViewedIds = loadRecentlyViewedIds();
       let activeQuickViewProduct = null;
       let lastFocusedEl = null;
 
-      function showToast(message) {
+      function loadRecentlyViewedIds() {
+        try {
+          const raw = localStorage.getItem(RECENTLY_VIEWED_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.map(String).slice(0, 4) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function recordRecentlyViewed(productId) {
+        if (!productId) return;
+        const id = String(productId);
+        recentlyViewedIds = [id, ...recentlyViewedIds.filter((item) => item !== id)].slice(0, 4);
+        try {
+          localStorage.setItem(RECENTLY_VIEWED_STORAGE_KEY, JSON.stringify(recentlyViewedIds));
+        } catch {
+          // Ignore storage quota errors
+        }
+        renderRecentlyViewed();
+      }
+
+      function isNewDrop(product) {
+        const createdMs = getTimestampMs(product && product.createdAt);
+        if (!createdMs) return false;
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        const age = Date.now() - createdMs;
+        return age >= 0 && age <= sevenDaysMs;
+      }
+
+      function showToast(message, options = {}) {
         if (!toastEl || !message) return;
-        toastEl.textContent = message;
+        const { actionLabel = "", onAction = null } = options;
+        toastEl.innerHTML = "";
+        const msgSpan = document.createElement("span");
+        msgSpan.textContent = message;
+        toastEl.appendChild(msgSpan);
+
+        if (actionLabel && typeof onAction === "function") {
+          const actionBtn = document.createElement("button");
+          actionBtn.type = "button";
+          actionBtn.className = "toast-action-btn";
+          actionBtn.textContent = actionLabel;
+          actionBtn.addEventListener("click", () => {
+            toastEl.classList.remove("is-visible");
+            onAction();
+          });
+          toastEl.appendChild(actionBtn);
+        }
+
         toastEl.classList.add("is-visible");
         clearTimeout(toastEl._hideTimer);
         toastEl._hideTimer = setTimeout(() => {
           toastEl.classList.remove("is-visible");
-        }, 2600);
+        }, actionLabel ? 3600 : 2600);
       }
 
       async function shareProduct(product) {
@@ -799,8 +955,11 @@
 
         persistBagItems();
         renderCart();
-        if (triggerBtn) flashButtonLabel(triggerBtn, "Added to Bag ✓");
-        showToast("Added to Shopping Bag");
+        if (triggerBtn) flashButtonLabel(triggerBtn, "Added ✓");
+        showToast("Added to your bag", {
+          actionLabel: "View Bag →",
+          onAction: openCartDrawer
+        });
         return true;
       }
 
@@ -813,7 +972,7 @@
         btn._feedbackTimer = setTimeout(() => {
           btn.textContent = original;
           btn.classList.remove("is-feedback");
-        }, 1300);
+        }, 1500);
       }
 
       function updateBagQty(key, delta) {
@@ -885,9 +1044,7 @@
         cartDrawerBackdropEl.classList.remove("is-open");
         cartDrawerBackdropEl.setAttribute("aria-hidden", "true");
         if (cartTriggerEl) cartTriggerEl.setAttribute("aria-expanded", "false");
-        if (!qvModalEl || !qvModalEl.classList.contains("is-open")) {
-          document.body.classList.remove("modal-open");
-        }
+        updateBodyModalLock();
       }
 
       function renderCart() {
@@ -1199,9 +1356,17 @@
 
         setMediaImage(media, imageUrl, name, false);
 
+        const showNewDrop = isNewDrop(product);
+        if (showNewDrop) {
+          const newBadge = document.createElement("span");
+          newBadge.className = "product-new-badge";
+          newBadge.textContent = "NEW DROP";
+          media.appendChild(newBadge);
+        }
+
         if (category) {
           const catBadge = document.createElement("span");
-          catBadge.className = "product-category-pill";
+          catBadge.className = showNewDrop ? "product-category-pill below-new-drop" : "product-category-pill";
           catBadge.textContent = category;
           media.appendChild(catBadge);
         }
@@ -1449,13 +1614,24 @@
         const sizesHeader = document.createElement("div");
         sizesHeader.className = "product-sizes-meta";
 
+        const sizesLabelGroup = document.createElement("div");
+        sizesLabelGroup.className = "product-sizes-label-group";
+
         const sizesLabel = document.createElement("span");
         sizesLabel.className = "product-sizes-label";
+
+        const sizeGuideBtn = document.createElement("button");
+        sizeGuideBtn.type = "button";
+        sizeGuideBtn.className = "card-size-guide-btn";
+        sizeGuideBtn.textContent = "Size Guide";
+        sizeGuideBtn.addEventListener("click", () => openSizeGuideModal(sizeGuideBtn));
+
+        sizesLabelGroup.append(sizesLabel, sizeGuideBtn);
 
         const scarcityEl = document.createElement("span");
         scarcityEl.className = "size-scarcity";
 
-        sizesHeader.append(sizesLabel, scarcityEl);
+        sizesHeader.append(sizesLabelGroup, scarcityEl);
         body.appendChild(sizesHeader);
 
         const sizesWrap = document.createElement("div");
@@ -1485,6 +1661,11 @@
         orderBtn.append(btnLabel, btnArrow);
         actionsRow.append(addBagBtn, orderBtn);
         body.appendChild(actionsRow);
+
+        const fitConfidence = document.createElement("p");
+        fitConfidence.className = "card-fit-confidence";
+        fitConfidence.textContent = "Prepaid Only • Store-Verified Fit";
+        body.appendChild(fitConfidence);
 
         const refreshVariantState = ({ crossfadeImage = false } = {}) => {
           const activeColor = getActiveColor(product);
@@ -1572,10 +1753,13 @@
         waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosen, colorName);
       }
 
-      function openQuickView(product, triggerEl) {
+      function openQuickView(product, triggerEl, { recordHistory = true } = {}) {
         if (!qvModalEl || !qvMediaEl || !qvTitleEl || !qvPriceEl || !qvSizesEl || !qvWaBtnEl) return;
         activeQuickViewProduct = product;
         lastFocusedEl = triggerEl || document.activeElement;
+        if (recordHistory) {
+          recordRecentlyViewed(product.id);
+        }
 
         const name = String(product.name || "Untitled Item").trim();
         const category = String(product.category || "Menswear").trim();
@@ -1644,17 +1828,267 @@
         if (qvCloseEl) qvCloseEl.focus();
       }
 
+      function updateBodyModalLock() {
+        const anyOpen = [qvModalEl, cartDrawerBackdropEl, sizeGuideModalEl, receiptModalEl]
+          .some((el) => el && el.classList.contains("is-open"));
+        document.body.classList.toggle("modal-open", anyOpen);
+      }
+
       function closeQuickView() {
         if (!qvModalEl || !qvModalEl.classList.contains("is-open")) return;
         qvModalEl.classList.remove("is-open");
         qvModalEl.setAttribute("aria-hidden", "true");
-        if (!cartDrawerBackdropEl || !cartDrawerBackdropEl.classList.contains("is-open")) {
-          document.body.classList.remove("modal-open");
-        }
+        updateBodyModalLock();
         activeQuickViewProduct = null;
         if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
           lastFocusedEl.focus();
         }
+      }
+
+      let lastSizeGuideTrigger = null;
+      function openSizeGuideModal(triggerEl) {
+        if (!sizeGuideModalEl) return;
+        lastSizeGuideTrigger = triggerEl || document.activeElement;
+        sizeGuideModalEl.classList.add("is-open");
+        sizeGuideModalEl.setAttribute("aria-hidden", "false");
+        updateBodyModalLock();
+        if (sgCloseEl) sgCloseEl.focus();
+      }
+
+      function closeSizeGuideModal() {
+        if (!sizeGuideModalEl || !sizeGuideModalEl.classList.contains("is-open")) return;
+        sizeGuideModalEl.classList.remove("is-open");
+        sizeGuideModalEl.setAttribute("aria-hidden", "true");
+        updateBodyModalLock();
+        if (lastSizeGuideTrigger && typeof lastSizeGuideTrigger.focus === "function") {
+          lastSizeGuideTrigger.focus();
+        }
+      }
+
+      function openOrderReceiptModal({ orderId, items, subtotal, customerName, town }, waUrl) {
+        if (!receiptModalEl || !receiptOrderIdEl || !receiptItemsListEl || !receiptSubtotalEl) return;
+        receiptOrderIdEl.textContent = `#${orderId}`;
+        receiptSubtotalEl.textContent = formatPrice(subtotal);
+
+        receiptItemsListEl.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        for (const item of items) {
+          const row = document.createElement("div");
+          row.className = "receipt-item-row";
+          const label = document.createElement("span");
+          const details = [];
+          if (item.size) details.push(`Size: ${item.size}`);
+          if (item.color) details.push(`Color: ${item.color}`);
+          const detailStr = details.length ? ` (${details.join(" • ")})` : "";
+          label.textContent = `${item.name}${detailStr} × ${item.qty}`;
+          const lineAmt = document.createElement("strong");
+          lineAmt.textContent = formatPrice((numericPrice(item.price) || 0) * item.qty);
+          row.append(label, lineAmt);
+          frag.appendChild(row);
+        }
+        receiptItemsListEl.appendChild(frag);
+
+        if (receiptDestinationEl) {
+          const parts = [];
+          if (customerName) parts.push(`Name: ${customerName}`);
+          if (town) parts.push(`Town / City: ${town}`);
+          receiptDestinationEl.textContent = parts.join(" • ");
+        }
+
+        if (receiptReopenWaEl) {
+          receiptReopenWaEl.href = waUrl;
+        }
+
+        if (receiptCopyBtnEl) {
+          receiptCopyBtnEl.textContent = "Copy Order ID";
+          receiptCopyBtnEl.onclick = async () => {
+            const copyVal = `#${orderId}`;
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(copyVal);
+              }
+            } catch {
+              // Fallback silent
+            }
+            flashButtonLabel(receiptCopyBtnEl, "Copied ✓");
+            showToast(`Order ID ${copyVal} copied`);
+          };
+        }
+
+        receiptModalEl.classList.add("is-open");
+        receiptModalEl.setAttribute("aria-hidden", "false");
+        updateBodyModalLock();
+        if (receiptCloseEl) receiptCloseEl.focus();
+      }
+
+      function closeOrderReceiptModal() {
+        if (!receiptModalEl || !receiptModalEl.classList.contains("is-open")) return;
+        receiptModalEl.classList.remove("is-open");
+        receiptModalEl.setAttribute("aria-hidden", "true");
+        updateBodyModalLock();
+      }
+
+      if (sgCloseEl) sgCloseEl.addEventListener("click", closeSizeGuideModal);
+      if (sizeGuideModalEl) {
+        sizeGuideModalEl.addEventListener("click", (event) => {
+          if (event.target === sizeGuideModalEl) closeSizeGuideModal();
+        });
+      }
+
+      if (receiptCloseEl) receiptCloseEl.addEventListener("click", closeOrderReceiptModal);
+      if (receiptDoneBtnEl) receiptDoneBtnEl.addEventListener("click", closeOrderReceiptModal);
+      if (receiptModalEl) {
+        receiptModalEl.addEventListener("click", (event) => {
+          if (event.target === receiptModalEl) closeOrderReceiptModal();
+        });
+      }
+
+      function renderHeroFeaturedDrop() {
+        if (!heroFeaturedEl) return;
+        if (liveProducts.length === 0) return;
+        const featured = liveProducts[0];
+        const name = String(featured.name || "Featured Drop").trim();
+        const category = String(featured.category || "Menswear").trim();
+        const formattedPrice = formatPrice(featured.price);
+        const imgUrl = getActiveImageUrl(featured);
+
+        heroFeaturedEl.innerHTML = "";
+        heroFeaturedEl.classList.add("is-live");
+        heroFeaturedEl.setAttribute("aria-label", `Quick view featured drop: ${name}`);
+
+        const mediaBox = document.createElement("div");
+        mediaBox.className = "hero-featured-media";
+
+        if (imgUrl) {
+          const img = document.createElement("img");
+          img.className = "hero-editorial-image";
+          img.src = imgUrl;
+          img.alt = name;
+          img.addEventListener("error", () => {
+            img.src = "assets/bye-fashions-hero-editorial.jpg";
+          });
+          mediaBox.appendChild(img);
+        } else {
+          const fallbackImg = document.createElement("img");
+          fallbackImg.className = "hero-editorial-image";
+          fallbackImg.src = "assets/bye-fashions-hero-editorial.jpg";
+          fallbackImg.alt = name;
+          mediaBox.appendChild(fallbackImg);
+        }
+
+        const pill = document.createElement("span");
+        pill.className = "hero-featured-pill";
+        pill.textContent = isNewDrop(featured) ? "NEW DROP · FEATURED" : "FEATURED DROP";
+        mediaBox.appendChild(pill);
+
+        const meta = document.createElement("div");
+        meta.className = "hero-featured-meta";
+
+        const left = document.createElement("div");
+        const catSpan = document.createElement("span");
+        catSpan.className = "hero-featured-cat";
+        catSpan.textContent = category.toUpperCase();
+        const titleEl = document.createElement("strong");
+        titleEl.className = "hero-featured-title";
+        titleEl.textContent = name;
+        left.append(catSpan, titleEl);
+
+        const right = document.createElement("div");
+        right.className = "hero-featured-right";
+        const priceEl = document.createElement("span");
+        priceEl.className = "hero-featured-price";
+        priceEl.textContent = formattedPrice;
+        const ctaHint = document.createElement("small");
+        ctaHint.className = "hero-featured-cta";
+        ctaHint.textContent = "Quick View →";
+        right.append(priceEl, ctaHint);
+
+        meta.append(left, right);
+        heroFeaturedEl.append(mediaBox, meta);
+
+        heroFeaturedEl.onclick = () => openQuickView(featured, heroFeaturedEl);
+        heroFeaturedEl.onkeydown = (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openQuickView(featured, heroFeaturedEl);
+          }
+        };
+      }
+
+      function renderRecentlyViewed() {
+        if (!recentlyViewedSectionEl || !recentlyViewedGridEl) return;
+        const items = recentlyViewedIds
+          .map((id) => liveProducts.find((p) => p.id === id))
+          .filter(Boolean)
+          .slice(0, 4);
+
+        if (items.length === 0) {
+          recentlyViewedSectionEl.hidden = true;
+          recentlyViewedGridEl.innerHTML = "";
+          return;
+        }
+
+        recentlyViewedSectionEl.hidden = false;
+        recentlyViewedSectionEl.classList.add("is-visible");
+        recentlyViewedGridEl.innerHTML = "";
+
+        const frag = document.createDocumentFragment();
+        for (const product of items) {
+          const name = String(product.name || "Untitled Item").trim();
+          const category = String(product.category || "Menswear").trim();
+          const formattedPrice = formatPrice(product.price);
+          const imgUrl = getActiveImageUrl(product);
+
+          const card = document.createElement("article");
+          card.className = "recent-card";
+          card.setAttribute("role", "button");
+          card.tabIndex = 0;
+          card.setAttribute("aria-label", `Quick view ${name}`);
+
+          const media = document.createElement("div");
+          media.className = "recent-media";
+          if (imgUrl) {
+            const img = document.createElement("img");
+            img.src = imgUrl;
+            img.alt = name;
+            img.loading = "lazy";
+            img.addEventListener("error", () => {
+              img.remove();
+              media.classList.add("has-fallback");
+            });
+            media.appendChild(img);
+          } else {
+            media.classList.add("has-fallback");
+          }
+          const fb = document.createElement("span");
+          fb.className = "recent-fallback";
+          fb.textContent = "BYE FASHIONS";
+          media.appendChild(fb);
+
+          const info = document.createElement("div");
+          info.className = "recent-info";
+          const catEl = document.createElement("span");
+          catEl.className = "recent-cat";
+          catEl.textContent = category;
+          const titleEl = document.createElement("h3");
+          titleEl.className = "recent-title";
+          titleEl.textContent = name;
+          const priceEl = document.createElement("div");
+          priceEl.className = "recent-price";
+          priceEl.textContent = formattedPrice;
+          info.append(catEl, titleEl, priceEl);
+
+          card.append(media, info);
+          card.addEventListener("click", () => openQuickView(product, card));
+          card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openQuickView(product, card);
+            }
+          });
+          frag.appendChild(card);
+        }
+        recentlyViewedGridEl.appendChild(frag);
       }
 
       if (qvCloseEl) {
@@ -1724,8 +2158,20 @@
             return;
           }
           const orderId = generateOrderId();
-          cartCheckoutBtnEl.href = buildBagCheckoutUrl(orderId);
+          const waUrl = buildBagCheckoutUrl(orderId);
+          cartCheckoutBtnEl.href = waUrl;
+          const receiptSnapshot = {
+            orderId,
+            items: bagItems.map((item) => ({ ...item })),
+            subtotal: bagItems.reduce((sum, item) => sum + (numericPrice(item.price) || 0) * item.qty, 0),
+            customerName: cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "",
+            town: townVal
+          };
           logOnlineOrderToFirestore(orderId);
+          setTimeout(() => {
+            closeCartDrawer();
+            openOrderReceiptModal(receiptSnapshot, waUrl);
+          }, 80);
         });
       }
 
@@ -1733,6 +2179,8 @@
         if (event.key === "Escape") {
           closeQuickView();
           closeCartDrawer();
+          closeSizeGuideModal();
+          closeOrderReceiptModal();
         }
       });
 
@@ -1985,11 +2433,13 @@
               return String(a.name || "").localeCompare(String(b.name || ""));
             });
           syncBagWithLiveProducts();
+          renderHeroFeaturedDrop();
           renderProducts();
+          renderRecentlyViewed();
           if (activeQuickViewProduct) {
             const refreshed = liveProducts.find((item) => item.id === activeQuickViewProduct.id);
             if (refreshed) {
-              openQuickView(refreshed, lastFocusedEl);
+              openQuickView(refreshed, lastFocusedEl, { recordHistory: false });
             } else {
               closeQuickView();
               showToast("This item just sold out");
