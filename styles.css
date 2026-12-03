@@ -1342,6 +1342,13 @@ img {
   color: var(--ink-muted);
 }
 
+.selected-size-readout {
+  color: #9A742B;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-left: 2px;
+}
+
 .size-scarcity {
   font-size: 11px;
   font-weight: 700;
@@ -1361,41 +1368,87 @@ img {
   align-items: center;
 }
 
-.size-badge {
+.size-badge,
+.size-btn,
+.size-pill,
+.qv-size-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(20, 20, 20, 0.18);
-  background: var(--bg);
-  color: var(--ink);
+  border: 1.5px solid #d5c7ae;
+  background: #ffffff;
+  color: #1c1917;
   font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 6px rgba(20, 20, 20, 0.05);
+  box-shadow: 0 2px 5px rgba(28, 25, 23, 0.05);
   cursor: pointer;
-  transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring);
+  transition: background-color 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring);
 }
 
-.size-badge.is-selectable:hover {
-  border-color: var(--gold);
-  background: #FFFFFF;
+.size-badge.is-selectable:hover:not(.is-selected):not(.active):not(.selected):not([aria-pressed="true"]),
+.size-btn:hover:not(:disabled):not(.active):not(.selected):not([aria-pressed="true"]),
+.size-pill:hover:not(:disabled):not(.active):not(.selected):not([aria-pressed="true"]),
+.qv-size-btn:hover:not(:disabled):not(.active):not(.selected):not([aria-pressed="true"]) {
+  background: #f3ead8;
+  border: 1.5px solid #b88c3a;
+  color: #1c1917;
   transform: translateY(-2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 12px rgba(20, 20, 20, 0.09);
+  box-shadow: 0 6px 12px rgba(28, 25, 23, 0.09);
 }
 
-.size-badge.is-selectable:active {
+.size-badge.is-selectable:active,
+.size-btn:active:not(:disabled),
+.size-pill:active:not(:disabled),
+.qv-size-btn:active:not(:disabled) {
   transform: translateY(0) scale(0.96);
 }
 
-.size-badge.is-selected {
-  background: var(--panel);
-  color: var(--bg);
-  border-color: var(--gold);
-  box-shadow: 0 6px 14px rgba(20, 20, 20, 0.14);
+.size-badge.is-selected,
+.size-badge.is-selected:hover,
+.size-badge.active,
+.size-badge.selected,
+.size-badge[aria-pressed="true"],
+.size-badge[aria-pressed="true"]:hover,
+.size-btn.active,
+.size-btn.selected,
+.size-btn[aria-pressed="true"],
+.size-pill.active,
+.size-pill.selected,
+.size-pill[aria-pressed="true"],
+.qv-size-btn.active,
+.qv-size-btn.selected,
+.qv-size-btn[aria-pressed="true"] {
+  background: #1c1917;
+  border: 2px solid #c59b47;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(197, 155, 71, 0.34), 0 4px 12px rgba(28, 25, 23, 0.22);
+}
+
+.size-badge.is-selected::before,
+.size-badge.active::before,
+.size-badge.selected::before,
+.size-badge[aria-pressed="true"]::before,
+.size-btn.active::before,
+.size-btn.selected::before,
+.size-btn[aria-pressed="true"]::before,
+.size-pill.active::before,
+.size-pill.selected::before,
+.size-pill[aria-pressed="true"]::before,
+.qv-size-btn.active::before,
+.qv-size-btn.selected::before,
+.qv-size-btn[aria-pressed="true"]::before {
+  content: "✓";
+  color: #d2b278;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .size-low-tag {
@@ -1405,32 +1458,39 @@ img {
   letter-spacing: 0.02em;
 }
 
-.size-badge.is-selected .size-low-tag {
+.size-badge.is-selected .size-low-tag,
+.size-badge[aria-pressed="true"] .size-low-tag {
   color: var(--gold-light);
 }
 
 .size-badge.is-out-of-stock,
-.size-badge:disabled {
-  background: #F1EFEA;
-  border-color: rgba(158, 51, 51, 0.24);
-  color: #8A857C;
+.size-badge:disabled,
+.size-btn:disabled,
+.size-pill:disabled,
+.qv-size-btn:disabled {
+  background: #f2efe9;
+  border: 1px dashed #d1d5db;
+  color: #9ca3af;
+  text-decoration: line-through;
   cursor: not-allowed;
   pointer-events: none;
-  opacity: 0.72;
+  opacity: 1;
+  box-shadow: none;
 }
 
 .size-badge.is-out-of-stock .size-code {
   text-decoration: line-through;
-  text-decoration-thickness: 1.8px;
-  text-decoration-color: #9E3333;
+  text-decoration-thickness: 1.6px;
+  text-decoration-color: #9ca3af;
 }
 
 .size-oos-label {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #9E3333;
+  color: #9ca3af;
   text-transform: uppercase;
+  text-decoration: none;
 }
 
 .size-empty-note {

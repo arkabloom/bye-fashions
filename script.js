@@ -409,4 +409,28 @@
       }, { passive: true });
     }
   }
+
+  /**
+   * Updates a SELECT SIZE heading element to display the active size (e.g., "SELECT SIZE: FREE").
+   */
+  function updateSelectedSizeHeading(headingEl, selectedSize, hasSizes = true){
+    if(!headingEl) return;
+    headingEl.innerHTML = "";
+    if(!hasSizes){
+      headingEl.textContent = "Sizing";
+      return;
+    }
+    const cleanSize = String(selectedSize || "").trim();
+    if(!cleanSize){
+      headingEl.textContent = "Select Size";
+      return;
+    }
+    headingEl.appendChild(document.createTextNode("SELECT SIZE: "));
+    const strong = document.createElement("strong");
+    strong.className = "selected-size-readout";
+    strong.textContent = cleanSize;
+    headingEl.appendChild(strong);
+  }
+
+  window.updateSelectedSizeHeading = updateSelectedSizeHeading;
 })();

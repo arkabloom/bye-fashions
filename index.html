@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <header class="site-header">
@@ -251,7 +251,7 @@
         </div>
         <div class="quick-view-sizes-block">
           <div class="quick-view-sizes-head">
-            <span>Select Size</span>
+            <span class="product-sizes-label" id="qvSizesHeading">Select Size</span>
             <div class="quick-view-size-tools">
               <span class="size-scarcity" id="qvScarcity"></span>
               <button type="button" class="card-size-guide-btn qv-size-guide-trigger" id="qvOpenSizeGuideBtn">Size Guide (In / CM)</button>
@@ -531,6 +531,7 @@
       const qvColorsEl = document.getElementById("qvColors");
       const qvShareBtnEl = document.getElementById("qvShareBtn");
       const qvSizesEl = document.getElementById("qvSizes");
+      const qvSizesHeadingEl = document.getElementById("qvSizesHeading");
       const qvScarcityEl = document.getElementById("qvScarcity");
       const qvOpenSizeGuideBtnEl = document.getElementById("qvOpenSizeGuideBtn");
       const qvAddBagBtnEl = document.getElementById("qvAddBagBtn");
@@ -1933,7 +1934,7 @@
         return activeColor;
       }
 
-      function renderSizePicker(container, scarcityEl, product, onSelect) {
+      function renderSizePicker(container, scarcityEl, product, onSelect, sizeHeadingEl = null) {
         const productId = product.id;
         const activeColor = getActiveColor(product);
         const colorName = activeColor ? activeColor.name : "";
@@ -1941,6 +1942,16 @@
         let selectedSize = getDefaultSelectedSize(productId, sizes, colorName);
 
         container.innerHTML = "";
+
+        const syncSizeHeading = (sizeLabel) => {
+          if (typeof window.updateSelectedSizeHeading === "function") {
+            window.updateSelectedSizeHeading(sizeHeadingEl, sizeLabel, sizes.length > 0);
+          } else if (sizeHeadingEl) {
+            sizeHeadingEl.textContent = sizes.length > 0
+              ? (sizeLabel ? `SELECT SIZE: ${sizeLabel}` : "Select Size")
+              : "Sizing";
+          }
+        };
 
         const updateScarcityDisplay = (sizeLabel) => {
           if (!scarcityEl) return;
@@ -1955,6 +1966,7 @@
           note.className = "size-empty-note";
           note.textContent = "Check sizes on WhatsApp";
           container.appendChild(note);
+          syncSizeHeading(null);
           updateScarcityDisplay(null);
           return null;
         }
@@ -1968,7 +1980,7 @@
           badge.type = "button";
           badge.className = isOut
             ? "size-badge is-out-of-stock"
-            : `size-badge is-selectable${isSelected ? " is-selected" : ""}`;
+            : `size-badge is-selectable${isSelected ? " is-selected active" : ""}`;
           badge.dataset.size = entry.label;
 
           const sizeLabel = document.createElement("span");
@@ -2001,8 +2013,10 @@
               container.querySelectorAll(".size-badge.is-selectable").forEach((btn) => {
                 const active = btn.dataset.size === selectedSize;
                 btn.classList.toggle("is-selected", active);
+                btn.classList.toggle("active", active);
                 btn.setAttribute("aria-pressed", String(active));
               });
+              syncSizeHeading(selectedSize);
               updateScarcityDisplay(selectedSize);
               if (typeof onSelect === "function") {
                 onSelect(selectedSize);
@@ -2013,6 +2027,7 @@
           container.appendChild(badge);
         }
 
+        syncSizeHeading(selectedSize);
         updateScarcityDisplay(selectedSize);
         return selectedSize;
       }
@@ -2140,13 +2155,12 @@
             setMediaImage(media, getActiveImageUrl(product), name, true);
           }
 
-          sizesLabel.textContent = sizes.length > 0 ? "Select Size" : "Sizing";
           addBagBtn.disabled = allOut;
           addBagBtn.textContent = allOut ? "Out of Stock" : "Add to Bag";
 
           const chosenSize = renderSizePicker(sizesWrap, scarcityEl, product, (nextSize) => {
             orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize, colorName);
-          });
+          }, sizesLabel);
           orderBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize, colorName);
         };
 
@@ -2211,7 +2225,7 @@
 
         const chosen = renderSizePicker(sizesWrap, scarcityEl, product, (nextSize) => {
           waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize, colorName);
-        });
+        }, card.querySelector(".product-sizes-label"));
         waBtn.href = buildWhatsAppOrderUrl(name, formattedPrice, chosen, colorName);
       }
 
@@ -2418,7 +2432,7 @@
           const chosenSize = renderSizePicker(qvSizesEl, qvScarcityEl, product, (nextSize) => {
             qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize, colorName);
             syncCardSelection(product, { crossfadeImage: false });
-          });
+          }, qvSizesHeadingEl);
           qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, chosenSize, colorName);
 
           if (qvAddBagBtnEl) {
