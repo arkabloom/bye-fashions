@@ -1,7 +1,8 @@
 (function(){
   const c = window.BYE_CONFIG || {};
   const $ = (s)=>document.querySelector(s);
-  const wa = (message)=>`https://wa.me/${c.phoneDigits || ""}?text=${encodeURIComponent(message || "Hi BYE FASHIONS, I'd like to know more about your collections.")}`;
+  const waPhoneDigits = String(c.phoneDigits || "918143060470").replace(/\D/g, "") || "918143060470";
+  const wa = (message)=>`https://wa.me/${waPhoneDigits}?text=${encodeURIComponent(message || "Hi BYE FASHIONS, I'd like to know more about your collections.")}`;
   const links = {
     whatsapp: wa(),
     whatsappGroup: c.whatsappGroup || wa("Hi BYE FASHIONS, please share your WhatsApp collections group invite link."),
