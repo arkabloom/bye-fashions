@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <header class="site-header">
@@ -319,7 +319,10 @@
           <span class="cart-subtotal-label">Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
           <strong id="cartSubtotalAmount">₹0</strong>
         </div>
-        <p class="cart-availability-notice" id="cartAvailabilityNotice" role="alert" hidden>Some items in your bag are no longer available. Please remove or adjust them to continue.</p>
+        <div class="cart-availability-notice" id="cartAvailabilityNotice" role="alert" hidden>
+          <p class="cart-availability-text" id="cartAvailabilityText">Some items in your bag are no longer available. Please remove or adjust them to continue.</p>
+          <button type="button" class="cart-fix-stock-btn" id="cartFixStockBtn">Remove Unavailable Items</button>
+        </div>
         <button type="button" class="cart-checkout-btn" id="cartCheckoutBtn">
           <span>Order Entire Bag on WhatsApp</span>
           <span class="wa-btn-arrow" aria-hidden="true">→</span>
@@ -493,6 +496,8 @@
       const cartFooterEl = document.getElementById("cartDrawerFooter");
       const cartSubtotalEl = document.getElementById("cartSubtotalAmount");
       const cartAvailabilityNoticeEl = document.getElementById("cartAvailabilityNotice");
+      const cartAvailabilityTextEl = document.getElementById("cartAvailabilityText");
+      const cartFixStockBtnEl = document.getElementById("cartFixStockBtn");
       const cartCheckoutBtnEl = document.getElementById("cartCheckoutBtn");
       const cartCustomerNameEl = document.getElementById("cartCustomerName");
       const cartCustomerTownEl = document.getElementById("cart-customer-town");
@@ -1010,6 +1015,43 @@
         renderCart();
       }
 
+      function fixBagStockAndUnavailable() {
+        const nextItems = [];
+        for (const item of bagItems) {
+          if (item.unavailable) continue;
+          const copy = { ...item };
+          const live = liveProductsById.get(copy.id);
+          const liveMax = live ? getMaxStockForSize(live, copy.size, copy.color) : copy.maxStock;
+          if (liveMax === 0) continue;
+          if (liveMax !== null && liveMax !== undefined && copy.qty > liveMax) {
+            copy.qty = liveMax;
+            copy.maxStock = liveMax;
+          }
+          copy.exceedsStock = false;
+          copy.stockStatus = "";
+          nextItems.push(copy);
+        }
+        bagItems = nextItems;
+        validateCartAvailability();
+        persistBagItems();
+        renderCart();
+        showToast("Bag updated with available items.");
+      }
+
+      function dismissPriceChanges() {
+        let cleared = false;
+        for (const item of bagItems) {
+          if (item.previousPrice !== undefined) {
+            delete item.previousPrice;
+            cleared = true;
+          }
+        }
+        if (cleared) {
+          persistBagItems();
+          renderCart();
+        }
+      }
+
       function validateCartAvailability() {
         if (!hasLoaded) {
           const hasUnavailable = bagItems.some((item) => Boolean(item.unavailable));
@@ -1031,12 +1073,6 @@
             unavailable = true;
             stockStatus = "Stock Not Available";
           } else {
-            const livePrice = numericPrice(live.price);
-            if (livePrice !== null && livePrice !== item.price) {
-              item.price = livePrice;
-              changed = true;
-            }
-
             const colors = getProductColors(live);
             let sizesSource = live.sizes;
 
@@ -1072,6 +1108,23 @@
                 }
               } else if (item.maxStock !== null) {
                 item.maxStock = null;
+                changed = true;
+              }
+            }
+
+            if (!unavailable) {
+              const livePrice = (live.price !== null && live.price !== undefined && live.price !== "")
+                ? numericPrice(live.price)
+                : null;
+              const storedPrice = (item.price !== null && item.price !== undefined && item.price !== "")
+                ? numericPrice(item.price)
+                : null;
+              if (livePrice !== null && storedPrice !== null && livePrice !== storedPrice) {
+                item.previousPrice = storedPrice;
+                item.price = livePrice;
+                changed = true;
+              } else if (livePrice !== null && storedPrice === null) {
+                item.price = livePrice;
                 changed = true;
               }
             }
@@ -1171,13 +1224,51 @@
         cartSubtotalEl.textContent = formatPrice(subtotal);
         if (cartAvailabilityNoticeEl) {
           cartAvailabilityNoticeEl.hidden = !hasIssues;
+          if (cartAvailabilityTextEl) {
+            cartAvailabilityTextEl.textContent = (!hasUnavailable && hasExceedsStock)
+              ? "Some items in your bag exceed remaining stock. Please adjust or fix stock to continue."
+              : "Some items in your bag are no longer available. Please remove or adjust them to continue.";
+          }
+          if (cartFixStockBtnEl) {
+            cartFixStockBtnEl.textContent = hasExceedsStock
+              ? "Remove Unavailable & Fix Stock"
+              : "Remove Unavailable Items";
+          }
         }
         cartCheckoutBtnEl.disabled = hasIssues;
 
+        const hasItemPriceChange = (entry) => {
+          if (entry.unavailable) return false;
+          const prev = (entry.previousPrice !== null && entry.previousPrice !== undefined && entry.previousPrice !== "")
+            ? numericPrice(entry.previousPrice)
+            : null;
+          const curr = numericPrice(entry.price);
+          return prev !== null && curr !== null && prev !== curr;
+        };
+        const priceChangedCount = bagItems.filter(hasItemPriceChange).length;
+
         const frag = document.createDocumentFragment();
+        if (priceChangedCount > 0) {
+          const priceBanner = document.createElement("div");
+          priceBanner.className = "cart-price-banner";
+          priceBanner.setAttribute("role", "status");
+          const bannerText = document.createElement("span");
+          bannerText.textContent = "Prices were updated for items in your bag";
+          const dismissBtn = document.createElement("button");
+          dismissBtn.type = "button";
+          dismissBtn.className = "cart-price-dismiss-btn";
+          dismissBtn.textContent = "Dismiss";
+          dismissBtn.addEventListener("click", dismissPriceChanges);
+          priceBanner.append(bannerText, dismissBtn);
+          frag.appendChild(priceBanner);
+        }
+
         for (const item of bagItems) {
           const isUnavailable = Boolean(item.unavailable);
           const isExceeds = !isUnavailable && Boolean(item.exceedsStock);
+          const priceChanged = hasItemPriceChange(item);
+          const prevPriceNum = priceChanged ? numericPrice(item.previousPrice) : null;
+          const currPriceNum = numericPrice(item.price);
 
           const row = document.createElement("div");
           row.className = "cart-item-row";
@@ -1213,9 +1304,26 @@
           if (item.size) metaParts.push(`Size: ${item.size}`);
           if (item.color) metaParts.push(`Color: ${item.color}`);
           const variantStr = metaParts.join(" • ");
-          itemMeta.textContent = variantStr
-            ? `${variantStr} · ${formatPrice(item.price)}`
-            : formatPrice(item.price);
+          if (variantStr) {
+            itemMeta.appendChild(document.createTextNode(`${variantStr} · `));
+          }
+          if (priceChanged) {
+            const oldDel = document.createElement("del");
+            oldDel.className = "cart-price-old";
+            oldDel.textContent = formatPrice(prevPriceNum);
+            const newStrong = document.createElement("strong");
+            newStrong.className = "cart-price-new";
+            newStrong.textContent = formatPrice(currPriceNum);
+            itemMeta.append(oldDel, document.createTextNode(" "), newStrong);
+          } else {
+            itemMeta.appendChild(document.createTextNode(formatPrice(item.price)));
+          }
+          if (!isUnavailable && item.qty > 1 && currPriceNum !== null) {
+            const lineTotalEl = document.createElement("span");
+            lineTotalEl.className = "cart-line-total";
+            lineTotalEl.textContent = ` (${formatPrice(currPriceNum * item.qty)} total)`;
+            itemMeta.appendChild(lineTotalEl);
+          }
 
           info.append(itemTitle, itemMeta);
 
@@ -1231,6 +1339,16 @@
               ? `Only ${item.maxStock} left`
               : (item.stockStatus || "Exceeds available stock");
             info.appendChild(statusPill);
+          }
+
+          if (priceChanged) {
+            const pricePill = document.createElement("span");
+            const isDrop = currPriceNum < prevPriceNum;
+            pricePill.className = isDrop ? "cart-price-pill is-price-drop" : "cart-price-pill is-price-rise";
+            pricePill.textContent = isDrop
+              ? `Price dropped: ${formatPrice(prevPriceNum)} → ${formatPrice(currPriceNum)}`
+              : `Price updated: ${formatPrice(prevPriceNum)} → ${formatPrice(currPriceNum)}`;
+            info.appendChild(pricePill);
           }
 
           const controls = document.createElement("div");
@@ -2239,6 +2357,10 @@
           }
         });
       });
+
+      if (cartFixStockBtnEl) {
+        cartFixStockBtnEl.addEventListener("click", fixBagStockAndUnavailable);
+      }
 
       if (cartCheckoutBtnEl) {
         cartCheckoutBtnEl.addEventListener("click", () => {
