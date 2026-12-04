@@ -86,13 +86,35 @@
   updateStoreHoursBadge();
   setInterval(updateStoreHoursBadge, 60000);
 
+  function escapeAttr(str){
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function parseInstagramMedia(urlObj){
+    if(!urlObj || !/(^|\.)instagram\.com$/i.test(urlObj.hostname)) return null;
+    const match = urlObj.pathname.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+    if(!match) return null;
+    const rawType = match[1].toLowerCase();
+    const type = rawType === "reels" ? "reel" : rawType;
+    const id = match[2];
+    return {
+      embedUrl: `https://www.instagram.com/${type}/${id}/embed/`,
+      cleanUrl: `https://www.instagram.com/${type}/${id}/`
+    };
+  }
+
   function youtubeVideoId(url){
     if(!url) return "";
     try{
       const u=new URL(url);
       let id="";
       if(u.hostname.includes("youtu.be")) id=u.pathname.slice(1);
-      else if(u.hostname.includes("youtube.com")) {
+      else if(u.hostname.includes("youtube.com") || u.hostname.includes("youtube-nocookie.com")) {
         id = u.searchParams.get("v")
           || (u.pathname.includes("/embed/") ? u.pathname.split("/embed/")[1]
           : (u.pathname.includes("/shorts/") ? u.pathname.split("/shorts/")[1] : ""));
@@ -101,72 +123,192 @@
     }catch(e){return "";}
   }
 
-  [
-    ["promoVideo1", c.promoVideo1, "LOOKBOOK 01", "Shop Promo"],
-    ["promoVideo2", c.promoVideo2, "LOOKBOOK 02", "New Arrivals"]
-  ].forEach(([id, url, kicker, title])=>{
-    const host=document.getElementById(id);
-    if(!host || !url) return;
-    const videoId=youtubeVideoId(url);
-    if(!videoId) return;
+  function isDirectVideoUrl(urlObj, rawUrl){
+    const rawLower = String(rawUrl || "").toLowerCase();
+    let decodedPath = "";
+    try{
+      decodedPath = decodeURIComponent(urlObj ? urlObj.pathname : rawLower).toLowerCase();
+    }catch(e){
+      decodedPath = rawLower;
+    }
+    return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(decodedPath) || /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(rawLower);
+  }
 
-    host.innerHTML="";
-    host.classList.add("video-embed-box", "lookbook-card");
+  /**
+   * Builds responsive inline embed HTML for Instagram Reels/Posts/IGTV, YouTube/Shorts,
+   * or direct MP4/WebM/MOV video URLs.
+   */
+  function buildEmbedMediaHtml(rawUrl, options = {}){
+    const cleanUrl = String(rawUrl || "").trim();
+    if(!cleanUrl) return "";
 
-    const wrap=document.createElement("div");
-    wrap.className="video-frame-wrap lookbook-frame-wrap";
+    let urlObj = null;
+    try{
+      urlObj = new URL(cleanUrl);
+    }catch(e){
+      urlObj = null;
+    }
 
-    const facade=document.createElement("button");
-    facade.type="button";
-    facade.className="video-facade-btn lookbook-facade-btn";
-    facade.setAttribute("aria-label", "Play " + title + " lookbook");
+    const title = String(options.title || "BYE FASHIONS Lookbook Video").trim();
+    const safeTitle = escapeAttr(title);
 
-    const thumb=document.createElement("img");
-    thumb.className="video-facade-thumb";
-    thumb.src="https://i.ytimg.com/vi/"+videoId+"/hqdefault.jpg";
-    thumb.alt="BYE FASHIONS — " + title;
-    thumb.loading="lazy";
-    thumb.addEventListener("error", ()=>{ thumb.remove(); });
+    const ig = parseInstagramMedia(urlObj);
+    if(ig){
+      return (
+        `<div class="embed-media-wrap is-instagram">` +
+          `<div class="embed-frame-box is-portrait">` +
+            `<iframe src="${escapeAttr(ig.embedUrl)}" title="${safeTitle}" allowtransparency="true" scrolling="no" loading="lazy" allow="encrypted-media" allowfullscreen></iframe>` +
+          `</div>` +
+          `<a class="embed-ext-pill" href="${escapeAttr(ig.cleanUrl)}" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>` +
+        `</div>`
+      );
+    }
 
-    const scrim=document.createElement("span");
-    scrim.className="video-facade-scrim";
+    const ytId = youtubeVideoId(cleanUrl);
+    if(ytId){
+      const autoplayParam = options.autoplay ? "&autoplay=1&mute=1" : "";
+      const ytEmbedUrl = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?rel=0&playsinline=1${autoplayParam}`;
+      return (
+        `<div class="embed-media-wrap is-youtube">` +
+          `<div class="embed-frame-box is-portrait">` +
+            `<iframe src="${escapeAttr(ytEmbedUrl)}" title="${safeTitle}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` +
+          `</div>` +
+        `</div>`
+      );
+    }
 
-    const topTag=document.createElement("span");
-    topTag.className="lookbook-kicker";
-    topTag.textContent=kicker;
+    if(options.forceVideo || isDirectVideoUrl(urlObj, cleanUrl)){
+      const posterAttr = options.poster ? ` poster="${escapeAttr(options.poster)}"` : "";
+      const safeSrc = escapeAttr(cleanUrl);
+      return (
+        `<div class="embed-media-wrap is-direct-video">` +
+          `<div class="embed-frame-box is-portrait">` +
+            `<video src="${safeSrc}"${posterAttr} playsinline autoplay muted loop controls preload="metadata"></video>` +
+            `<button type="button" class="video-mute-pill" aria-pressed="true" aria-label="Toggle video sound">Muted · Unmute</button>` +
+          `</div>` +
+        `</div>`
+      );
+    }
 
-    const playCircle=document.createElement("span");
-    playCircle.className="video-facade-play";
-    playCircle.setAttribute("aria-hidden", "true");
-    playCircle.textContent="▶";
+    if(urlObj && (urlObj.protocol === "https:" || urlObj.protocol === "http:")){
+      return (
+        `<div class="embed-media-wrap is-link-fallback">` +
+          `<a class="embed-ext-pill" href="${escapeAttr(cleanUrl)}" target="_blank" rel="noopener noreferrer">Watch Video Reel ↗</a>` +
+        `</div>`
+      );
+    }
+    return "";
+  }
 
-    const tag=document.createElement("span");
-    tag.className="video-facade-label";
-    tag.textContent=title;
-
-    facade.append(thumb, scrim, topTag, playCircle, tag);
-    facade.addEventListener("click", ()=>{
-      const frame=document.createElement("iframe");
-      frame.src="https://www.youtube-nocookie.com/embed/"+videoId+"?autoplay=1&rel=0";
-      frame.title="BYE FASHIONS — " + title;
-      frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      frame.allowFullscreen=true;
-      frame.referrerPolicy="strict-origin-when-cross-origin";
-      wrap.innerHTML="";
-      wrap.appendChild(frame);
+  function wireEmbedMediaInteractions(rootEl){
+    if(!rootEl) return;
+    rootEl.querySelectorAll(".embed-media-wrap.is-direct-video").forEach((wrap)=>{
+      const video = wrap.querySelector("video");
+      const muteBtn = wrap.querySelector(".video-mute-pill");
+      if(!video || !muteBtn || muteBtn.dataset.bound === "1") return;
+      muteBtn.dataset.bound = "1";
+      muteBtn.addEventListener("click", (event)=>{
+        event.stopPropagation();
+        video.muted = !video.muted;
+        muteBtn.setAttribute("aria-pressed", String(video.muted));
+        muteBtn.textContent = video.muted ? "Muted · Unmute" : "Sound On · Mute";
+        if(video.paused) video.play().catch(()=>{});
+      });
     });
+  }
 
-    wrap.appendChild(facade);
+  function mountEmbedMedia(containerEl, rawUrl, options = {}){
+    if(!containerEl) return;
+    containerEl.innerHTML = buildEmbedMediaHtml(rawUrl, options);
+    wireEmbedMediaInteractions(containerEl);
+  }
 
-    const fallback=document.createElement("a");
-    fallback.className="video-fallback-link";
-    fallback.href=url;
-    fallback.target="_blank";
-    fallback.rel="noopener noreferrer";
-    fallback.textContent=title.toUpperCase() + " · WATCH ON YOUTUBE ↗";
+  window.buildEmbedMediaHtml = buildEmbedMediaHtml;
+  window.wireEmbedMediaInteractions = wireEmbedMediaInteractions;
+  window.mountEmbedMedia = mountEmbedMedia;
 
-    host.append(wrap, fallback);
-  });
+  function renderConfigPromoVideos(){
+    const lookbookGrid = document.getElementById("lookbookGrid");
+    if(!lookbookGrid) return;
+    lookbookGrid.classList.remove("has-multi-reels");
+    const promos = [
+      ["promoVideo1", c.promoVideo1, "LOOKBOOK 01", "Shop Promo"],
+      ["promoVideo2", c.promoVideo2, "LOOKBOOK 02", "New Arrivals"]
+    ];
+    if(!document.getElementById("promoVideo1") && !document.getElementById("promoVideo2")){
+      lookbookGrid.innerHTML = (
+        `<div class="video-placeholder lookbook-card" id="promoVideo1"><div class="play-icon">▶</div><b>LOOKBOOK 01</b><small>Watch the latest BYE FASHIONS shop promo</small></div>` +
+        `<div class="video-placeholder lookbook-card video-alt" id="promoVideo2"><div class="play-icon">▶</div><b>LOOKBOOK 02</b><small>Watch our latest arrivals</small></div>`
+      );
+    }
+
+    promos.forEach(([id, url, kicker, title])=>{
+      const host=document.getElementById(id);
+      if(!host || !url) return;
+      const videoId=youtubeVideoId(url);
+      if(!videoId) return;
+
+      host.innerHTML="";
+      host.classList.add("video-embed-box", "lookbook-card");
+
+      const wrap=document.createElement("div");
+      wrap.className="video-frame-wrap lookbook-frame-wrap";
+
+      const facade=document.createElement("button");
+      facade.type="button";
+      facade.className="video-facade-btn lookbook-facade-btn";
+      facade.setAttribute("aria-label", "Play " + title + " lookbook");
+
+      const thumb=document.createElement("img");
+      thumb.className="video-facade-thumb";
+      thumb.src="https://i.ytimg.com/vi/"+videoId+"/hqdefault.jpg";
+      thumb.alt="BYE FASHIONS — " + title;
+      thumb.loading="lazy";
+      thumb.addEventListener("error", ()=>{ thumb.remove(); });
+
+      const scrim=document.createElement("span");
+      scrim.className="video-facade-scrim";
+
+      const topTag=document.createElement("span");
+      topTag.className="lookbook-kicker";
+      topTag.textContent=kicker;
+
+      const playCircle=document.createElement("span");
+      playCircle.className="video-facade-play";
+      playCircle.setAttribute("aria-hidden", "true");
+      playCircle.textContent="▶";
+
+      const tag=document.createElement("span");
+      tag.className="video-facade-label";
+      tag.textContent=title;
+
+      facade.append(thumb, scrim, topTag, playCircle, tag);
+      facade.addEventListener("click", ()=>{
+        const frame=document.createElement("iframe");
+        frame.src="https://www.youtube.com/embed/"+videoId+"?autoplay=1&rel=0&playsinline=1";
+        frame.title="BYE FASHIONS — " + title;
+        frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        frame.allowFullscreen=true;
+        frame.referrerPolicy="strict-origin-when-cross-origin";
+        wrap.innerHTML="";
+        wrap.appendChild(frame);
+      });
+
+      wrap.appendChild(facade);
+
+      const fallback=document.createElement("a");
+      fallback.className="video-fallback-link";
+      fallback.href=url;
+      fallback.target="_blank";
+      fallback.rel="noopener noreferrer";
+      fallback.textContent=title.toUpperCase() + " · WATCH ON YOUTUBE ↗";
+
+      host.append(wrap, fallback);
+    });
+  }
+
+  window.renderConfigPromoVideos = renderConfigPromoVideos;
+  renderConfigPromoVideos();
 
   if($("#year")) $("#year").textContent=new Date().getFullYear();
 

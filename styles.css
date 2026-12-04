@@ -1124,6 +1124,29 @@ img {
   color: #FFFFFF;
 }
 
+.product-reel-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.86);
+  backdrop-filter: blur(8px);
+  color: var(--gold-light);
+  border: 1px solid rgba(210, 178, 120, 0.62);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+}
+
+.product-reel-badge[hidden] {
+  display: none;
+}
+
 .wishlist-btn {
   position: absolute;
   top: 12px;
@@ -1884,6 +1907,158 @@ body.modal-open {
 
 .qv-gallery-thumbs[hidden] {
   display: none;
+}
+
+.qv-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(210, 178, 120, 0.55);
+  background: rgba(20, 20, 20, 0.78);
+  backdrop-filter: blur(6px);
+  color: var(--bg);
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.qv-nav-btn[hidden] {
+  display: none;
+}
+
+.qv-prev-btn {
+  left: 10px;
+}
+
+.qv-next-btn {
+  right: 10px;
+}
+
+.qv-nav-btn:hover {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.qv-video-slot {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  background: #111111;
+}
+
+.qv-video-slot[hidden] {
+  display: none;
+}
+
+.qv-zoom-stage.is-video-slide {
+  cursor: default;
+}
+
+.qv-zoom-stage.is-video-slide > img,
+.qv-zoom-stage.is-video-slide .product-image-fallback,
+.qv-zoom-stage.is-video-slide .qv-zoom-pill,
+.qv-zoom-stage.is-video-slide .qv-zoom-toggle-btn {
+  display: none !important;
+}
+
+.qv-reel-thumb-btn {
+  position: relative;
+  background: #141414;
+}
+
+.qv-thumb-reel-badge {
+  position: absolute;
+  inset: auto 3px 4px 3px;
+  z-index: 2;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.88);
+  border: 1px solid rgba(210, 178, 120, 0.65);
+  color: var(--gold-light);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.embed-media-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #111111;
+}
+
+.embed-frame-box.is-portrait {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: 9 / 16;
+  background: #0F0F0F;
+  overflow: hidden;
+}
+
+.embed-frame-box iframe,
+.embed-frame-box video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  display: block;
+}
+
+.embed-ext-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 9px 12px;
+  background: #181818;
+  border-top: 1px solid rgba(210, 178, 120, 0.32);
+  color: var(--gold-light);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.embed-ext-pill:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.video-mute-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  border: 1px solid rgba(210, 178, 120, 0.62);
+  background: rgba(20, 20, 20, 0.82);
+  backdrop-filter: blur(6px);
+  color: var(--gold-light);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
 }
 
 .qv-thumb-btn {
@@ -2811,6 +2986,99 @@ body.modal-open {
   margin: 0 auto;
 }
 
+.lookbook-grid.has-multi-reels {
+  max-width: 1120px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lookbook-live-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid rgba(210, 178, 120, 0.45);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.38s var(--ease-spring), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.lookbook-live-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-light);
+  box-shadow: var(--shadow-lg);
+}
+
+.lookbook-live-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #111111;
+  overflow: hidden;
+}
+
+.lookbook-live-player {
+  width: 100%;
+  height: 100%;
+}
+
+.lookbook-live-kicker {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.lookbook-live-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  background: linear-gradient(180deg, rgba(28, 26, 22, 0.96), #141414);
+  border-top: 1px solid rgba(210, 178, 120, 0.25);
+  color: var(--bg);
+  flex: 1;
+}
+
+.lookbook-live-meta h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--bg);
+  line-height: 1.2;
+}
+
+.lookbook-live-meta p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(247, 245, 240, 0.78);
+}
+
+.lookbook-shop-btn {
+  margin-top: auto;
+  appearance: none;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #D5B57D 0%, var(--gold) 100%);
+  color: #141414;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), transform 0.2s var(--ease);
+}
+
+.lookbook-shop-btn:hover {
+  background: var(--gold-light);
+  transform: translateY(-1px);
+}
+
 .video-placeholder {
   min-height: 280px;
   border-radius: 18px;
@@ -3609,6 +3877,7 @@ body.modal-open {
   .product-new-badge,
   .product-combo-badge,
   .product-category-pill,
+  .product-reel-badge,
   .wishlist-btn,
   .card-share-btn,
   .hero-featured-pill {
@@ -3982,6 +4251,10 @@ body.modal-open .floating-whatsapp {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
+
+  .lookbook-grid.has-multi-reels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 820px) {
@@ -4046,7 +4319,9 @@ body.modal-open .floating-whatsapp {
     grid-template-columns: 1fr;
   }
 
-  .lookbook-grid {
+  .lookbook-grid,
+  .lookbook-grid.has-multi-reels {
+    grid-template-columns: 1fr;
     max-width: 390px;
   }
 

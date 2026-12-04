@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
   <header class="site-header">
@@ -158,7 +158,7 @@
           <span class="section-index">02 / LOOKBOOK</span>
         </div>
         <p class="section-intro">Preview our latest outfit reels in vertical 9:16 lookbook format—tap to play anytime.</p>
-        <div class="video-grid lookbook-grid">
+        <div class="video-grid lookbook-grid" id="lookbookGrid">
           <div class="video-placeholder lookbook-card" id="promoVideo1"><div class="play-icon">▶</div><b>LOOKBOOK 01</b><small>Watch the latest BYE FASHIONS shop promo</small></div>
           <div class="video-placeholder lookbook-card video-alt" id="promoVideo2"><div class="play-icon">▶</div><b>LOOKBOOK 02</b><small>Watch our latest arrivals</small></div>
         </div>
@@ -550,6 +550,7 @@
       const toastEl = document.getElementById("toastNotification");
 
       const heroFeaturedEl = document.getElementById("heroFeaturedDrop");
+      const lookbookGridEl = document.getElementById("lookbookGrid");
       const recentlyViewedSectionEl = document.getElementById("recentlyViewedSection");
       const recentlyViewedGridEl = document.getElementById("recentlyViewedGrid");
 
@@ -650,6 +651,7 @@
       let liveProducts = [];
       let liveProductsById = new Map();
       let activeComboOffers = [];
+      let liveVideoLookbook = [];
       let hasLoaded = false;
       let pendingDeepLinkItemId = (() => {
         try {
@@ -875,6 +877,7 @@
               hex: String(c.hex || "#181818").trim(),
               imageUrl: gallery[0] || "",
               imageUrls: gallery,
+              videoUrl: String(c.videoUrl || c.reelUrl || "").trim(),
               sizes: c.sizes !== undefined ? c.sizes : (c.stock !== undefined ? c.stock : fallbackSizes)
             };
           });
@@ -897,6 +900,29 @@
         if (product && Array.isArray(product.imageUrls)) product.imageUrls.forEach(addUrl);
         if (product) addUrl(product.imageUrl);
         return gallery;
+      }
+
+      function findLinkedLookbookEntryForProduct(product) {
+        if (!product || !Array.isArray(liveVideoLookbook) || liveVideoLookbook.length === 0) return null;
+        const pid = String(product.id || "").trim();
+        const psku = String(product.sku || "").trim().toLowerCase();
+        return liveVideoLookbook.find((entry) => {
+          const eid = String(entry && entry.linkedProductId || "").trim();
+          const esku = String(entry && entry.linkedProductSku || "").trim().toLowerCase();
+          if (eid && pid && eid === pid) return true;
+          if (esku && psku && esku === psku) return true;
+          return false;
+        }) || null;
+      }
+
+      function getProductVideoUrl(product) {
+        if (!product) return "";
+        const activeColor = getActiveColor(product);
+        if (activeColor && activeColor.videoUrl) return activeColor.videoUrl;
+        const topVideo = String(product.videoUrl || product.reelUrl || "").trim();
+        if (topVideo) return topVideo;
+        const linked = findLinkedLookbookEntryForProduct(product);
+        return linked ? String(linked.videoUrl || linked.url || "").trim() : "";
       }
 
       function getSizesListStock(sizesField) {
@@ -1888,6 +1914,13 @@
           });
           media.appendChild(shareBtn);
 
+          const reelBadge = document.createElement("span");
+          reelBadge.className = "product-reel-badge";
+          reelBadge.textContent = "▶ REEL";
+          reelBadge.setAttribute("aria-label", "Video reel available");
+          reelBadge.hidden = !getProductVideoUrl(product);
+          media.appendChild(reelBadge);
+
           const quickHint = document.createElement("span");
           quickHint.className = "product-quickview-hint";
           quickHint.textContent = "Quick View";
@@ -2175,6 +2208,8 @@
           card.classList.toggle("is-sold-out", allOut);
           const oosPill = media.querySelector(".product-oos-pill");
           if (oosPill) oosPill.hidden = !allOut;
+          const reelBadge = media.querySelector(".product-reel-badge");
+          if (reelBadge) reelBadge.hidden = !getProductVideoUrl(product);
 
           if (crossfadeImage) {
             setMediaImage(media, getActiveImageUrl(product), name, true);
@@ -2243,6 +2278,8 @@
         card.classList.toggle("is-sold-out", allOut);
         const oosPill = media && media.querySelector(".product-oos-pill");
         if (oosPill) oosPill.hidden = !allOut;
+        const reelBadge = media && media.querySelector(".product-reel-badge");
+        if (reelBadge) reelBadge.hidden = !getProductVideoUrl(product);
         if (addBagBtn) {
           addBagBtn.disabled = allOut;
           addBagBtn.textContent = allOut ? "Out of Stock" : "Add to Bag";
@@ -2382,7 +2419,25 @@
         zoomToggleBtn.setAttribute("aria-pressed", "false");
         zoomToggleBtn.setAttribute("aria-label", "Toggle 2x fabric zoom");
 
-        modalMedia.append(zoomPill, zoomToggleBtn);
+        const videoSlot = document.createElement("div");
+        videoSlot.className = "qv-video-slot";
+        videoSlot.hidden = true;
+
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "qv-nav-btn qv-prev-btn";
+        prevBtn.setAttribute("aria-label", "Previous gallery slide");
+        prevBtn.textContent = "‹";
+        prevBtn.hidden = true;
+
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "qv-nav-btn qv-next-btn";
+        nextBtn.setAttribute("aria-label", "Next gallery slide");
+        nextBtn.textContent = "›";
+        nextBtn.hidden = true;
+
+        modalMedia.append(videoSlot, prevBtn, nextBtn, zoomPill, zoomToggleBtn);
         const zoomController = attachQuickViewZoom(modalMedia, zoomToggleBtn, zoomPill);
 
         const thumbsStrip = document.createElement("div");
@@ -2391,40 +2446,131 @@
 
         qvMediaEl.append(modalMedia, thumbsStrip);
 
-        const renderQuickViewGallery = (resetPhoto = true) => {
-          const images = getActiveGalleryImages(product);
-          thumbsStrip.innerHTML = "";
-          if (resetPhoto) {
-            zoomController.resetZoom();
-            setMediaImage(modalMedia, images[0] || "", name, false);
-          }
-          if (images.length <= 1) {
-            thumbsStrip.hidden = true;
-            return;
-          }
-          thumbsStrip.hidden = false;
-          images.forEach((url, index) => {
-            const thumbBtn = document.createElement("button");
-            thumbBtn.type = "button";
-            thumbBtn.className = index === 0 ? "qv-thumb-btn is-active" : "qv-thumb-btn";
-            thumbBtn.setAttribute("aria-label", `View angle ${index + 1} of ${name}`);
-            thumbBtn.setAttribute("aria-pressed", String(index === 0));
-            const thumbImg = document.createElement("img");
-            thumbImg.src = url;
-            thumbImg.alt = `${name} angle ${index + 1}`;
-            thumbImg.loading = "lazy";
-            thumbBtn.appendChild(thumbImg);
-            thumbBtn.addEventListener("click", () => {
-              zoomController.resetZoom();
-              thumbsStrip.querySelectorAll(".qv-thumb-btn").forEach((b) => {
-                const active = b === thumbBtn;
-                b.classList.toggle("is-active", active);
-                b.setAttribute("aria-pressed", String(active));
-              });
-              setMediaImage(modalMedia, url, name, true);
-            });
-            thumbsStrip.appendChild(thumbBtn);
+        let gallerySlides = [];
+        let activeSlideIndex = 0;
+
+        const goToSlide = (targetIndex, crossfadePhoto = true) => {
+          if (gallerySlides.length === 0) return;
+          const total = gallerySlides.length;
+          activeSlideIndex = ((targetIndex % total) + total) % total;
+          const slide = gallerySlides[activeSlideIndex];
+
+          thumbsStrip.querySelectorAll(".qv-thumb-btn").forEach((b, idx) => {
+            const active = idx === activeSlideIndex;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
           });
+
+          if (slide.type === "video") {
+            zoomController.resetZoom();
+            modalMedia.classList.add("is-video-slide");
+            zoomPill.hidden = true;
+            zoomToggleBtn.hidden = true;
+            const oosEl = modalMedia.querySelector(".product-oos-pill");
+            if (oosEl) oosEl.hidden = true;
+            videoSlot.hidden = false;
+            if (typeof window.mountEmbedMedia === "function") {
+              window.mountEmbedMedia(videoSlot, slide.url, {
+                title: `${name} Video Reel`,
+                poster: slide.poster || "",
+                autoplay: true
+              });
+            }
+          } else {
+            videoSlot.innerHTML = "";
+            videoSlot.hidden = true;
+            modalMedia.classList.remove("is-video-slide");
+            zoomPill.hidden = false;
+            zoomToggleBtn.hidden = false;
+            setMediaImage(modalMedia, slide.url, name, crossfadePhoto);
+          }
+        };
+
+        prevBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          goToSlide(activeSlideIndex - 1, true);
+        });
+        nextBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          goToSlide(activeSlideIndex + 1, true);
+        });
+
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+        let swipeTracking = false;
+        modalMedia.addEventListener("pointerdown", (event) => {
+          if (event.target.closest("button") || modalMedia.classList.contains("is-pin-zoomed")) return;
+          swipeStartX = event.clientX;
+          swipeStartY = event.clientY;
+          swipeTracking = true;
+        });
+        modalMedia.addEventListener("pointerup", (event) => {
+          if (!swipeTracking || gallerySlides.length <= 1) return;
+          swipeTracking = false;
+          const dx = event.clientX - swipeStartX;
+          const dy = event.clientY - swipeStartY;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            goToSlide(dx < 0 ? activeSlideIndex + 1 : activeSlideIndex - 1, true);
+          }
+        });
+        modalMedia.addEventListener("pointercancel", () => {
+          swipeTracking = false;
+        });
+
+        const renderQuickViewGallery = (resetSlide = true) => {
+          const images = getActiveGalleryImages(product);
+          const videoUrl = getProductVideoUrl(product);
+          gallerySlides = images.map((url) => ({ type: "photo", url }));
+          if (videoUrl) {
+            gallerySlides.push({ type: "video", url: videoUrl, poster: images[0] || "" });
+          }
+
+          thumbsStrip.innerHTML = "";
+          const hasMultiple = gallerySlides.length > 1;
+          prevBtn.hidden = !hasMultiple;
+          nextBtn.hidden = !hasMultiple;
+          thumbsStrip.hidden = !hasMultiple;
+
+          if (resetSlide) {
+            activeSlideIndex = 0;
+            goToSlide(0, false);
+          }
+
+          if (hasMultiple) {
+            gallerySlides.forEach((slide, index) => {
+              const thumbBtn = document.createElement("button");
+              thumbBtn.type = "button";
+              const isAct = index === activeSlideIndex;
+              if (slide.type === "video") {
+                thumbBtn.className = `qv-thumb-btn qv-reel-thumb-btn${isAct ? " is-active" : ""}`;
+                thumbBtn.setAttribute("aria-label", `Watch video reel for ${name}`);
+                if (slide.poster) {
+                  const posterImg = document.createElement("img");
+                  posterImg.src = slide.poster;
+                  posterImg.alt = `${name} reel preview`;
+                  posterImg.loading = "lazy";
+                  thumbBtn.appendChild(posterImg);
+                }
+                const playTag = document.createElement("span");
+                playTag.className = "qv-thumb-reel-badge";
+                playTag.textContent = "▶ REEL";
+                thumbBtn.appendChild(playTag);
+              } else {
+                thumbBtn.className = `qv-thumb-btn${isAct ? " is-active" : ""}`;
+                thumbBtn.setAttribute("aria-label", `View angle ${index + 1} of ${name}`);
+                const thumbImg = document.createElement("img");
+                thumbImg.src = slide.url;
+                thumbImg.alt = `${name} angle ${index + 1}`;
+                thumbImg.loading = "lazy";
+                thumbBtn.appendChild(thumbImg);
+              }
+              thumbBtn.setAttribute("aria-pressed", String(isAct));
+              thumbBtn.addEventListener("click", () => {
+                goToSlide(index, slide.type === "photo");
+              });
+              thumbsStrip.appendChild(thumbBtn);
+            });
+          }
         };
 
         if (qvCategoryEl) qvCategoryEl.textContent = category;
@@ -2445,14 +2591,13 @@
           const allOutOfStock = sizes.length > 0 && sizes.every((s) => s.count !== null && s.count <= 0);
 
           if (crossfadeImage) {
-            zoomController.resetZoom();
-            const images = getActiveGalleryImages(product);
-            setMediaImage(modalMedia, images[0] || "", name, true);
-            renderQuickViewGallery(false);
+            renderQuickViewGallery(true);
           }
 
           const oosPill = modalMedia.querySelector(".product-oos-pill");
-          if (oosPill) oosPill.hidden = !allOutOfStock;
+          if (oosPill) {
+            oosPill.hidden = !allOutOfStock || modalMedia.classList.contains("is-video-slide");
+          }
 
           const chosenSize = renderSizePicker(qvSizesEl, qvScarcityEl, product, (nextSize) => {
             qvWaBtnEl.href = buildWhatsAppOrderUrl(name, formattedPrice, nextSize, colorName);
@@ -2521,6 +2666,7 @@
         updateBodyModalLock();
         activeQuickViewProduct = null;
         activeQuickViewRefreshVariant = null;
+        if (qvMediaEl) qvMediaEl.innerHTML = "";
         clearItemQueryParam();
         if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
           lastFocusedEl.focus();
@@ -3440,6 +3586,125 @@
       renderCart();
       renderSkeletons();
 
+      function findLinkedProductForLookbook(entry) {
+        if (!entry || liveProducts.length === 0) return null;
+        const pid = String(entry.linkedProductId || "").trim();
+        if (pid) {
+          const byId = liveProductsById.get(pid) || liveProducts.find((p) => p.id === pid);
+          if (byId) return byId;
+        }
+        const sku = String(entry.linkedProductSku || "").trim().toLowerCase();
+        if (sku) {
+          return liveProducts.find((p) => p.sku && String(p.sku).trim().toLowerCase() === sku) || null;
+        }
+        return null;
+      }
+
+      function renderVideoLookbook() {
+        if (!lookbookGridEl) return;
+        if (!Array.isArray(liveVideoLookbook) || liveVideoLookbook.length === 0) {
+          if (typeof window.renderConfigPromoVideos === "function") {
+            window.renderConfigPromoVideos();
+          }
+          return;
+        }
+
+        lookbookGridEl.innerHTML = "";
+        lookbookGridEl.classList.toggle("has-multi-reels", liveVideoLookbook.length >= 3);
+        const frag = document.createDocumentFragment();
+
+        liveVideoLookbook.forEach((reel, idx) => {
+          const videoUrl = String(reel.videoUrl || reel.url || "").trim();
+          if (!videoUrl) return;
+
+          const card = document.createElement("article");
+          card.className = "lookbook-card lookbook-live-card";
+
+          const linkedProduct = findLinkedProductForLookbook(reel);
+          const poster = String(reel.thumbnailUrl || reel.posterUrl || (linkedProduct ? getActiveImageUrl(linkedProduct) : "") || "").trim();
+          const title = String(reel.title || `Lookbook 0${idx + 1}`).trim();
+          const caption = String(reel.caption || "").trim();
+
+          const mediaStage = document.createElement("div");
+          mediaStage.className = "lookbook-live-media";
+          const playerHost = document.createElement("div");
+          playerHost.className = "lookbook-live-player";
+          if (typeof window.mountEmbedMedia === "function") {
+            window.mountEmbedMedia(playerHost, videoUrl, { title, poster });
+          }
+
+          const kicker = document.createElement("span");
+          kicker.className = "lookbook-kicker lookbook-live-kicker";
+          kicker.textContent = String(reel.badge || `REEL 0${idx + 1}`).toUpperCase();
+
+          mediaStage.append(playerHost, kicker);
+
+          const footer = document.createElement("div");
+          footer.className = "lookbook-live-footer";
+
+          const meta = document.createElement("div");
+          meta.className = "lookbook-live-meta";
+          const h3 = document.createElement("h3");
+          h3.textContent = title;
+          meta.appendChild(h3);
+          if (caption) {
+            const p = document.createElement("p");
+            p.textContent = caption;
+            meta.appendChild(p);
+          }
+          footer.appendChild(meta);
+
+          if (linkedProduct) {
+            const shopBtn = document.createElement("button");
+            shopBtn.type = "button";
+            shopBtn.className = "lookbook-shop-btn";
+            const priceLabel = formatPrice(linkedProduct.price);
+            shopBtn.textContent = priceLabel !== "Enquire for price"
+              ? `Shop This Look • ${priceLabel}`
+              : "Shop This Look";
+            shopBtn.addEventListener("click", () => openQuickView(linkedProduct, shopBtn));
+            footer.appendChild(shopBtn);
+          }
+
+          card.append(mediaStage, footer);
+          frag.appendChild(card);
+        });
+
+        if (frag.childElementCount === 0 && typeof window.renderConfigPromoVideos === "function") {
+          window.renderConfigPromoVideos();
+          return;
+        }
+        lookbookGridEl.appendChild(frag);
+      }
+
+      const lookbookQuery = query(
+        collection(db, "video_lookbook"),
+        where("isActive", "==", true)
+      );
+
+      onSnapshot(
+        lookbookQuery,
+        (snapshot) => {
+          liveVideoLookbook = snapshot.docs
+            .map((doc) => ({ id: doc.id, ...doc.data() }))
+            .sort((a, b) => {
+              const sA = typeof a.sortOrder === "number" ? a.sortOrder : Number(a.sortOrder ?? Number.MAX_SAFE_INTEGER);
+              const sB = typeof b.sortOrder === "number" ? b.sortOrder : Number(b.sortOrder ?? Number.MAX_SAFE_INTEGER);
+              const ordA = Number.isFinite(sA) ? sA : Number.MAX_SAFE_INTEGER;
+              const ordB = Number.isFinite(sB) ? sB : Number.MAX_SAFE_INTEGER;
+              if (ordA !== ordB) return ordA - ordB;
+              return getTimestampMs(b.updatedAt || b.createdAt) - getTimestampMs(a.updatedAt || a.createdAt);
+            });
+          renderVideoLookbook();
+          if (hasLoaded) renderProducts();
+        },
+        (error) => {
+          console.warn("Firestore video_lookbook listener unavailable:", error);
+          liveVideoLookbook = [];
+          renderVideoLookbook();
+        }
+      );
+
       const comboOffersQuery = query(
         collection(db, "combo_offers"),
         where("isActive", "==", true)
@@ -3484,6 +3749,7 @@
           renderMySizeFilterBar();
           renderHeroFeaturedDrop();
           renderProducts();
+          renderVideoLookbook();
           renderRecentlyViewed();
           if (pendingDeepLinkItemId) {
             const targetId = pendingDeepLinkItemId;
