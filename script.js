@@ -722,59 +722,76 @@
 
   const canHover3D = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TILT_CARD_SELECTORS = [
+    ".hero-copy",
+    "#heroFeaturedDrop",
+    ".combo-offers-strip",
+    ".product-card",
+    ".lookbook-live-card",
+    ".video-placeholder",
+    ".order-tracker-card",
+    ".delivery-card",
+    ".visit-detail-card",
+    ".map-card",
+    ".recent-card"
+  ].join(", ");
 
-  function bind3DSpatialTilt(el, maxDeg = 5){
-    if(!el || !canHover3D || prefersReducedMotion || el.dataset.spatialTiltBound === "1") return;
-    el.dataset.spatialTiltBound = "1";
-    let rafId = 0;
+  let activeTiltCard = null;
 
-    const resetTilt = ()=>{
-      if(rafId) cancelAnimationFrame(rafId);
-      el.style.setProperty("--rx", "0deg");
-      el.style.setProperty("--ry", "0deg");
-      el.style.setProperty("--lift", "0px");
-    };
+  function resetCard3DTilt(card){
+    if(!card) return;
+    card.style.transition = "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)";
+    card.style.transform = "perspective(950px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+    if(activeTiltCard === card) activeTiltCard = null;
+  }
 
-    el.addEventListener("pointermove", (event)=>{
-      if(event.pointerType && event.pointerType !== "mouse") return;
-      const clientX = event.clientX;
-      const clientY = event.clientY;
-      if(rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(()=>{
-        const rect = el.getBoundingClientRect();
-        if(!rect.width || !rect.height) return;
-        const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-        const ry = ((px - 0.5) * 2 * maxDeg).toFixed(2);
-        const rx = ((0.5 - py) * 2 * maxDeg).toFixed(2);
-        el.style.setProperty("--rx", rx + "deg");
-        el.style.setProperty("--ry", ry + "deg");
-        el.style.setProperty("--lift", "-5px");
-        el.style.setProperty("--mouse-x", (px * 100).toFixed(1) + "%");
-        el.style.setProperty("--mouse-y", (py * 100).toFixed(1) + "%");
-      });
+  function applyCard3DTilt(card, clientX, clientY){
+    if(!card) return;
+    const rect = card.getBoundingClientRect();
+    if(!rect.width || !rect.height) return;
+    const nx = Math.min(0.5, Math.max(-0.5, (clientX - rect.left) / rect.width - 0.5));
+    const ny = Math.min(0.5, Math.max(-0.5, (clientY - rect.top) / rect.height - 0.5));
+    const rotX = (-ny * 20).toFixed(2);
+    const rotY = (nx * 20).toFixed(2);
+    card.style.transition = "transform 55ms linear";
+    card.style.transform = `perspective(950px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.025, 1.025, 1.025)`;
+    card.style.setProperty("--mx", ((nx + 0.5) * 100).toFixed(1) + "%");
+    card.style.setProperty("--my", ((ny + 0.5) * 100).toFixed(1) + "%");
+  }
+
+  if(canHover3D && !prefersReducedMotion){
+    document.addEventListener("mousemove", (event)=>{
+      const card = event.target && event.target.closest ? event.target.closest("[data-tilt-card]") : null;
+      if(activeTiltCard && activeTiltCard !== card){
+        resetCard3DTilt(activeTiltCard);
+      }
+      if(!card) return;
+      activeTiltCard = card;
+      applyCard3DTilt(card, event.clientX, event.clientY);
+    }, { passive: true });
+
+    document.addEventListener("mouseout", (event)=>{
+      const card = event.target && event.target.closest ? event.target.closest("[data-tilt-card]") : null;
+      if(!card) return;
+      const next = event.relatedTarget;
+      if(!next || !card.contains(next)){
+        resetCard3DTilt(card);
+      }
     });
 
-    el.addEventListener("pointerleave", resetTilt);
-    el.addEventListener("pointercancel", resetTilt);
+    window.addEventListener("blur", ()=>{
+      if(activeTiltCard) resetCard3DTilt(activeTiltCard);
+    });
+  }
+
+  function bind3DSpatialTilt(el){
+    if(!el) return;
+    el.setAttribute("data-tilt-card", "");
   }
 
   function initAll3DTiles(){
-    if(!canHover3D || prefersReducedMotion) return;
-    const tiltConfigs = [
-      { sel: ".hero-copy", deg: 3.5 },
-      { sel: "#heroFeaturedDrop", deg: 4.5 },
-      { sel: "#comboOffersStrip", deg: 2.2 },
-      { sel: ".product-card", deg: 5 },
-      { sel: ".lookbook-live-card", deg: 3.5 },
-      { sel: ".video-placeholder", deg: 3.5 },
-      { sel: ".order-tracker-card", deg: 2.2 },
-      { sel: ".visit-detail-card", deg: 3.5 },
-      { sel: ".map-card", deg: 3 },
-      { sel: ".recent-card", deg: 4.5 }
-    ];
-    tiltConfigs.forEach(({ sel, deg })=>{
-      document.querySelectorAll(sel).forEach((el)=>bind3DSpatialTilt(el, deg));
+    document.querySelectorAll(TILT_CARD_SELECTORS).forEach((el)=>{
+      el.setAttribute("data-tilt-card", "");
     });
   }
 
