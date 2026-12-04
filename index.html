@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
   <header class="site-header">
@@ -3666,7 +3666,8 @@
             window.mountEmbedMedia(playerHost, videoUrl, {
               title,
               poster,
-              showInlineExternalLink: false
+              showInlineExternalLink: false,
+              lookbookMode: true
             });
           }
           mediaStage.appendChild(playerHost);
@@ -3730,6 +3731,9 @@
           return;
         }
         lookbookGridEl.appendChild(frag);
+        if (typeof window.setupLookbookAutoplay === "function") {
+          window.setupLookbookAutoplay(lookbookGridEl);
+        }
       }
 
       const lookbookQuery = query(

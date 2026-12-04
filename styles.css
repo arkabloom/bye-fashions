@@ -2069,22 +2069,39 @@ body.modal-open {
   color: var(--ink);
 }
 
-.video-mute-pill {
+.lookbook-speaker-btn {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 4;
-  border: 1px solid rgba(210, 178, 120, 0.62);
-  background: rgba(20, 20, 20, 0.82);
-  backdrop-filter: blur(6px);
-  color: var(--gold-light);
-  border-radius: 999px;
-  padding: 5px 11px;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 18, 22, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
   cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+  transition: transform 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.lookbook-speaker-btn:hover {
+  background: rgba(28, 28, 32, 0.92);
+  border-color: rgba(212, 175, 55, 0.72);
+  transform: scale(1.06);
+}
+
+.lookbook-speaker-btn[data-muted="false"] {
+  border-color: #D4AF37;
+  background: rgba(212, 175, 55, 0.92);
+  color: #141416;
 }
 
 .qv-thumb-btn {
@@ -3030,8 +3047,25 @@ body.modal-open {
 
 .lookbook-live-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(212, 175, 55, 0.45);
-  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.30);
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.28), 0 26px 54px rgba(0, 0, 0, 0.34);
+}
+
+.lookbook-live-card.is-playing {
+  border-color: rgba(212, 175, 55, 0.58);
+}
+
+.lookbook-live-card.is-instagram-card .lookbook-video-viewport {
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.lookbook-live-card.is-instagram-card:hover .lookbook-video-viewport {
+  transform: scale(1.02);
+}
+
+.lookbook-live-card.is-instagram-card:hover {
+  border-color: rgba(212, 175, 55, 0.68);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.40), 0 28px 56px rgba(0, 0, 0, 0.38);
 }
 
 .lookbook-live-media {
