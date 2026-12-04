@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=21">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
   <header class="site-header">
@@ -2473,7 +2473,8 @@
               window.mountEmbedMedia(videoSlot, slide.url, {
                 title: `${name} Video Reel`,
                 poster: slide.poster || "",
-                autoplay: true
+                autoplay: true,
+                showInlineExternalLink: true
               });
             }
           } else {
@@ -3586,18 +3587,46 @@
       renderCart();
       renderSkeletons();
 
-      function findLinkedProductForLookbook(entry) {
-        if (!entry || liveProducts.length === 0) return null;
-        const pid = String(entry.linkedProductId || "").trim();
-        if (pid) {
+      function findLinkedProductsForLookbook(entry) {
+        if (!entry || liveProducts.length === 0) return [];
+        const matched = [];
+        const seenIds = new Set();
+        const pushMatch = (prod) => {
+          if (prod && prod.id && !seenIds.has(prod.id)) {
+            seenIds.add(prod.id);
+            matched.push(prod);
+          }
+        };
+
+        const addById = (rawId) => {
+          const pid = String(rawId || "").trim();
+          if (!pid) return;
           const byId = liveProductsById.get(pid) || liveProducts.find((p) => p.id === pid);
-          if (byId) return byId;
+          if (byId) pushMatch(byId);
+        };
+
+        const addBySku = (rawSku) => {
+          const sku = String(rawSku || "").trim().toLowerCase();
+          if (!sku) return;
+          const bySku = liveProducts.find((p) => p.sku && String(p.sku).trim().toLowerCase() === sku);
+          if (bySku) pushMatch(bySku);
+        };
+
+        addById(entry.linkedProductId);
+        addBySku(entry.linkedProductSku);
+        if (Array.isArray(entry.linkedProductIds)) entry.linkedProductIds.forEach(addById);
+        if (Array.isArray(entry.productIds)) entry.productIds.forEach(addById);
+        if (Array.isArray(entry.taggedProductIds)) entry.taggedProductIds.forEach(addById);
+        if (Array.isArray(entry.taggedProducts)) {
+          entry.taggedProducts.forEach((tp) => {
+            if (typeof tp === "string") addById(tp);
+            else if (tp && typeof tp === "object") {
+              addById(tp.id || tp.productId);
+              addBySku(tp.sku);
+            }
+          });
         }
-        const sku = String(entry.linkedProductSku || "").trim().toLowerCase();
-        if (sku) {
-          return liveProducts.find((p) => p.sku && String(p.sku).trim().toLowerCase() === sku) || null;
-        }
-        return null;
+        return matched;
       }
 
       function renderVideoLookbook() {
@@ -3620,50 +3649,76 @@
           const card = document.createElement("article");
           card.className = "lookbook-card lookbook-live-card";
 
-          const linkedProduct = findLinkedProductForLookbook(reel);
-          const poster = String(reel.thumbnailUrl || reel.posterUrl || (linkedProduct ? getActiveImageUrl(linkedProduct) : "") || "").trim();
+          const linkedProducts = findLinkedProductsForLookbook(reel);
+          const primaryProduct = linkedProducts[0] || null;
+          const poster = String(reel.thumbnailUrl || reel.posterUrl || (primaryProduct ? getActiveImageUrl(primaryProduct) : "") || "").trim();
           const title = String(reel.title || `Lookbook 0${idx + 1}`).trim();
-          const caption = String(reel.caption || "").trim();
+          const description = String(reel.description || reel.caption || "").trim();
+          const igCleanUrl = typeof window.getInstagramCleanUrl === "function"
+            ? window.getInstagramCleanUrl(videoUrl)
+            : "";
 
           const mediaStage = document.createElement("div");
           mediaStage.className = "lookbook-live-media";
           const playerHost = document.createElement("div");
           playerHost.className = "lookbook-live-player";
           if (typeof window.mountEmbedMedia === "function") {
-            window.mountEmbedMedia(playerHost, videoUrl, { title, poster });
+            window.mountEmbedMedia(playerHost, videoUrl, {
+              title,
+              poster,
+              showInlineExternalLink: false
+            });
           }
-
-          const kicker = document.createElement("span");
-          kicker.className = "lookbook-kicker lookbook-live-kicker";
-          kicker.textContent = String(reel.badge || `REEL 0${idx + 1}`).toUpperCase();
-
-          mediaStage.append(playerHost, kicker);
+          mediaStage.appendChild(playerHost);
 
           const footer = document.createElement("div");
           footer.className = "lookbook-live-footer";
+
+          if (igCleanUrl) {
+            const igPill = document.createElement("a");
+            igPill.className = "lookbook-ig-pill";
+            igPill.href = igCleanUrl;
+            igPill.target = "_blank";
+            igPill.rel = "noopener noreferrer";
+            igPill.textContent = "OPEN ON INSTAGRAM ↗";
+            footer.appendChild(igPill);
+          }
 
           const meta = document.createElement("div");
           meta.className = "lookbook-live-meta";
           const h3 = document.createElement("h3");
           h3.textContent = title;
           meta.appendChild(h3);
-          if (caption) {
+          if (description) {
             const p = document.createElement("p");
-            p.textContent = caption;
+            p.textContent = description;
             meta.appendChild(p);
           }
           footer.appendChild(meta);
 
-          if (linkedProduct) {
-            const shopBtn = document.createElement("button");
-            shopBtn.type = "button";
-            shopBtn.className = "lookbook-shop-btn";
-            const priceLabel = formatPrice(linkedProduct.price);
-            shopBtn.textContent = priceLabel !== "Enquire for price"
-              ? `Shop This Look • ${priceLabel}`
-              : "Shop This Look";
-            shopBtn.addEventListener("click", () => openQuickView(linkedProduct, shopBtn));
-            footer.appendChild(shopBtn);
+          if (linkedProducts.length > 0) {
+            const chipsWrap = document.createElement("div");
+            chipsWrap.className = "lookbook-tagged-chips";
+            linkedProducts.forEach((prod) => {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "lookbook-product-chip";
+              const prodName = String(prod.name || "View Item").trim();
+              const priceLabel = formatPrice(prod.price);
+              const nameSpan = document.createElement("span");
+              nameSpan.className = "lookbook-chip-name";
+              nameSpan.textContent = prodName;
+              chip.appendChild(nameSpan);
+              if (priceLabel !== "Enquire for price") {
+                const priceSpan = document.createElement("strong");
+                priceSpan.className = "lookbook-chip-price";
+                priceSpan.textContent = priceLabel;
+                chip.appendChild(priceSpan);
+              }
+              chip.addEventListener("click", () => openQuickView(prod, chip));
+              chipsWrap.appendChild(chip);
+            });
+            footer.appendChild(chipsWrap);
           }
 
           card.append(mediaStage, footer);

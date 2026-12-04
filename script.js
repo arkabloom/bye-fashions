@@ -108,6 +108,18 @@
     };
   }
 
+  function getInstagramCleanUrl(rawUrl){
+    const clean = String(rawUrl || "").trim();
+    if(!clean) return "";
+    try{
+      const parsed = parseInstagramMedia(new URL(clean));
+      return parsed ? parsed.cleanUrl : "";
+    }catch(e){
+      return "";
+    }
+  }
+  window.getInstagramCleanUrl = getInstagramCleanUrl;
+
   function youtubeVideoId(url){
     if(!url) return "";
     try{
@@ -135,8 +147,8 @@
   }
 
   /**
-   * Builds responsive inline embed HTML for Instagram Reels/Posts/IGTV, YouTube/Shorts,
-   * or direct MP4/WebM/MOV video URLs.
+   * Builds responsive frameless 9:16 inline embed HTML for Instagram Reels/Posts/IGTV,
+   * YouTube/Shorts, or direct MP4/WebM/MOV video URLs.
    */
   function buildEmbedMediaHtml(rawUrl, options = {}){
     const cleanUrl = String(rawUrl || "").trim();
@@ -154,12 +166,15 @@
 
     const ig = parseInstagramMedia(urlObj);
     if(ig){
+      const extPill = options.showInlineExternalLink
+        ? `<a class="embed-ext-pill" href="${escapeAttr(ig.cleanUrl)}" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>`
+        : "";
       return (
         `<div class="embed-media-wrap is-instagram">` +
-          `<div class="embed-frame-box is-portrait">` +
+          `<div class="lookbook-video-viewport is-instagram-viewport">` +
             `<iframe src="${escapeAttr(ig.embedUrl)}" title="${safeTitle}" allowtransparency="true" scrolling="no" loading="lazy" allow="encrypted-media" allowfullscreen></iframe>` +
           `</div>` +
-          `<a class="embed-ext-pill" href="${escapeAttr(ig.cleanUrl)}" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>` +
+          extPill +
         `</div>`
       );
     }
@@ -170,7 +185,7 @@
       const ytEmbedUrl = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?rel=0&playsinline=1${autoplayParam}`;
       return (
         `<div class="embed-media-wrap is-youtube">` +
-          `<div class="embed-frame-box is-portrait">` +
+          `<div class="lookbook-video-viewport is-youtube-viewport">` +
             `<iframe src="${escapeAttr(ytEmbedUrl)}" title="${safeTitle}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` +
           `</div>` +
         `</div>`
@@ -182,7 +197,7 @@
       const safeSrc = escapeAttr(cleanUrl);
       return (
         `<div class="embed-media-wrap is-direct-video">` +
-          `<div class="embed-frame-box is-portrait">` +
+          `<div class="lookbook-video-viewport is-native-video-viewport">` +
             `<video src="${safeSrc}"${posterAttr} playsinline autoplay muted loop controls preload="metadata"></video>` +
             `<button type="button" class="video-mute-pill" aria-pressed="true" aria-label="Toggle video sound">Muted · Unmute</button>` +
           `</div>` +
