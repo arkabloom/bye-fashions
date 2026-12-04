@@ -735,13 +735,65 @@
     ".recent-card"
   ].join(", ");
 
+  const cardSpringState = new WeakMap();
   let activeTiltCard = null;
+  let springRafId = 0;
+
+  function getSpringState(card){
+    let st = cardSpringState.get(card);
+    if(!st){
+      st = { rx: 0, ry: 0, lift: 0, scale: 1, trx: 0, try: 0, tlift: 0, tscale: 1, pressed: false };
+      cardSpringState.set(card, st);
+    }
+    return st;
+  }
+
+  function stepSpringLoop(){
+    springRafId = 0;
+    const card = activeTiltCard;
+    if(!card || !card.isConnected) return;
+    const st = getSpringState(card);
+    const stiffness = 0.2;
+    st.rx += (st.trx - st.rx) * stiffness;
+    st.ry += (st.try - st.ry) * stiffness;
+    st.lift += (st.tlift - st.lift) * stiffness;
+    st.scale += (st.tscale - st.scale) * stiffness;
+
+    card.style.transition = "none";
+    card.style.transform = `perspective(1000px) rotateX(${st.rx.toFixed(2)}deg) rotateY(${st.ry.toFixed(2)}deg) translateY(${st.lift.toFixed(2)}px) scale3d(${st.scale.toFixed(4)}, ${st.scale.toFixed(4)}, ${st.scale.toFixed(4)})`;
+
+    const moving =
+      Math.abs(st.trx - st.rx) > 0.02 ||
+      Math.abs(st.try - st.ry) > 0.02 ||
+      Math.abs(st.tlift - st.lift) > 0.03 ||
+      Math.abs(st.tscale - st.scale) > 0.0005;
+
+    if(moving){
+      springRafId = requestAnimationFrame(stepSpringLoop);
+    }
+  }
+
+  function ensureSpringRunning(){
+    if(!springRafId){
+      springRafId = requestAnimationFrame(stepSpringLoop);
+    }
+  }
 
   function resetCard3DTilt(card){
     if(!card) return;
-    card.style.transition = "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)";
-    card.style.transform = "perspective(950px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-    if(activeTiltCard === card) activeTiltCard = null;
+    if(activeTiltCard === card){
+      activeTiltCard = null;
+      if(springRafId){
+        cancelAnimationFrame(springRafId);
+        springRafId = 0;
+      }
+    }
+    const st = getSpringState(card);
+    st.rx = 0; st.ry = 0; st.lift = 0; st.scale = 1;
+    st.trx = 0; st.try = 0; st.tlift = 0; st.tscale = 1;
+    st.pressed = false;
+    card.style.transition = "transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)";
+    card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) scale3d(1, 1, 1)";
   }
 
   function applyCard3DTilt(card, clientX, clientY){
@@ -750,12 +802,12 @@
     if(!rect.width || !rect.height) return;
     const nx = Math.min(0.5, Math.max(-0.5, (clientX - rect.left) / rect.width - 0.5));
     const ny = Math.min(0.5, Math.max(-0.5, (clientY - rect.top) / rect.height - 0.5));
-    const rotX = (-ny * 20).toFixed(2);
-    const rotY = (nx * 20).toFixed(2);
-    card.style.transition = "transform 55ms linear";
-    card.style.transform = `perspective(950px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.025, 1.025, 1.025)`;
-    card.style.setProperty("--mx", ((nx + 0.5) * 100).toFixed(1) + "%");
-    card.style.setProperty("--my", ((ny + 0.5) * 100).toFixed(1) + "%");
+    const st = getSpringState(card);
+    st.trx = -ny * 17;
+    st.try = nx * 17;
+    st.tlift = st.pressed ? -2 : -5;
+    st.tscale = st.pressed ? 0.985 : 1.022;
+    ensureSpringRunning();
   }
 
   if(canHover3D && !prefersReducedMotion){
@@ -768,6 +820,28 @@
       activeTiltCard = card;
       applyCard3DTilt(card, event.clientX, event.clientY);
     }, { passive: true });
+
+    document.addEventListener("pointerdown", (event)=>{
+      const card = event.target && event.target.closest ? event.target.closest("[data-tilt-card]") : null;
+      if(!card) return;
+      const st = getSpringState(card);
+      st.pressed = true;
+      st.tlift = -2;
+      st.tscale = 0.985;
+      activeTiltCard = card;
+      ensureSpringRunning();
+    });
+
+    document.addEventListener("pointerup", ()=>{
+      if(!activeTiltCard) return;
+      const st = getSpringState(activeTiltCard);
+      if(st.pressed){
+        st.pressed = false;
+        st.tlift = -5;
+        st.tscale = 1.022;
+        ensureSpringRunning();
+      }
+    });
 
     document.addEventListener("mouseout", (event)=>{
       const card = event.target && event.target.closest ? event.target.closest("[data-tilt-card]") : null;
