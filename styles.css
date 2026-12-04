@@ -125,20 +125,23 @@ img {
   transform: translateX(320%) skewX(-18deg);
 }
 
-.bye-brand-svg {
+.bye-brand-logo {
   display: block;
   width: auto;
+  height: auto;
   background: transparent;
-  filter: drop-shadow(0 6px 14px rgba(212, 175, 55, 0.32));
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 6px rgba(212, 175, 55, 0.25));
   transition: filter 0.35s var(--ease), transform 0.35s var(--ease);
 }
 
-.bye-brand-nav-svg {
-  height: 60px;
+.bye-brand-nav-logo {
+  height: 58px;
+  max-width: 170px;
 }
 
-.brand:hover .bye-brand-svg {
-  filter: drop-shadow(0 8px 18px rgba(247, 215, 116, 0.50));
+.brand:hover .bye-brand-logo {
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.52)) drop-shadow(0 4px 10px rgba(212, 175, 55, 0.42));
   transform: translateY(-1px);
 }
 
@@ -4344,8 +4347,8 @@ body.modal-open {
   align-items: center;
 }
 
-.bye-brand-footer-svg {
-  width: clamp(205px, 24vw, 260px);
+.bye-brand-footer-logo {
+  width: clamp(195px, 22vw, 240px);
   height: auto;
   display: block;
   margin: 0 auto;
@@ -5364,7 +5367,7 @@ body.modal-open .floating-whatsapp {
     gap: 8px;
   }
 
-  .bye-brand-nav-svg {
+  .bye-brand-nav-logo {
     height: 46px;
   }
 
