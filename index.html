@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
   <header class="site-header">
@@ -175,12 +175,34 @@
           <div><p class="eyebrow">WATCH · DISCOVER · STYLE</p><h2>Editorial <em>Lookbook</em></h2></div>
           <span class="section-index">02 / LOOKBOOK</span>
         </div>
-        <p class="section-intro">Preview our latest outfit reels in vertical 9:16 lookbook format—tap to play anytime.</p>
+        <div class="lookbook-header-bar">
+          <p class="section-intro">Preview our latest outfit reels in vertical 9:16 lookbook format—tap to play anytime.</p>
+          <div class="social-pill-group lookbook-social-bar" aria-label="BYE FASHIONS social channels">
+            <a class="social-pill-btn is-instagram" data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              <span>Instagram</span>
+            </a>
+            <a class="social-pill-btn is-youtube" data-link="youtube" href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.52 3.5 12 3.5 12 3.5s-7.52 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.86.55 9.38.55 9.38.55s7.52 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
+              <span>YouTube</span>
+            </a>
+            <a class="social-pill-btn is-facebook" data-link="facebook" href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.5-1.46h1.6V4.96c-.28-.04-1.24-.12-2.36-.12-2.34 0-3.94 1.43-3.94 4.05V11H7.6v3h2.7v8h3.2z"/></svg>
+              <span>Facebook</span>
+            </a>
+          </div>
+        </div>
         <div class="video-grid lookbook-grid" id="lookbookGrid">
           <div class="video-placeholder lookbook-card" id="promoVideo1"><div class="play-icon">▶</div><b>LOOKBOOK 01</b><small>Watch the latest BYE FASHIONS shop promo</small></div>
           <div class="video-placeholder lookbook-card video-alt" id="promoVideo2"><div class="play-icon">▶</div><b>LOOKBOOK 02</b><small>Watch our latest arrivals</small></div>
         </div>
-        <div class="center-action"><a class="text-link" data-link="youtube" href="#">Watch more on YouTube ↗</a></div>
+        <div class="center-action">
+          <div class="social-pill-group lookbook-social-bar" aria-label="Follow BYE FASHIONS">
+            <a class="social-pill-btn is-instagram" data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+            <a class="social-pill-btn is-youtube" data-link="youtube" href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            <a class="social-pill-btn is-facebook" data-link="facebook" href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -218,13 +240,43 @@
           <div class="visit-actions">
             <a class="button button-gold" data-link="maps" href="#">Get Directions <span class="btn-arrow">↗</span></a>
             <a class="button button-outline" id="contactUsBtn" data-link="whatsapp" href="https://wa.me/918143060470?text=Hello%20BYE%20FASHIONS%2C%20I'm%20contacting%20you%20from%20your%20website%20regarding%20your%20collection." target="_blank" rel="noopener noreferrer">Contact Us</a>
-            <a class="button button-outline visit-ig-btn" data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          </div>
+          <div class="social-pill-group visit-social-row" aria-label="BYE FASHIONS social media">
+            <a class="social-pill-btn is-instagram" data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              <span>Instagram</span>
+            </a>
+            <a class="social-pill-btn is-youtube" data-link="youtube" href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.52 3.5 12 3.5 12 3.5s-7.52 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.86.55 9.38.55 9.38.55s7.52 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
+              <span>YouTube</span>
+            </a>
+            <a class="social-pill-btn is-facebook" data-link="facebook" href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.5-1.46h1.6V4.96c-.28-.04-1.24-.12-2.36-.12-2.34 0-3.94 1.43-3.94 4.05V11H7.6v3h2.7v8h3.2z"/></svg>
+              <span>Facebook</span>
+            </a>
           </div>
         </div>
         <div class="visit-details">
           <div class="visit-detail-card"><small>CALL / WHATSAPP</small><a id="shopPhone" href="#"></a></div>
           <div class="visit-detail-card"><small>EMAIL</small><a id="shopEmail" href="#"></a></div>
-          <div class="visit-detail-card visit-store-card"><small>STORE</small><span>BYE FASHIONS · MEN'S WEAR</span></div>
+          <div class="visit-detail-card visit-store-card">
+            <small>STORE</small>
+            <span>BYE FASHIONS · MEN'S WEAR</span>
+            <div class="social-pill-group visit-card-socials" aria-label="Store social profiles">
+              <a class="social-pill-btn is-compact is-instagram" data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                <span>Instagram</span>
+              </a>
+              <a class="social-pill-btn is-compact is-youtube" data-link="youtube" href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.52 3.5 12 3.5 12 3.5s-7.52 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.86.55 9.38.55 9.38.55s7.52 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
+                <span>YouTube</span>
+              </a>
+              <a class="social-pill-btn is-compact is-facebook" data-link="facebook" href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.5-1.46h1.6V4.96c-.28-.04-1.24-.12-2.36-.12-2.34 0-3.94 1.43-3.94 4.05V11H7.6v3h2.7v8h3.2z"/></svg>
+                <span>Facebook</span>
+              </a>
+            </div>
+          </div>
           <div class="map-card">
             <span>📍</span>
             <b>VISIT BYE FASHIONS</b>
@@ -268,8 +320,18 @@
           <a href="#visit">Visit Store</a>
         </div>
         <div class="footer-social-links" aria-label="Connect with BYE FASHIONS">
-          <a data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a data-link="youtube" href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a class="social-pill-btn is-compact is-instagram" data-link="instagram" href="https://www.instagram.com/byefashions/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a class="social-pill-btn is-compact is-youtube" data-link="youtube" href="https://www.youtube.com/@byefashions" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.52 3.5 12 3.5 12 3.5s-7.52 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.86.55 9.38.55 9.38.55s7.52 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a class="social-pill-btn is-compact is-facebook" data-link="facebook" href="https://www.facebook.com/share/19vettw421/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.5-1.46h1.6V4.96c-.28-.04-1.24-.12-2.36-.12-2.34 0-3.94 1.43-3.94 4.05V11H7.6v3h2.7v8h3.2z"/></svg>
+            <span>Facebook</span>
+          </a>
           <a data-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
           <a data-link="maps" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
         </div>
@@ -376,28 +438,15 @@
         <div class="cart-policy-box" aria-label="Online Order Policy">
           <ul>
             <li>Prepaid Orders Only (No Cash on Delivery)</li>
-            <li>Chargeable Delivery (Shipping fee calculated by town/location)</li>
             <li>No Return or Exchange</li>
           </ul>
         </div>
-        <details class="cart-delivery-guide" id="cartDeliveryGuide">
-          <summary>
-            <span>Delivery Charges</span>
-            <small class="delivery-guide-summary">Madanapalle Free · AP/TS ₹70 · India ₹100</small>
-          </summary>
-          <ul class="delivery-tier-list">
-            <li><span>Madanapalle Town</span><strong>Free / Same-Day Pickup</strong></li>
-            <li><span>AP &amp; Telangana</span><strong>₹70</strong></li>
-            <li><span>Rest of India</span><strong>₹100</strong></li>
-          </ul>
-          <p class="delivery-tier-note">Exact prepaid shipping is confirmed on WhatsApp before dispatch.</p>
-        </details>
         <div class="cart-combo-savings-row" id="cartComboSavingsRow" hidden>
           <span id="cartComboLabel">Combo Savings</span>
           <strong id="cartComboDiscount">-₹0</strong>
         </div>
         <div class="cart-subtotal-row">
-          <span class="cart-subtotal-label"><span id="cartSubtotalLabelText">Subtotal</span> <small class="subtotal-note">(+ delivery charges)</small></span>
+          <span class="cart-subtotal-label"><span id="cartSubtotalLabelText">Subtotal</span></span>
           <strong id="cartSubtotalAmount">₹0</strong>
         </div>
         <div class="cart-availability-notice" id="cartAvailabilityNotice" role="alert" hidden>
@@ -490,7 +539,7 @@
         <strong id="receiptComboVal">-₹0</strong>
       </div>
       <div class="receipt-total-row">
-        <span id="receiptTotalLabel">Subtotal <small class="subtotal-note">(+ delivery charges)</small></span>
+        <span id="receiptTotalLabel">Subtotal</span>
         <strong id="receiptSubtotal">₹0</strong>
       </div>
       <div class="receipt-meta-note" id="receiptDestination"></div>
@@ -509,7 +558,7 @@
         <p class="receipt-upi-note">Complete prepaid UPI payment and attach the payment screenshot in WhatsApp so our team can verify and dispatch.</p>
       </div>
       <div class="receipt-reminder">
-        <strong>Next Step:</strong> Please send your order message and prepaid payment confirmation screenshot in the opened WhatsApp chat so our team can confirm delivery charges and dispatch.
+        <strong>Next Step:</strong> Please send your order message and prepaid payment confirmation screenshot in the opened WhatsApp chat so our team can confirm and dispatch.
       </div>
       <div class="receipt-actions">
         <a class="cart-checkout-btn receipt-wa-reopen" id="receiptReopenWa" href="#" target="_blank" rel="noopener noreferrer">
@@ -1157,6 +1206,9 @@
         }
         comboOffersListEl.appendChild(frag);
         comboOffersStripEl.hidden = false;
+        if (typeof window.initAll3DTiles === "function") {
+          window.initAll3DTiles();
+        }
       }
 
       function buildBagCheckoutUrl(orderId) {
@@ -1191,14 +1243,14 @@
             const times = combo.bundleCount > 1 ? ` × ${combo.bundleCount}` : "";
             parts.push(`Combo Applied (${combo.title}${times}): -${formatPrice(combo.discount)}`);
           });
-          parts.push(`Final Payable Total: ${formatPrice(comboBreakdown.finalTotal)} (+ delivery charges)`);
+          parts.push(`Final Payable Total: ${formatPrice(comboBreakdown.finalTotal)}`);
         } else {
-          parts.push(`Subtotal: ${formatPrice(comboBreakdown.finalTotal)} (+ delivery charges)`);
+          parts.push(`Subtotal: ${formatPrice(comboBreakdown.finalTotal)}`);
         }
 
         if (customerName) parts.push(`Name: ${customerName}`);
         if (customerTown) parts.push(`Town / City: ${customerTown}`);
-        parts.push("Note: Agreed to Prepaid Only, Chargeable Delivery & No Return/Exchange policy.");
+        parts.push("Note: Agreed to Prepaid Only & No Return/Exchange policy.");
 
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
       }
@@ -3019,9 +3071,9 @@
           }
         }
         if (receiptTotalLabelEl) {
-          receiptTotalLabelEl.innerHTML = comboDiscount > 0
-            ? 'Final Payable Total <small class="subtotal-note">(+ delivery charges)</small>'
-            : 'Subtotal <small class="subtotal-note">(+ delivery charges)</small>';
+          receiptTotalLabelEl.textContent = comboDiscount > 0
+            ? "Final Payable Total"
+            : "Subtotal";
         }
         receiptSubtotalEl.textContent = formatPrice(subtotal);
 
@@ -3254,6 +3306,9 @@
           frag.appendChild(card);
         }
         recentlyViewedGridEl.appendChild(frag);
+        if (typeof window.initAll3DTiles === "function") {
+          window.initAll3DTiles();
+        }
       }
 
       if (qvCloseEl) {
@@ -4050,7 +4105,32 @@
         if (typeof window.setupLookbookAutoplay === "function") {
           window.setupLookbookAutoplay(lookbookGridEl);
         }
+        if (typeof window.initAll3DTiles === "function") {
+          window.initAll3DTiles();
+        }
       }
+
+      onSnapshot(
+        collection(db, "store_profile"),
+        (snapshot) => {
+          const docEntry = snapshot.docs[0];
+          if (docEntry && typeof window.applyStoreSocialLinks === "function") {
+            window.applyStoreSocialLinks(docEntry.data());
+          }
+        },
+        () => {}
+      );
+
+      onSnapshot(
+        collection(db, "settings"),
+        (snapshot) => {
+          const docEntry = snapshot.docs.find((d) => d.id === "store" || d.id === "profile") || snapshot.docs[0];
+          if (docEntry && typeof window.applyStoreSocialLinks === "function") {
+            window.applyStoreSocialLinks(docEntry.data());
+          }
+        },
+        () => {}
+      );
 
       const lookbookQuery = query(
         collection(db, "video_lookbook"),

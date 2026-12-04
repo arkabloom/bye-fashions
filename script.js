@@ -12,22 +12,39 @@
   const links = {
     whatsapp: getWhatsAppInquiryUrl(),
     whatsappGroup: c.whatsappGroup || wa("Hi BYE FASHIONS, please share your WhatsApp collections group invite link."),
-    instagram: c.instagram || "#",
-    facebook: c.facebook || "#",
-    youtube: c.youtube || "#",
+    instagram: c.instagram || "https://www.instagram.com/byefashions/",
+    facebook: c.facebook || "https://www.facebook.com/share/19vettw421/",
+    youtube: c.youtube || "https://www.youtube.com/@byefashions",
     linktree: c.linktree || "#",
     maps: c.mapsUrl || c.mapsSearchUrl || ("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.address || "BYE FASHIONS Madanapalle")),
     mapsSearch: c.mapsSearchUrl || ("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.address || "BYE FASHIONS Madanapalle"))
   };
 
-  document.querySelectorAll("[data-link]").forEach(a=>{
-    const key=a.dataset.link;
-    a.href=links[key] || "#";
-    if(a.href!=="#" && !a.href.endsWith("#")){
-      a.target="_blank";
-      a.rel="noopener noreferrer";
-    }
-  });
+  function syncDataLinksToDom(){
+    document.querySelectorAll("[data-link]").forEach(a=>{
+      const key=a.dataset.link;
+      if(!key || !(key in links)) return;
+      a.href=links[key] || "#";
+      if(a.href!=="#" && !a.href.endsWith("#")){
+        a.target="_blank";
+        a.rel="noopener noreferrer";
+      }
+    });
+  }
+
+  function applyStoreSocialLinks(profile = {}){
+    if(!profile || typeof profile !== "object") return;
+    const ig = String(profile.instagramUrl || profile.instagram || profile.igUrl || "").trim();
+    const yt = String(profile.youtubeUrl || profile.youtube || profile.ytUrl || "").trim();
+    const fb = String(profile.facebookUrl || profile.facebook || profile.fbUrl || "").trim();
+    if(ig && /^https?:\/\//i.test(ig)) links.instagram = ig;
+    if(yt && /^https?:\/\//i.test(yt)) links.youtube = yt;
+    if(fb && /^https?:\/\//i.test(fb)) links.facebook = fb;
+    syncDataLinksToDom();
+  }
+  window.applyStoreSocialLinks = applyStoreSocialLinks;
+
+  syncDataLinksToDom();
 
   document.querySelectorAll("[data-wa-message]").forEach(a=>{
     a.href=getWhatsAppInquiryUrl(a.dataset.waMessage);
@@ -509,6 +526,9 @@
 
       host.append(wrap, fallback);
     });
+    if(typeof window.initAll3DTiles === "function"){
+      window.initAll3DTiles();
+    }
   }
 
   window.renderConfigPromoVideos = renderConfigPromoVideos;
@@ -708,6 +728,13 @@
     el.dataset.spatialTiltBound = "1";
     let rafId = 0;
 
+    const resetTilt = ()=>{
+      if(rafId) cancelAnimationFrame(rafId);
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--lift", "0px");
+    };
+
     el.addEventListener("pointermove", (event)=>{
       if(event.pointerType && event.pointerType !== "mouse") return;
       const clientX = event.clientX;
@@ -728,21 +755,36 @@
       });
     });
 
-    el.addEventListener("pointerleave", ()=>{
-      if(rafId) cancelAnimationFrame(rafId);
-      el.style.setProperty("--rx", "0deg");
-      el.style.setProperty("--ry", "0deg");
-      el.style.setProperty("--lift", "0px");
+    el.addEventListener("pointerleave", resetTilt);
+    el.addEventListener("pointercancel", resetTilt);
+  }
+
+  function initAll3DTiles(){
+    if(!canHover3D || prefersReducedMotion) return;
+    const tiltConfigs = [
+      { sel: ".hero-copy", deg: 3.5 },
+      { sel: "#heroFeaturedDrop", deg: 4.5 },
+      { sel: "#comboOffersStrip", deg: 2.2 },
+      { sel: ".product-card", deg: 5 },
+      { sel: ".lookbook-live-card", deg: 3.5 },
+      { sel: ".video-placeholder", deg: 3.5 },
+      { sel: ".order-tracker-card", deg: 2.2 },
+      { sel: ".visit-detail-card", deg: 3.5 },
+      { sel: ".map-card", deg: 3 },
+      { sel: ".recent-card", deg: 4.5 }
+    ];
+    tiltConfigs.forEach(({ sel, deg })=>{
+      document.querySelectorAll(sel).forEach((el)=>bind3DSpatialTilt(el, deg));
     });
   }
 
   window.bind3DSpatialTilt = bind3DSpatialTilt;
+  window.initAll3DTiles = initAll3DTiles;
+  initAll3DTiles();
 
   const heroSection = document.querySelector(".hero");
   const heroArt = document.querySelector(".hero-art");
   if(heroArt && canHover3D && !prefersReducedMotion){
-    const featuredCard = heroArt.querySelector("#heroFeaturedDrop");
-    if(featuredCard) bind3DSpatialTilt(featuredCard, 4.5);
     if(heroSection){
       let scrollRaf = 0;
       const updateParallax = ()=>{
