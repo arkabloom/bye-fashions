@@ -32,14 +32,47 @@
     });
   }
 
+  const DEFAULT_STORE_MAP_EMBED = "https://maps.google.com/maps?q=BYE+FASHIONS+Madanapalle+Andhra+Pradesh&t=&z=17&ie=UTF8&iwloc=B&output=embed";
+
+  function applyStoreMapSettings(profile = {}){
+    const iframe = document.getElementById("storeMapIframe");
+    if(!iframe || !profile || typeof profile !== "object") return;
+    const rawEmbed = String(profile.mapEmbedUrl || profile.mapsEmbedUrl || "").trim();
+    const rawLat = profile.lat ?? profile.latitude ?? profile.storeLat ?? (profile.coordinates && profile.coordinates.lat);
+    const rawLng = profile.lng ?? profile.longitude ?? profile.storeLng ?? (profile.coordinates && profile.coordinates.lng);
+    const lat = Number(rawLat);
+    const lng = Number(rawLng);
+    let nextSrc = "";
+    if(rawEmbed && /^https:\/\/(www\.)?google\.[^/]+\/maps/i.test(rawEmbed)){
+      nextSrc = rawEmbed;
+    } else if(Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)){
+      nextSrc = `https://maps.google.com/maps?q=${encodeURIComponent(`${lat},${lng} (BYE FASHIONS)`)}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
+    } else {
+      const placeQuery = String(profile.mapQuery || profile.placeQuery || profile.storeMapQuery || "").trim();
+      if(placeQuery){
+        nextSrc = `https://maps.google.com/maps?q=${encodeURIComponent(placeQuery)}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
+      }
+    }
+    if(nextSrc && iframe.src !== nextSrc){
+      iframe.src = nextSrc;
+    } else if(!iframe.getAttribute("src")){
+      iframe.src = DEFAULT_STORE_MAP_EMBED;
+    }
+  }
+
   function applyStoreSocialLinks(profile = {}){
     if(!profile || typeof profile !== "object") return;
     const ig = String(profile.instagramUrl || profile.instagram || profile.igUrl || "").trim();
     const yt = String(profile.youtubeUrl || profile.youtube || profile.ytUrl || "").trim();
     const fb = String(profile.facebookUrl || profile.facebook || profile.fbUrl || "").trim();
+    const mapUrl = String(profile.mapsUrl || profile.mapUrl || "").trim();
+    const mapSearch = String(profile.mapsSearchUrl || "").trim();
     if(ig && /^https?:\/\//i.test(ig)) links.instagram = ig;
     if(yt && /^https?:\/\//i.test(yt)) links.youtube = yt;
     if(fb && /^https?:\/\//i.test(fb)) links.facebook = fb;
+    if(mapUrl && /^https?:\/\//i.test(mapUrl)) links.maps = mapUrl;
+    if(mapSearch && /^https?:\/\//i.test(mapSearch)) links.mapsSearch = mapSearch;
+    applyStoreMapSettings(profile);
     syncDataLinksToDom();
   }
   window.applyStoreSocialLinks = applyStoreSocialLinks;
