@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "site": "byefashions",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "lib/**",
+      "web/**",
+      "pubspec.yaml",
+      "analysis_options.yaml",
+      "setup_platforms.bat",
+      "setup_platforms.sh",
+      "README.md",
+      "LICENSE.txt"
+    ]
+  }
+}

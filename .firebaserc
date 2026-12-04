@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "bye-fashions-b0a8c"
+  },
+  "targets": {
+    "bye-fashions-b0a8c": {
+      "hosting": {
+        "byefashions": [
+          "byefashions"
+        ]
+      }
+    }
+  }
+}
