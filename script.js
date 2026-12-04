@@ -973,4 +973,57 @@
 
   window.normalizeMySizeToken = normalizeMySizeToken;
   window.getCategorySizeFilterOptions = getCategorySizeFilterOptions;
+
+  /**
+   * Builds dynamic color filter swatch options from live products in the active category.
+   */
+  function getDynamicColorOptions(category, productsList){
+    const canonCat = canonicalComboCategory(category || "All");
+    const allProducts = Array.isArray(productsList) ? productsList : [];
+    const scoped = (canonCat && canonCat !== "all")
+      ? allProducts.filter((p)=>canonicalComboCategory(p && p.category) === canonCat)
+      : allProducts;
+
+    const colorMap = new Map();
+    for(const product of scoped){
+      if(!product) continue;
+      if(Array.isArray(product.colors) && product.colors.length > 0){
+        for(const color of product.colors){
+          if(!color || typeof color !== "object") continue;
+          const name = String(color.name || "").trim();
+          if(!name) continue;
+          const key = name.toLowerCase();
+          if(!colorMap.has(key)){
+            colorMap.set(key, {
+              value: name,
+              label: name,
+              hex: String(color.hex || "#181818").trim()
+            });
+          }
+        }
+      } else if(product.color){
+        const name = String(product.color).trim();
+        const key = name.toLowerCase();
+        if(name && !colorMap.has(key)){
+          colorMap.set(key, {
+            value: name,
+            label: name,
+            hex: String(product.colorHex || "#181818").trim()
+          });
+        }
+      }
+    }
+    return [...colorMap.values()].sort((a, b)=>a.label.localeCompare(b.label));
+  }
+
+  function formatOrderStatusBadge(rawStatus){
+    const norm = String(rawStatus || "pending").trim().toLowerCase();
+    if(norm.includes("cancel")) return { label: "Cancelled", tone: "cancelled" };
+    if(norm.includes("dispatch") || norm.includes("ready") || norm.includes("ship")) return { label: "Dispatched / Ready", tone: "dispatched" };
+    if(norm.includes("confirm")) return { label: "Confirmed", tone: "confirmed" };
+    return { label: "Pending", tone: "pending" };
+  }
+
+  window.getDynamicColorOptions = getDynamicColorOptions;
+  window.formatOrderStatusBadge = formatOrderStatusBadge;
 })();
