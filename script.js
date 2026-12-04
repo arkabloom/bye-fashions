@@ -730,7 +730,6 @@
     ".lookbook-live-card",
     ".video-placeholder",
     ".order-tracker-card",
-    ".delivery-card",
     ".visit-detail-card",
     ".map-card",
     ".recent-card"

@@ -511,7 +511,6 @@ img {
 .lookbook-live-card::before,
 .video-placeholder::before,
 .order-tracker-card::before,
-.delivery-card::before,
 .visit-detail-card::before,
 .map-card::before,
 .recent-card::before {
@@ -3006,142 +3005,6 @@ body.modal-open {
   color: var(--ink);
 }
 
-.cart-delivery-guide {
-  border-radius: 12px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  padding: 10px 14px;
-}
-
-.delivery-charges-section {
-  padding-top: 28px;
-  padding-bottom: 48px;
-  background:
-    radial-gradient(circle at 22% 50%, rgba(212, 175, 55, 0.22), transparent 46%),
-    radial-gradient(circle at 82% 50%, rgba(18, 18, 24, 0.28), transparent 48%),
-    linear-gradient(180deg, #121218 0%, #16151C 100%);
-}
-
-.delivery-card.is-glass-accordion {
-  position: relative;
-  overflow: hidden;
-  padding: 18px 22px;
-  border-radius: 18px;
-  background: var(--glass-dark);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid var(--glass-border-dark);
-  box-shadow: var(--shadow-glass-dark);
-  color: #F8F6F0;
-}
-
-.delivery-card.is-glass-accordion summary {
-  color: #F8F6F0;
-  font-size: 13px;
-}
-
-.delivery-card-title {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #F8F6F0;
-}
-
-.delivery-card.is-glass-accordion .delivery-guide-summary {
-  color: var(--gold-light);
-  font-size: 11.5px;
-}
-
-.delivery-card.is-glass-accordion .delivery-tier-list {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(212, 175, 55, 0.26);
-  gap: 8px;
-}
-
-.delivery-card.is-glass-accordion .delivery-tier-list li {
-  font-size: 12.5px;
-  color: rgba(248, 246, 240, 0.82);
-}
-
-.delivery-card.is-glass-accordion .delivery-tier-list strong {
-  color: var(--gold-light);
-}
-
-.delivery-card.is-glass-accordion .delivery-tier-note {
-  margin-top: 10px;
-  font-size: 11.5px;
-  color: rgba(248, 246, 240, 0.72);
-}
-
-.cart-delivery-guide summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--ink);
-  cursor: pointer;
-  list-style: none;
-}
-
-.cart-delivery-guide summary::-webkit-details-marker {
-  display: none;
-}
-
-.cart-delivery-guide summary::after {
-  content: "▾";
-  font-size: 12px;
-  color: var(--gold);
-  transition: transform 0.2s var(--ease);
-}
-
-.cart-delivery-guide[open] summary::after {
-  transform: rotate(180deg);
-}
-
-.delivery-guide-summary {
-  margin-left: auto;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.delivery-tier-list {
-  list-style: none;
-  margin: 8px 0 4px;
-  padding: 6px 0 0;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.delivery-tier-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
-.delivery-tier-list strong {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.delivery-tier-note {
-  margin: 4px 0 0;
-  font-size: 10.5px;
-  color: var(--ink-muted);
-  line-height: 1.4;
-}
-
 .cart-combo-savings-row {
   display: flex;
   align-items: center;
@@ -4637,7 +4500,6 @@ body.modal-open {
   .lookbook-live-card,
   .video-placeholder,
   .order-tracker-card,
-  .delivery-card,
   .visit-detail-card,
   .map-card,
   .recent-card {
@@ -4653,7 +4515,6 @@ body.modal-open {
   .lookbook-live-card:hover::before,
   .video-placeholder:hover::before,
   .order-tracker-card:hover::before,
-  .delivery-card:hover::before,
   .visit-detail-card:hover::before,
   .map-card:hover::before,
   .recent-card:hover::before {
@@ -4680,7 +4541,6 @@ body.modal-open {
   .lookbook-live-card,
   .video-placeholder,
   .order-tracker-card,
-  .delivery-card,
   .visit-detail-card,
   .map-card,
   .recent-card {
@@ -4696,7 +4556,6 @@ body.modal-open {
   .lookbook-live-card::before,
   .video-placeholder::before,
   .order-tracker-card::before,
-  .delivery-card::before,
   .visit-detail-card::before,
   .map-card::before,
   .recent-card::before {

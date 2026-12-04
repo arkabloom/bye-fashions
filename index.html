@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
   <header class="site-header">
@@ -269,22 +269,6 @@
     </div>
   </section>
 
-  <section class="section delivery-charges-section reveal-section" id="delivery-charges" aria-label="Delivery and Store Visit Policy">
-    <div class="section-inner">
-      <details class="delivery-card cart-delivery-guide is-glass-accordion" id="deliveryChargesCard" data-tilt-card>
-        <summary>
-          <span class="delivery-card-title">Delivery &amp; Store Visit</span>
-          <small class="delivery-guide-summary">Madanapalle: Store Visit · Outstation: Delivery by Location</small>
-        </summary>
-        <ul class="delivery-tier-list">
-          <li><span>Madanapalle Customers</span><strong>In-Store Visit Only</strong></li>
-          <li><span>Far / Outstation Customers</span><strong>Delivery Available (Chargeable by Location)</strong></li>
-        </ul>
-        <p class="delivery-tier-note">Outstation delivery charges depend on your location and are confirmed on WhatsApp before dispatch.</p>
-      </details>
-    </div>
-  </section>
-
   <footer class="site-footer">
     <div class="section-inner footer-inner">
       <div class="footer-brand-block">
@@ -416,28 +400,16 @@
         <div class="cart-policy-box" aria-label="Online Order Policy">
           <ul>
             <li>Prepaid Orders Only (No Cash on Delivery)</li>
-            <li>Madanapalle Customers: In-Store Visit Only</li>
-            <li>Far / Outstation Delivery Available (Chargeable by Location)</li>
+            <li>Delivery charges applicable</li>
             <li>No Return or Exchange</li>
           </ul>
         </div>
-        <details class="cart-delivery-guide" id="cartDeliveryGuide">
-          <summary>
-            <span>Delivery &amp; Store Visit</span>
-            <small class="delivery-guide-summary">Madanapalle: Store Visit · Outstation: Delivery by Location</small>
-          </summary>
-          <ul class="delivery-tier-list">
-            <li><span>Madanapalle Customers</span><strong>In-Store Visit Only</strong></li>
-            <li><span>Far / Outstation Customers</span><strong>Delivery Available (Chargeable by Location)</strong></li>
-          </ul>
-          <p class="delivery-tier-note">Outstation delivery charges depend on your location and are confirmed on WhatsApp before dispatch.</p>
-        </details>
         <div class="cart-combo-savings-row" id="cartComboSavingsRow" hidden>
           <span id="cartComboLabel">Combo Savings</span>
           <strong id="cartComboDiscount">-₹0</strong>
         </div>
         <div class="cart-subtotal-row">
-          <span class="cart-subtotal-label"><span id="cartSubtotalLabelText">Subtotal</span> <small class="subtotal-note">+ Delivery Charges (for far/outstation locations, depends on address)</small></span>
+          <span class="cart-subtotal-label"><span id="cartSubtotalLabelText">Subtotal</span> <small class="subtotal-note">+ Delivery Charges Applicable</small></span>
           <strong id="cartSubtotalAmount">₹0</strong>
         </div>
         <div class="cart-availability-notice" id="cartAvailabilityNotice" role="alert" hidden>
@@ -530,7 +502,7 @@
         <strong id="receiptComboVal">-₹0</strong>
       </div>
       <div class="receipt-total-row">
-        <span id="receiptTotalLabel">Subtotal <small class="subtotal-note">+ Delivery Charges (for far/outstation locations, depends on address)</small></span>
+        <span id="receiptTotalLabel">Subtotal <small class="subtotal-note">+ Delivery Charges Applicable</small></span>
         <strong id="receiptSubtotal">₹0</strong>
       </div>
       <div class="receipt-meta-note" id="receiptDestination"></div>
@@ -549,7 +521,7 @@
         <p class="receipt-upi-note">Complete prepaid UPI payment and attach the payment screenshot in WhatsApp so our team can verify and dispatch.</p>
       </div>
       <div class="receipt-reminder">
-        <strong>Next Step:</strong> Please send your order message and prepaid payment confirmation screenshot in the opened WhatsApp chat. Madanapalle customers may visit our store directly; outstation delivery charges depend on address and are confirmed before dispatch.
+        <strong>Next Step:</strong> Please send your order message and prepaid payment confirmation screenshot in the opened WhatsApp chat so our team can confirm (+ Delivery Charges Applicable) and dispatch.
       </div>
       <div class="receipt-actions">
         <a class="cart-checkout-btn receipt-wa-reopen" id="receiptReopenWa" href="#" target="_blank" rel="noopener noreferrer">
@@ -1234,14 +1206,14 @@
             const times = combo.bundleCount > 1 ? ` × ${combo.bundleCount}` : "";
             parts.push(`Combo Applied (${combo.title}${times}): -${formatPrice(combo.discount)}`);
           });
-          parts.push(`Final Payable Total: ${formatPrice(comboBreakdown.finalTotal)} + Delivery Charges (for far/outstation locations, depends on address)`);
+          parts.push(`Final Payable Total: ${formatPrice(comboBreakdown.finalTotal)} + Delivery Charges Applicable`);
         } else {
-          parts.push(`Subtotal: ${formatPrice(comboBreakdown.finalTotal)} + Delivery Charges (for far/outstation locations, depends on address)`);
+          parts.push(`Subtotal: ${formatPrice(comboBreakdown.finalTotal)} + Delivery Charges Applicable`);
         }
 
         if (customerName) parts.push(`Name: ${customerName}`);
         if (customerTown) parts.push(`Town / City: ${customerTown}`);
-        parts.push("Note: Agreed to Prepaid Only, In-Store Visit for Madanapalle / Outstation Delivery by Address & No Return/Exchange policy.");
+        parts.push("Note: Agreed to Prepaid Only, Delivery Charges Applicable & No Return/Exchange policy.");
 
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
       }
@@ -3063,8 +3035,8 @@
         }
         if (receiptTotalLabelEl) {
           receiptTotalLabelEl.innerHTML = comboDiscount > 0
-            ? 'Final Payable Total <small class="subtotal-note">+ Delivery Charges (for far/outstation locations, depends on address)</small>'
-            : 'Subtotal <small class="subtotal-note">+ Delivery Charges (for far/outstation locations, depends on address)</small>';
+            ? 'Final Payable Total <small class="subtotal-note">+ Delivery Charges Applicable</small>'
+            : 'Subtotal <small class="subtotal-note">+ Delivery Charges Applicable</small>';
         }
         receiptSubtotalEl.textContent = formatPrice(subtotal);
 
