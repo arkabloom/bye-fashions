@@ -2436,13 +2436,37 @@ body.modal-open {
   background: #ffffff;
 }
 
-.lookbook-video-viewport.is-youtube-viewport iframe {
+.lookbook-video-viewport.is-youtube-viewport iframe,
+.lookbook-yt-player-host,
+.lookbook-yt-player-host iframe {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
   background: #0d0d0f;
+}
+
+.lookbook-yt-player-host {
+  z-index: 1;
+}
+
+.lookbook-yt-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.35);
+  display: block;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease);
+}
+
+.lookbook-card.is-yt-playing .lookbook-yt-thumb {
+  opacity: 0;
 }
 
 .lookbook-video-viewport.is-native-video-viewport video {
@@ -2516,6 +2540,35 @@ body.modal-open {
   border-color: #D4AF37;
   background: rgba(212, 175, 55, 0.92);
   color: #141416;
+}
+
+.lookbook-speaker-btn.is-bottom-pill {
+  top: auto;
+  bottom: 10px;
+  right: 10px;
+  z-index: 6;
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border-color: rgba(212, 175, 55, 0.56);
+  background: rgba(16, 17, 21, 0.84);
+  color: #E5C158;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lookbook-speaker-btn.is-bottom-pill[data-muted="false"] {
+  border-color: #F5D77F;
+  background: rgba(212, 175, 55, 0.94);
+  color: #111115;
 }
 
 .qv-thumb-btn {
@@ -3545,6 +3598,13 @@ body.modal-open {
 
 .lookbook-card:hover .lookbook-hover-pill {
   border-color: #F5D77F;
+}
+
+.is-youtube-viewport .lookbook-hover-pill,
+.is-native-video-viewport .lookbook-hover-pill {
+  left: 10px;
+  bottom: 10px;
+  transform: none;
 }
 
 .lookbook-live-footer {

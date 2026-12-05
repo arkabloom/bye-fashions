@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=32">
+  <link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
   <header class="site-header">
@@ -557,7 +557,7 @@
     </span>
   </a>
   <script src="config.js"></script>
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=33"></script>
   <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
       import {
@@ -3989,7 +3989,7 @@
         const frag = document.createDocumentFragment();
 
         liveVideoLookbook.forEach((reel, idx) => {
-          const videoUrl = String(reel.videoUrl || reel.url || "").trim();
+          const videoUrl = String(reel.youtubeUrl || reel.videoUrl || reel.reelUrl || reel.url || "").trim();
           if (!videoUrl) return;
 
           const card = document.createElement("article");
@@ -4003,6 +4003,9 @@
           const description = String(reel.description || reel.caption || "").trim();
           const igCleanUrl = typeof window.getInstagramCleanUrl === "function"
             ? window.getInstagramCleanUrl(videoUrl)
+            : "";
+          const ytId = typeof window.extractYouTubeId === "function"
+            ? window.extractYouTubeId(videoUrl)
             : "";
 
           const mediaStage = document.createElement("div");
@@ -4022,7 +4025,15 @@
           const footer = document.createElement("div");
           footer.className = "lookbook-live-footer";
 
-          if (igCleanUrl) {
+          if (ytId) {
+            const ytPill = document.createElement("a");
+            ytPill.className = "lookbook-ig-pill is-youtube-pill";
+            ytPill.href = videoUrl;
+            ytPill.target = "_blank";
+            ytPill.rel = "noopener noreferrer";
+            ytPill.textContent = "WATCH ON YOUTUBE ↗";
+            footer.appendChild(ytPill);
+          } else if (igCleanUrl) {
             const igPill = document.createElement("a");
             igPill.className = "lookbook-ig-pill";
             igPill.href = igCleanUrl;
