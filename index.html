@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
   <header class="site-header">
@@ -557,7 +557,7 @@
     </span>
   </a>
   <script src="config.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=31"></script>
   <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
       import {
@@ -1489,6 +1489,7 @@
 
       function openCartDrawer() {
         if (!cartDrawerBackdropEl) return;
+        if (typeof window.pauseActiveLookbookReel === "function") window.pauseActiveLookbookReel();
         validateCartAvailability();
         renderCart();
         cartDrawerBackdropEl.classList.add("is-open");
@@ -2516,6 +2517,7 @@
 
       function openQuickView(product, triggerEl, { recordHistory = true } = {}) {
         if (!qvModalEl || !qvMediaEl || !qvTitleEl || !qvPriceEl || !qvSizesEl || !qvWaBtnEl) return;
+        if (typeof window.pauseActiveLookbookReel === "function") window.pauseActiveLookbookReel();
         activeQuickViewProduct = product;
         lastFocusedEl = triggerEl || document.activeElement;
         if (recordHistory) {
@@ -3005,6 +3007,7 @@
 
       function openSizeGuideModal(triggerEl, product = null) {
         if (!sizeGuideModalEl) return;
+        if (typeof window.pauseActiveLookbookReel === "function") window.pauseActiveLookbookReel();
         lastSizeGuideTrigger = triggerEl || document.activeElement;
         activeSizeGuideProduct = product || activeQuickViewProduct || null;
         renderPrecisionSizeGuideTable();
@@ -3029,6 +3032,7 @@
 
       function openOrderReceiptModal({ orderId, items, subtotal, comboDiscount = 0, customerName, town }, waUrl) {
         if (!receiptModalEl || !receiptOrderIdEl || !receiptItemsListEl || !receiptSubtotalEl) return;
+        if (typeof window.pauseActiveLookbookReel === "function") window.pauseActiveLookbookReel();
         receiptOrderIdEl.textContent = `#${orderId}`;
         if (receiptComboRowEl && receiptComboValEl) {
           if (comboDiscount > 0) {
@@ -3977,6 +3981,9 @@
           return;
         }
 
+        if (typeof window.pauseActiveLookbookReel === "function") {
+          window.pauseActiveLookbookReel();
+        }
         lookbookGridEl.innerHTML = "";
         lookbookGridEl.classList.toggle("has-multi-reels", liveVideoLookbook.length >= 3);
         const frag = document.createDocumentFragment();

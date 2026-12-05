@@ -203,6 +203,32 @@
     }catch(e){}
   }
 
+  function getReelPreviewMeta(rawUrl, options = {}){
+    const cleanUrl = String(rawUrl || "").trim();
+    const title = String(options.title || "BYE FASHIONS Lookbook Reel").trim();
+    const customPoster = String(options.poster || "").trim();
+    let urlObj = null;
+    try{
+      urlObj = new URL(cleanUrl);
+    }catch(e){
+      urlObj = null;
+    }
+
+    const ig = parseInstagramMedia(urlObj);
+    if(ig){
+      return { kind: "instagram", badgeLabel: "INSTAGRAM REEL", posterUrl: customPoster, title, cleanUrl };
+    }
+    const ytId = youtubeVideoId(cleanUrl);
+    if(ytId){
+      const ytThumb = customPoster || `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+      return { kind: "youtube", badgeLabel: "YOUTUBE REEL", posterUrl: ytThumb, title, cleanUrl };
+    }
+    if(options.forceVideo || isDirectVideoUrl(urlObj, cleanUrl)){
+      return { kind: "mp4", badgeLabel: "LOOKBOOK REEL", posterUrl: customPoster, title, cleanUrl };
+    }
+    return { kind: "link", badgeLabel: "LOOKBOOK REEL", posterUrl: customPoster, title, cleanUrl };
+  }
+
   /**
    * Builds responsive frameless 9:16 inline embed HTML for Instagram Reels/Posts/IGTV,
    * YouTube/Shorts, or direct MP4/WebM/MOV video URLs.
@@ -239,8 +265,8 @@
 
     const ytId = youtubeVideoId(cleanUrl);
     if(ytId){
-      const autoplayVal = (!lookbookMode && options.autoplay) ? "1" : "0";
-      const controlsVal = lookbookMode ? "0" : "1";
+      const autoplayVal = options.autoplay ? "1" : "0";
+      const controlsVal = (lookbookMode && !options.immediate) ? "0" : "1";
       const encodedId = encodeURIComponent(ytId);
       const ytEmbedUrl = `https://www.youtube.com/embed/${encodedId}?autoplay=${autoplayVal}&mute=1&loop=1&playlist=${encodedId}&controls=${controlsVal}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
       const speakerBtn = `<button type="button" class="lookbook-speaker-btn" data-muted="true" aria-pressed="true" aria-label="Unmute video" title="Toggle sound">🔇</button>`;
@@ -257,9 +283,9 @@
     if(options.forceVideo || isDirectVideoUrl(urlObj, cleanUrl)){
       const posterAttr = options.poster ? ` poster="${escapeAttr(options.poster)}"` : "";
       const safeSrc = escapeAttr(cleanUrl);
-      const videoAttrs = lookbookMode
+      const videoAttrs = (lookbookMode && !options.immediate)
         ? `playsinline muted loop preload="metadata"`
-        : `playsinline autoplay muted loop controls preload="metadata"`;
+        : `playsinline autoplay muted loop preload="metadata"`;
       return (
         `<div class="embed-media-wrap is-direct-video" data-media-kind="mp4">` +
           `<div class="lookbook-video-viewport is-native-video-viewport">` +
@@ -279,6 +305,219 @@
     }
     return "";
   }
+
+  let activeLookbookCard = null;
+  let activeLookbookIframe = null;
+  let lookbookSectionObserver = null;
+  let lookbookCardsObserver = null;
+
+  function stopMediaNodesInsideCard(card){
+    if(!card) return;
+    card.querySelectorAll("video").forEach((video)=>{
+      try{
+        video.pause();
+        video.currentTime = 0;
+      }catch(e){}
+    });
+    card.querySelectorAll("iframe").forEach((frame)=>{
+      if(frame.src && /youtube/i.test(frame.src)){
+        sendYouTubeCommand(frame, "pauseVideo");
+      }
+      try{
+        frame.src = "about:blank";
+      }catch(e){}
+    });
+  }
+
+  function renderPausedPreviewFacade(containerEl, rawUrl, options = {}){
+    if(!containerEl) return;
+    const meta = getReelPreviewMeta(rawUrl, options);
+    if(meta.kind === "link"){
+      containerEl.innerHTML = buildEmbedMediaHtml(rawUrl, options);
+      return;
+    }
+
+    containerEl.innerHTML = "";
+    const facade = document.createElement("button");
+    facade.type = "button";
+    facade.className = "lookbook-preview-facade";
+    facade.setAttribute("aria-label", `Play ${meta.title}`);
+
+    if(meta.posterUrl){
+      const thumb = document.createElement("img");
+      thumb.className = "lookbook-preview-thumb";
+      thumb.src = meta.posterUrl;
+      thumb.alt = meta.title;
+      thumb.loading = "lazy";
+      thumb.addEventListener("error", ()=>{ thumb.remove(); });
+      facade.appendChild(thumb);
+    }
+
+    const scrim = document.createElement("span");
+    scrim.className = "lookbook-preview-scrim";
+    scrim.setAttribute("aria-hidden", "true");
+
+    const topBadge = document.createElement("span");
+    topBadge.className = "lookbook-preview-badge";
+    topBadge.textContent = meta.badgeLabel;
+
+    const playOverlay = document.createElement("span");
+    playOverlay.className = "lookbook-preview-play";
+    playOverlay.setAttribute("aria-hidden", "true");
+
+    const playCircle = document.createElement("span");
+    playCircle.className = "lookbook-preview-circle";
+    playCircle.textContent = "▶";
+
+    const playText = document.createElement("span");
+    playText.className = "lookbook-preview-cta";
+    playText.textContent = "Play Reel";
+    playOverlay.append(playCircle, playText);
+
+    const brandCue = document.createElement("span");
+    brandCue.className = "lookbook-preview-brand";
+    brandCue.textContent = meta.title;
+
+    facade.append(scrim, topBadge, playOverlay, brandCue);
+    facade.addEventListener("click", (event)=>{
+      event.preventDefault();
+      event.stopPropagation();
+      const parentCard = containerEl.closest(".lookbook-card");
+      if(parentCard) activateLookbookCard(parentCard);
+    });
+
+    containerEl.appendChild(facade);
+  }
+
+  function deactivateLookbookCard(card = activeLookbookCard){
+    if(!card){
+      if(activeLookbookIframe){
+        try{
+          activeLookbookIframe.src = activeLookbookIframe.src;
+        }catch(e){}
+        activeLookbookIframe = null;
+      }
+      document.querySelectorAll(".lookbook-card.is-playing").forEach((other)=>{
+        stopMediaNodesInsideCard(other);
+        other.classList.remove("is-playing");
+      });
+      return;
+    }
+
+    stopMediaNodesInsideCard(card);
+    card.classList.remove("is-playing");
+
+    const playerHost = card.querySelector(".lookbook-live-player");
+    if(playerHost && playerHost._lookbookSpec){
+      const spec = playerHost._lookbookSpec;
+      renderPausedPreviewFacade(playerHost, spec.rawUrl, spec.options);
+    }else if(typeof card._restorePromoPreview === "function"){
+      card._restorePromoPreview();
+    }
+
+    if(activeLookbookCard === card) activeLookbookCard = null;
+    if(activeLookbookIframe && card.contains(activeLookbookIframe)){
+      activeLookbookIframe = null;
+    }
+  }
+
+  function activateLookbookCard(card){
+    if(!card) return;
+
+    if(activeLookbookCard && activeLookbookCard !== card){
+      deactivateLookbookCard(activeLookbookCard);
+    }
+
+    document.querySelectorAll(".lookbook-card").forEach((other)=>{
+      if(other === card) return;
+      if(other.classList.contains("is-playing") || other.querySelector("iframe, video")){
+        deactivateLookbookCard(other);
+      }
+    });
+
+    activeLookbookCard = card;
+    card.classList.add("is-playing");
+
+    const playerHost = card.querySelector(".lookbook-live-player");
+    if(playerHost && playerHost._lookbookSpec){
+      const spec = playerHost._lookbookSpec;
+      playerHost.innerHTML = buildEmbedMediaHtml(spec.rawUrl, {
+        ...spec.options,
+        lookbookMode: true,
+        immediate: true,
+        autoplay: true
+      });
+      wireEmbedMediaInteractions(playerHost);
+
+      const viewport = playerHost.querySelector(".lookbook-video-viewport");
+      if(viewport){
+        const stopBtn = document.createElement("button");
+        stopBtn.type = "button";
+        stopBtn.className = "lookbook-stop-btn";
+        stopBtn.setAttribute("aria-label", "Pause reel and return to preview");
+        stopBtn.title = "Pause Reel";
+        stopBtn.textContent = "■ Pause";
+        stopBtn.addEventListener("click", (event)=>{
+          event.preventDefault();
+          event.stopPropagation();
+          deactivateLookbookCard(card);
+        });
+        viewport.appendChild(stopBtn);
+      }
+
+      const activeVideo = playerHost.querySelector("video");
+      if(activeVideo){
+        activeVideo.playsInline = true;
+        activeVideo.loop = true;
+        activeVideo.muted = card.dataset.userUnmuted !== "1";
+        activeVideo.play().catch(()=>{
+          activeVideo.muted = true;
+          card.dataset.userUnmuted = "0";
+          const spk = playerHost.querySelector(".lookbook-speaker-btn");
+          if(spk){
+            spk.dataset.muted = "true";
+            spk.setAttribute("aria-pressed", "true");
+            spk.setAttribute("aria-label", "Unmute video");
+            spk.textContent = "🔇";
+          }
+          activeVideo.play().catch(()=>{});
+        });
+      }
+
+      activeLookbookIframe = playerHost.querySelector("iframe") || null;
+      return;
+    }
+
+    if(typeof card._activatePromoEmbed === "function"){
+      card._activatePromoEmbed();
+      activeLookbookIframe = card.querySelector("iframe") || null;
+    }
+  }
+
+  window.pauseActiveLookbookReel = ()=>{
+    deactivateLookbookCard(activeLookbookCard);
+  };
+
+  window.addEventListener("blur", ()=>{
+    setTimeout(()=>{
+      const clickedIframe = document.activeElement;
+      if(!clickedIframe || clickedIframe.tagName !== "IFRAME") return;
+      const clickedCard = clickedIframe.closest ? clickedIframe.closest(".lookbook-card") : null;
+      if(!clickedCard) return;
+
+      if(activeLookbookIframe && clickedIframe !== activeLookbookIframe){
+        try{
+          activeLookbookIframe.src = activeLookbookIframe.src;
+        }catch(e){}
+      }
+      if(activeLookbookCard && activeLookbookCard !== clickedCard){
+        deactivateLookbookCard(activeLookbookCard);
+      }
+      activeLookbookIframe = clickedIframe;
+      activeLookbookCard = clickedCard;
+      clickedCard.classList.add("is-playing");
+    }, 0);
+  });
 
   function wireEmbedMediaInteractions(rootEl){
     if(!rootEl) return;
@@ -314,11 +553,11 @@
           speakerBtn.setAttribute("aria-pressed", String(isMuted));
           speakerBtn.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
           speakerBtn.textContent = isMuted ? "🔇" : "🔊";
-          const card = wrap.closest(".lookbook-live-card");
+          const card = wrap.closest(".lookbook-card");
           if(card){
             card.dataset.userUnmuted = isMuted ? "0" : "1";
-            if(typeof card._lookbookForcePlay === "function" && !isMuted){
-              card._lookbookForcePlay();
+            if(activeLookbookCard && activeLookbookCard !== card){
+              activateLookbookCard(card);
             }
           }
           if(video.paused) video.play().catch(()=>{});
@@ -335,12 +574,9 @@
           const muteCmd = nextMuted ? "mute" : "unMute";
           ytFrame.dataset.pendingMuteCmd = muteCmd;
           sendYouTubeCommand(ytFrame, muteCmd);
-          const card = wrap.closest(".lookbook-live-card");
+          const card = wrap.closest(".lookbook-card");
           if(card){
             card.dataset.userUnmuted = nextMuted ? "0" : "1";
-            if(typeof card._lookbookForcePlay === "function" && !nextMuted){
-              card._lookbookForcePlay();
-            }
           }
         }
       });
@@ -349,129 +585,62 @@
 
   function setupLookbookAutoplay(gridEl){
     if(!gridEl) return;
+    if(lookbookSectionObserver){
+      lookbookSectionObserver.disconnect();
+      lookbookSectionObserver = null;
+    }
+    if(lookbookCardsObserver){
+      lookbookCardsObserver.disconnect();
+      lookbookCardsObserver = null;
+    }
     if(gridEl._lookbookObserver){
       gridEl._lookbookObserver.disconnect();
       gridEl._lookbookObserver = null;
     }
 
-    const cards = [...gridEl.querySelectorAll(".lookbook-live-card")];
+    const cards = [...gridEl.querySelectorAll(".lookbook-card")];
     if(cards.length === 0) return;
 
-    const visibilityMap = new Map();
-    let activeCard = null;
-    let hoveredCard = null;
-
-    const getPlayableTarget = (card)=>{
-      const video = card.querySelector(".embed-media-wrap.is-direct-video video");
-      if(video) return { type: "mp4", el: video };
-      const ytFrame = card.querySelector(".embed-media-wrap.is-youtube iframe");
-      if(ytFrame) return { type: "youtube", el: ytFrame };
-      return null;
-    };
-
-    const pauseCard = (card)=>{
-      if(!card) return;
-      card.classList.remove("is-playing");
-      if(activeCard === card) activeCard = null;
-      const target = getPlayableTarget(card);
-      if(!target) return;
-      if(target.type === "mp4"){
-        target.el.pause();
-      } else {
-        target.el.dataset.pendingCmd = "pauseVideo";
-        sendYouTubeCommand(target.el, "pauseVideo");
-      }
-    };
-
-    const playCard = (card)=>{
-      if(!card) return;
-      cards.forEach((other)=>{
-        if(other !== card) pauseCard(other);
-      });
-      const target = getPlayableTarget(card);
-      if(!target) return;
-      activeCard = card;
-      card.classList.add("is-playing");
-      if(target.type === "mp4"){
-        target.el.playsInline = true;
-        target.el.loop = true;
-        if(card.dataset.userUnmuted !== "1"){
-          target.el.muted = true;
-        }
-        target.el.play().catch(()=>{
-          target.el.muted = true;
-          card.dataset.userUnmuted = "0";
-          const spk = card.querySelector(".lookbook-speaker-btn");
-          if(spk){
-            spk.dataset.muted = "true";
-            spk.setAttribute("aria-pressed", "true");
-            spk.setAttribute("aria-label", "Unmute video");
-            spk.textContent = "🔇";
-          }
-          target.el.play().catch(()=>{});
-        });
-      } else {
-        target.el.dataset.pendingCmd = "playVideo";
-        sendYouTubeCommand(target.el, "playVideo");
-      }
-    };
-
-    const syncViewportAutoplay = ()=>{
-      if(hoveredCard) return;
-      if(activeCard && (visibilityMap.get(activeCard) || 0) < 0.35){
-        pauseCard(activeCard);
-      }
-      let bestCard = null;
-      let bestRatio = 0;
-      for(const card of cards){
-        if(!getPlayableTarget(card)) continue;
-        const ratio = visibilityMap.get(card) || 0;
-        if(ratio >= 0.65 && ratio > bestRatio){
-          bestCard = card;
-          bestRatio = ratio;
-        }
-      }
-      if(bestCard && bestCard !== activeCard){
-        playCard(bestCard);
-      }
-    };
-
-    const supportsHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     cards.forEach((card)=>{
-      card._lookbookForcePlay = ()=>playCard(card);
-      const isIg = Boolean(card.querySelector(".embed-media-wrap.is-instagram"));
+      const isIg = Boolean(
+        card.querySelector(".embed-media-wrap.is-instagram") ||
+        (card.querySelector(".lookbook-live-player") &&
+          card.querySelector(".lookbook-live-player")._lookbookSpec &&
+          getReelPreviewMeta(card.querySelector(".lookbook-live-player")._lookbookSpec.rawUrl).kind === "instagram")
+      );
       card.classList.toggle("is-instagram-card", isIg);
-
-      if(supportsHover && getPlayableTarget(card)){
-        card.addEventListener("mouseenter", ()=>{
-          hoveredCard = card;
-          playCard(card);
-        });
-        card.addEventListener("mouseleave", ()=>{
-          if(hoveredCard === card) hoveredCard = null;
-          if((visibilityMap.get(card) || 0) < 0.65){
-            pauseCard(card);
-          }
-          syncViewportAutoplay();
-        });
-      }
     });
 
     if("IntersectionObserver" in window){
-      const observer = new IntersectionObserver((entries)=>{
+      const lookbookSection = gridEl.closest("#videos, .video-section") || gridEl;
+      lookbookSectionObserver = new IntersectionObserver((entries)=>{
         entries.forEach((entry)=>{
-          visibilityMap.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0);
+          if(!entry.isIntersecting && activeLookbookCard){
+            deactivateLookbookCard(activeLookbookCard);
+          }
         });
-        syncViewportAutoplay();
-      }, { threshold: [0, 0.25, 0.35, 0.65, 0.85, 1] });
+      }, { threshold: [0] });
+      lookbookSectionObserver.observe(lookbookSection);
 
-      cards.forEach((card)=>observer.observe(card));
-      gridEl._lookbookObserver = observer;
+      lookbookCardsObserver = new IntersectionObserver((entries)=>{
+        entries.forEach((entry)=>{
+          if(activeLookbookCard === entry.target && !entry.isIntersecting){
+            deactivateLookbookCard(activeLookbookCard);
+          }
+        });
+      }, { threshold: [0] });
+      cards.forEach((card)=>lookbookCardsObserver.observe(card));
+      gridEl._lookbookObserver = lookbookCardsObserver;
     }
   }
 
   function mountEmbedMedia(containerEl, rawUrl, options = {}){
     if(!containerEl) return;
+    if(options.lookbookMode && !options.immediate){
+      containerEl._lookbookSpec = { rawUrl, options: { ...options, immediate: true } };
+      renderPausedPreviewFacade(containerEl, rawUrl, options);
+      return;
+    }
     containerEl.innerHTML = buildEmbedMediaHtml(rawUrl, options);
     wireEmbedMediaInteractions(containerEl);
   }
@@ -508,47 +677,71 @@
       const wrap=document.createElement("div");
       wrap.className="video-frame-wrap lookbook-frame-wrap";
 
-      const facade=document.createElement("button");
-      facade.type="button";
-      facade.className="video-facade-btn lookbook-facade-btn";
-      facade.setAttribute("aria-label", "Play " + title + " lookbook");
+      const renderPromoFacade = ()=>{
+        wrap.innerHTML="";
+        const facade=document.createElement("button");
+        facade.type="button";
+        facade.className="video-facade-btn lookbook-facade-btn";
+        facade.setAttribute("aria-label", "Play " + title + " lookbook");
 
-      const thumb=document.createElement("img");
-      thumb.className="video-facade-thumb";
-      thumb.src="https://i.ytimg.com/vi/"+videoId+"/hqdefault.jpg";
-      thumb.alt="BYE FASHIONS — " + title;
-      thumb.loading="lazy";
-      thumb.addEventListener("error", ()=>{ thumb.remove(); });
+        const thumb=document.createElement("img");
+        thumb.className="video-facade-thumb";
+        thumb.src="https://i.ytimg.com/vi/"+videoId+"/hqdefault.jpg";
+        thumb.alt="BYE FASHIONS — " + title;
+        thumb.loading="lazy";
+        thumb.addEventListener("error", ()=>{ thumb.remove(); });
 
-      const scrim=document.createElement("span");
-      scrim.className="video-facade-scrim";
+        const scrim=document.createElement("span");
+        scrim.className="video-facade-scrim";
 
-      const topTag=document.createElement("span");
-      topTag.className="lookbook-kicker";
-      topTag.textContent=kicker;
+        const topTag=document.createElement("span");
+        topTag.className="lookbook-kicker";
+        topTag.textContent=kicker;
 
-      const playCircle=document.createElement("span");
-      playCircle.className="video-facade-play";
-      playCircle.setAttribute("aria-hidden", "true");
-      playCircle.textContent="▶";
+        const playCircle=document.createElement("span");
+        playCircle.className="video-facade-play";
+        playCircle.setAttribute("aria-hidden", "true");
+        playCircle.textContent="▶";
 
-      const tag=document.createElement("span");
-      tag.className="video-facade-label";
-      tag.textContent=title;
+        const tag=document.createElement("span");
+        tag.className="video-facade-label";
+        tag.textContent=title + " · Play Reel";
 
-      facade.append(thumb, scrim, topTag, playCircle, tag);
-      facade.addEventListener("click", ()=>{
+        facade.append(thumb, scrim, topTag, playCircle, tag);
+        facade.addEventListener("click", (event)=>{
+          event.preventDefault();
+          event.stopPropagation();
+          activateLookbookCard(host);
+        });
+        wrap.appendChild(facade);
+      };
+
+      host._restorePromoPreview = renderPromoFacade;
+      host._activatePromoEmbed = ()=>{
+        wrap.innerHTML="";
         const frame=document.createElement("iframe");
-        frame.src="https://www.youtube.com/embed/"+videoId+"?autoplay=1&rel=0&playsinline=1";
+        frame.src="https://www.youtube.com/embed/"+videoId+"?autoplay=1&rel=0&playsinline=1&enablejsapi=1";
         frame.title="BYE FASHIONS — " + title;
         frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         frame.allowFullscreen=true;
         frame.referrerPolicy="strict-origin-when-cross-origin";
-        wrap.innerHTML="";
-        wrap.appendChild(frame);
-      });
 
-      wrap.appendChild(facade);
+        const stopBtn=document.createElement("button");
+        stopBtn.type="button";
+        stopBtn.className="lookbook-stop-btn";
+        stopBtn.setAttribute("aria-label", "Pause reel and return to preview");
+        stopBtn.title="Pause Reel";
+        stopBtn.textContent="■ Pause";
+        stopBtn.addEventListener("click", (event)=>{
+          event.preventDefault();
+          event.stopPropagation();
+          deactivateLookbookCard(host);
+        });
+
+        wrap.append(frame, stopBtn);
+      };
+
+      renderPromoFacade();
 
       const fallback=document.createElement("a");
       fallback.className="video-fallback-link";
@@ -559,6 +752,7 @@
 
       host.append(wrap, fallback);
     });
+    setupLookbookAutoplay(lookbookGrid);
     if(typeof window.initAll3DTiles === "function"){
       window.initAll3DTiles();
     }
