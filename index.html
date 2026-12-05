@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=33">
+  <link rel="stylesheet" href="styles.css?v=34">
 </head>
 <body>
   <header class="site-header">
@@ -319,6 +319,7 @@
         </div>
         <h3 class="quick-view-title" id="qvTitle"></h3>
         <div class="quick-view-price" id="qvPrice"></div>
+        <div class="quick-view-specs-row" id="qvSpecsRow" hidden></div>
         <div class="quick-view-colors-block" id="qvColorsBlock" hidden>
           <div class="quick-view-sizes-head">
             <span>Color: <strong id="qvSelectedColorName"></strong></span>
@@ -611,6 +612,7 @@
       const qvCategoryEl = document.getElementById("qvCategory");
       const qvTitleEl = document.getElementById("qvTitle");
       const qvPriceEl = document.getElementById("qvPrice");
+      const qvSpecsRowEl = document.getElementById("qvSpecsRow");
       const qvColorsBlockEl = document.getElementById("qvColorsBlock");
       const qvSelectedColorNameEl = document.getElementById("qvSelectedColorName");
       const qvColorsEl = document.getElementById("qvColors");
@@ -2210,6 +2212,44 @@
         return selectedSize;
       }
 
+      function getVisibleProductSpecs(product) {
+        if (!product || product.showSpecsOnWebsite !== true) return [];
+        const fields = ["fitType", "stretchType", "sleeveType", "collarType", "fabricPattern"];
+        const seen = new Set();
+        const specs = [];
+        for (const key of fields) {
+          const raw = product[key];
+          if (raw === null || raw === undefined) continue;
+          const clean = String(raw).trim();
+          const lower = clean.toLowerCase();
+          if (!clean || lower === "none" || lower === "null" || lower === "undefined") continue;
+          if (!seen.has(lower)) {
+            seen.add(lower);
+            specs.push(clean);
+          }
+        }
+        return specs;
+      }
+
+      function renderSpecsPills(containerEl, product) {
+        if (!containerEl) return;
+        const specs = getVisibleProductSpecs(product);
+        containerEl.innerHTML = "";
+        if (specs.length === 0) {
+          containerEl.hidden = true;
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        for (const label of specs) {
+          const pill = document.createElement("span");
+          pill.className = "spec-pill-tag";
+          pill.textContent = label;
+          frag.appendChild(pill);
+        }
+        containerEl.appendChild(frag);
+        containerEl.hidden = false;
+      }
+
       function createProductCard(product) {
         const name = String(product.name || "Untitled Item").trim();
         const formattedPrice = formatPrice(product.price);
@@ -2246,6 +2286,13 @@
 
         header.append(title, price);
         body.appendChild(header);
+
+        const specsRow = document.createElement("div");
+        specsRow.className = "product-specs-row";
+        renderSpecsPills(specsRow, product);
+        if (!specsRow.hidden) {
+          body.appendChild(specsRow);
+        }
 
         let colorsWrap = null;
         let colorNameEl = null;
@@ -2702,6 +2749,7 @@
         if (qvCategoryEl) qvCategoryEl.textContent = category;
         qvTitleEl.textContent = name;
         qvPriceEl.textContent = formattedPrice;
+        renderSpecsPills(qvSpecsRowEl, product);
 
         if (qvShareBtnEl) {
           qvShareBtnEl.onclick = () => shareProduct(product);
@@ -4178,7 +4226,10 @@
         (snapshot) => {
           hasLoaded = true;
           liveProducts = snapshot.docs
-            .map((doc) => ({ id: doc.id, ...doc.data() }))
+            .map((doc) => {
+              const { costPrice: _omitCostPrice, ...publicData } = doc.data() || {};
+              return { id: doc.id, ...publicData };
+            })
             .filter((product) => !isProductOutOfStock(product))
             .sort((a, b) => {
               const timeDiff = getTimestampMs(b.createdAt || b.updatedAt) - getTimestampMs(a.createdAt || a.updatedAt);
