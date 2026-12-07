@@ -16,8 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=35">
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
   <header class="site-header">
@@ -400,38 +399,25 @@
           <a class="cart-visit-link" id="cartVisitStoreLink" href="#visit">Want to try it on first? Visit our Madanapalle store in person →</a>
         </div>
         <div class="cart-customer-fields" id="cartCustomerFields">
-          <input type="text" id="cartCustomerName" placeholder="Your Name (optional)" aria-label="Your Name">
-          <input type="tel" id="cartCustomerPhone" placeholder="Mobile / WhatsApp Number" aria-label="Mobile or WhatsApp Number">
-          <input type="text" id="cart-customer-town" placeholder="Full Delivery Address, Town &amp; Pincode" aria-label="Full Delivery Address, Town and Pincode">
-          <p class="cart-town-error" id="cartTownError" role="alert" hidden></p>
+          <input type="text" id="cartCustomerName" autocomplete="name" required placeholder="Full Name *" aria-label="Full Name">
+          <input type="tel" id="cartCustomerPhone" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="10-Digit Mobile Number *" aria-label="10-Digit Mobile Number">
+          <textarea id="cartAddressLine1" rows="2" maxlength="400" autocomplete="street-address" required placeholder="Full Address (House / Flat No., Street, Area, Landmark) *" aria-label="Full Delivery Address"></textarea>
+          <div class="cart-field-row">
+            <input type="text" id="cartCity" autocomplete="address-level2" required placeholder="City / Town *" aria-label="City or Town">
+            <input type="text" id="cartState" autocomplete="address-level1" required placeholder="State *" aria-label="State">
+          </div>
+          <input type="text" id="cartPincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" required placeholder="6-Digit Pincode *" aria-label="6-Digit Pincode">
+          <p class="cart-town-error" id="cartCheckoutError" role="alert" hidden></p>
         </div>
-        <div class="cart-payment-selector" id="cartPaymentSelector">
-          <span class="cart-payment-heading">Payment Method</span>
-          <div class="cart-payment-options" role="radiogroup" aria-label="Payment Method">
-            <button type="button" class="cart-payment-option is-active" id="payOptUpi" data-method="UPI" aria-checked="true">
-              <strong>Pay Online via UPI</strong>
-              <span>Instant Confirmation</span>
-            </button>
-            <button type="button" class="cart-payment-option" id="payOptCod" data-method="COD" aria-checked="false">
-              <strong>Cash on Delivery</strong>
-              <span>Pay on Arrival (COD)</span>
-            </button>
+        <div class="cart-cod-badge-card" id="cartCodBadgeCard" aria-label="Payment Method: Cash on Delivery">
+          <div class="cart-cod-badge-top">
+            <span class="cart-cod-pill">CASH ON DELIVERY (COD) AVAILABLE</span>
           </div>
-          <div class="cart-upi-panel" id="cartUpiPanel">
-            <div class="cart-upi-qr-row">
-              <div class="cart-upi-qr-wrap" id="cartUpiQrContainer" aria-label="UPI Payment QR Code"></div>
-              <div class="cart-upi-info">
-                <div class="cart-upi-id-line" id="cartUpiIdLabel">UPI: byefashions@upi</div>
-                <a class="cart-upi-app-btn" id="cartUpiDeepLinkBtn" href="#">Pay with UPI App →</a>
-              </div>
-            </div>
-            <input type="text" class="cart-utr-input" id="cartUpiUtrInput" maxlength="24" placeholder="12-digit UPI UTR / Reference ID (optional)" aria-label="UPI UTR Reference ID">
-          </div>
-          <p class="cart-cod-note" id="cartCodPanel" hidden>Cash on Delivery selected. Pay the order total in cash upon delivery.</p>
+          <p class="cart-cod-desc">Pay in cash when your order arrives</p>
         </div>
         <div class="cart-policy-box" aria-label="Online Order Policy">
           <ul>
-            <li>UPI Instant Confirmation or Cash on Delivery (COD)</li>
+            <li>Cash on Delivery (COD) Available</li>
             <li>Delivery charges applicable</li>
             <li>No Return or Exchange</li>
           </ul>
@@ -538,22 +524,8 @@
         <strong id="receiptSubtotal">₹0</strong>
       </div>
       <div class="receipt-meta-note" id="receiptDestination"></div>
-      <div class="receipt-upi-box" id="receiptUpiBox">
-        <div class="receipt-upi-head">
-          <span class="receipt-upi-kicker">QUICK PREPAID PAYMENT</span>
-          <span class="receipt-upi-meta">Order <strong id="receiptUpiOrderRef">#BYE-0000</strong> · Subtotal <strong id="receiptUpiSubtotal">₹0</strong></span>
-        </div>
-        <div class="receipt-upi-row">
-          <div>
-            <small>STORE UPI ID</small>
-            <strong id="receiptUpiId">byefashions@upi</strong>
-          </div>
-          <button type="button" class="receipt-copy-btn receipt-upi-copy-btn" id="receiptCopyUpiBtn">Copy UPI ID</button>
-        </div>
-        <p class="receipt-upi-note">Complete prepaid UPI payment and attach the payment screenshot in WhatsApp so our team can verify and dispatch.</p>
-      </div>
       <div class="receipt-reminder">
-        <strong>Next Step:</strong> Please send your order message and prepaid payment confirmation screenshot in the opened WhatsApp chat so our team can confirm (+ Delivery Charges Applicable) and dispatch.
+        <strong>Next Step:</strong> Please send your order message in the opened WhatsApp chat so our team can confirm (+ Delivery Charges Applicable) and dispatch via Cash on Delivery (COD).
       </div>
       <div class="receipt-actions">
         <a class="cart-checkout-btn receipt-wa-reopen" id="receiptReopenWa" href="#" target="_blank" rel="noopener noreferrer">
@@ -681,10 +653,6 @@
       const receiptTotalLabelEl = document.getElementById("receiptTotalLabel");
       const receiptSubtotalEl = document.getElementById("receiptSubtotal");
       const receiptDestinationEl = document.getElementById("receiptDestination");
-      const receiptUpiOrderRefEl = document.getElementById("receiptUpiOrderRef");
-      const receiptUpiSubtotalEl = document.getElementById("receiptUpiSubtotal");
-      const receiptUpiIdEl = document.getElementById("receiptUpiId");
-      const receiptCopyUpiBtnEl = document.getElementById("receiptCopyUpiBtn");
       const receiptReopenWaEl = document.getElementById("receiptReopenWa");
 
       const cartTriggerEl = document.getElementById("cartTrigger");
@@ -705,98 +673,32 @@
       const cartCheckoutBtnEl = document.getElementById("cartCheckoutBtn");
       const cartCustomerNameEl = document.getElementById("cartCustomerName");
       const cartCustomerPhoneEl = document.getElementById("cartCustomerPhone");
-      const cartCustomerTownEl = document.getElementById("cart-customer-town");
-      const cartTownErrorEl = document.getElementById("cartTownError");
-      const payOptUpiEl = document.getElementById("payOptUpi");
-      const payOptCodEl = document.getElementById("payOptCod");
-      const cartUpiPanelEl = document.getElementById("cartUpiPanel");
-      const cartCodPanelEl = document.getElementById("cartCodPanel");
-      const cartUpiQrContainerEl = document.getElementById("cartUpiQrContainer");
-      const cartUpiIdLabelEl = document.getElementById("cartUpiIdLabel");
-      const cartUpiDeepLinkBtnEl = document.getElementById("cartUpiDeepLinkBtn");
-      const cartUpiUtrInputEl = document.getElementById("cartUpiUtrInput");
+      const cartAddressLine1El = document.getElementById("cartAddressLine1");
+      const cartCityEl = document.getElementById("cartCity");
+      const cartStateEl = document.getElementById("cartState");
+      const cartPincodeEl = document.getElementById("cartPincode");
+      const cartCheckoutErrorEl = document.getElementById("cartCheckoutError");
 
-      let selectedPaymentMethod = "UPI";
-      let liveStoreUpiId = (window.BYE_CONFIG && window.BYE_CONFIG.upiId) || "byefashions@upi";
-      let liveShopName = (window.BYE_CONFIG && window.BYE_CONFIG.shopName) || "BYE FASHIONS";
       let draftCheckoutOrderId = "";
 
-      async function loadStorePaymentConfig() {
-        try {
-          const snap = await getDoc(doc(db, "app_settings", "store_config"));
-          if (snap.exists()) {
-            const cfg = snap.data() || {};
-            const remoteUpi = (cfg.upiId || cfg.storeUpiId || cfg.shopUpiId || "").toString().trim();
-            const remoteShop = (cfg.shopName || cfg.storeName || "").toString().trim();
-            if (remoteUpi) liveStoreUpiId = remoteUpi;
-            if (remoteShop) liveShopName = remoteShop;
-            updateCartPaymentUi();
-          }
-        } catch (err) {
-          console.warn("Store config fetch notice:", err);
-        }
+      function getStructuredCustomerDetails() {
+        const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
+        const customerPhone = cartCustomerPhoneEl ? cartCustomerPhoneEl.value.replace(/\D/g, "").slice(-10) : "";
+        const addressLine1 = cartAddressLine1El ? cartAddressLine1El.value.trim() : "";
+        const city = cartCityEl ? cartCityEl.value.trim() : "";
+        const state = cartStateEl ? cartStateEl.value.trim() : "";
+        const pincode = cartPincodeEl ? cartPincodeEl.value.replace(/\D/g, "").slice(0, 6) : "";
+        const deliveryAddress = [addressLine1, city, state].filter(Boolean).join(", ") + (pincode ? ` - ${pincode}` : "");
+        return {
+          customerName,
+          customerPhone,
+          addressLine1,
+          city,
+          state,
+          pincode,
+          deliveryAddress
+        };
       }
-
-      function buildUpiPaymentUri(amount, orderRef) {
-        const cleanUpi = liveStoreUpiId || "byefashions@upi";
-        const cleanShop = liveShopName || "BYE FASHIONS";
-        const amt = Math.max(0, Number(amount) || 0).toFixed(2);
-        const note = orderRef || "BYE-ORDER";
-        return `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(cleanShop)}&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`;
-      }
-
-      function updateCartPaymentUi() {
-        if (payOptUpiEl) {
-          const isUpi = selectedPaymentMethod === "UPI";
-          payOptUpiEl.classList.toggle("is-active", isUpi);
-          payOptUpiEl.setAttribute("aria-checked", String(isUpi));
-        }
-        if (payOptCodEl) {
-          const isCod = selectedPaymentMethod === "COD";
-          payOptCodEl.classList.toggle("is-active", isCod);
-          payOptCodEl.setAttribute("aria-checked", String(isCod));
-        }
-        if (cartUpiPanelEl) cartUpiPanelEl.hidden = selectedPaymentMethod !== "UPI";
-        if (cartCodPanelEl) cartCodPanelEl.hidden = selectedPaymentMethod !== "COD";
-
-        const validItems = bagItems.filter((item) => !item.unavailable);
-        const comboBreakdown = getBagComboBreakdown(validItems);
-        const payable = comboBreakdown.finalTotal;
-        if (!draftCheckoutOrderId) {
-          draftCheckoutOrderId = typeof generateOrderId === "function" ? generateOrderId() : "BYE-ORDER";
-        }
-        const upiUri = buildUpiPaymentUri(payable, draftCheckoutOrderId);
-        if (cartUpiIdLabelEl) cartUpiIdLabelEl.textContent = `UPI: ${liveStoreUpiId}`;
-        if (cartUpiDeepLinkBtnEl) cartUpiDeepLinkBtnEl.href = upiUri;
-        if (cartUpiQrContainerEl) {
-          if (typeof window.qrcode === "function") {
-            try {
-              const qr = window.qrcode(0, "M");
-              qr.addData(upiUri);
-              qr.make();
-              cartUpiQrContainerEl.innerHTML = qr.createSvgTag({ scalable: true, margin: 1 });
-            } catch (_) {
-              cartUpiQrContainerEl.textContent = "QR";
-            }
-          } else {
-            cartUpiQrContainerEl.textContent = "UPI QR";
-          }
-        }
-      }
-
-      if (payOptUpiEl) {
-        payOptUpiEl.addEventListener("click", () => {
-          selectedPaymentMethod = "UPI";
-          updateCartPaymentUi();
-        });
-      }
-      if (payOptCodEl) {
-        payOptCodEl.addEventListener("click", () => {
-          selectedPaymentMethod = "COD";
-          updateCartPaymentUi();
-        });
-      }
-      void loadStorePaymentConfig();
       const cartVisitStoreLinkEl = document.getElementById("cartVisitStoreLink");
       const mobileBagBarEl = document.getElementById("mobileBagBar");
       const mobileBagCountEl = document.getElementById("mobileBagCount");
@@ -1303,8 +1205,14 @@
 
       function buildBagCheckoutUrl(orderId) {
         const phoneDigits = (window.BYE_CONFIG && window.BYE_CONFIG.phoneDigits) || "918143060470";
-        const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
-        const customerTown = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
+        const {
+          customerName,
+          customerPhone,
+          addressLine1,
+          city,
+          state,
+          pincode
+        } = getStructuredCustomerDetails();
 
         const validItems = bagItems.filter((item) => !item.unavailable);
         const comboBreakdown = getBagComboBreakdown(validItems);
@@ -1339,28 +1247,27 @@
         }
 
         if (customerName) parts.push(`Name: ${customerName}`);
-        const customerPhone = cartCustomerPhoneEl ? cartCustomerPhoneEl.value.trim() : "";
-        if (customerPhone) parts.push(`Phone: ${customerPhone}`);
-        if (customerTown) parts.push(`Delivery Address: ${customerTown}`);
-        const upiUtr = cartUpiUtrInputEl ? cartUpiUtrInputEl.value.trim() : "";
-        if (selectedPaymentMethod === "UPI") {
-          parts.push(`Payment: Online UPI (${liveStoreUpiId})${upiUtr ? ` · UTR: ${upiUtr}` : ""}`);
-        } else {
-          parts.push("Payment: Cash on Delivery (COD)");
-        }
+        if (customerPhone) parts.push(`Mobile: ${customerPhone}`);
+        if (addressLine1) parts.push(`Address: ${addressLine1}`);
+        if (city) parts.push(`City / Town: ${city}`);
+        if (state) parts.push(`State: ${state}`);
+        if (pincode) parts.push(`Pincode: ${pincode}`);
+        parts.push("Payment: Cash on Delivery (COD)");
         parts.push("Note: Delivery Charges Applicable & No Return/Exchange policy.");
 
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
       }
 
       async function logOnlineOrderToFirestore(orderId) {
-        const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
-        const customerPhone = cartCustomerPhoneEl ? cartCustomerPhoneEl.value.trim() : "";
-        const town = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
-        const pincodeMatch = town.match(/\b\d{6}\b/);
-        const pincode = pincodeMatch ? pincodeMatch[0] : "";
-        const upiUtr = cartUpiUtrInputEl ? cartUpiUtrInputEl.value.trim() : "";
-        const isUpi = selectedPaymentMethod === "UPI";
+        const {
+          customerName,
+          customerPhone,
+          addressLine1,
+          city,
+          state,
+          pincode,
+          deliveryAddress
+        } = getStructuredCustomerDetails();
         const validItems = bagItems.filter((item) => !item.unavailable);
         const comboBreakdown = getBagComboBreakdown(validItems);
         const items = validItems.map((item) => ({
@@ -1385,12 +1292,14 @@
           finalTotal: comboBreakdown.finalTotal,
           customerName,
           customerPhone,
-          town,
-          deliveryAddress: town,
+          addressLine1,
+          city,
+          state,
           pincode,
-          paymentMethod: isUpi ? "UPI" : "COD",
-          paymentStatus: isUpi ? "UPI_PENDING_VERIFY" : "COD_PENDING",
-          upiUtr: isUpi ? upiUtr : "",
+          town: city,
+          deliveryAddress,
+          paymentMethod: "COD",
+          paymentStatus: "COD_PENDING",
           status: "PENDING",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
@@ -1719,7 +1628,6 @@
           cartSubtotalLabelTextEl.textContent = comboBreakdown.comboDiscount > 0 ? "Final Payable Total" : "Subtotal";
         }
         cartSubtotalEl.textContent = formatPrice(finalPayable);
-        updateCartPaymentUi();
         if (cartAvailabilityNoticeEl) {
           cartAvailabilityNoticeEl.hidden = !hasIssues;
           if (cartAvailabilityTextEl) {
@@ -3218,7 +3126,7 @@
         }
       }
 
-      function openOrderReceiptModal({ orderId, items, subtotal, comboDiscount = 0, customerName, town }, waUrl) {
+      function openOrderReceiptModal({ orderId, items, subtotal, comboDiscount = 0, customerName, customerPhone, deliveryAddress, town }, waUrl) {
         if (!receiptModalEl || !receiptOrderIdEl || !receiptItemsListEl || !receiptSubtotalEl) return;
         if (typeof window.pauseActiveLookbookReel === "function") window.pauseActiveLookbookReel();
         receiptOrderIdEl.textContent = `#${orderId}`;
@@ -3258,24 +3166,11 @@
         if (receiptDestinationEl) {
           const parts = [];
           if (customerName) parts.push(`Name: ${customerName}`);
-          if (town) parts.push(`Town / City: ${town}`);
+          if (customerPhone) parts.push(`Mobile: ${customerPhone}`);
+          const addr = deliveryAddress || town;
+          if (addr) parts.push(`Delivery: ${addr}`);
+          parts.push("Payment: Cash on Delivery (COD)");
           receiptDestinationEl.textContent = parts.join(" • ");
-        }
-
-        const storeUpiId = (window.BYE_CONFIG && window.BYE_CONFIG.upiId)
-          ? String(window.BYE_CONFIG.upiId).trim()
-          : "byefashions@upi";
-        if (receiptUpiOrderRefEl) receiptUpiOrderRefEl.textContent = `#${orderId}`;
-        if (receiptUpiSubtotalEl) receiptUpiSubtotalEl.textContent = formatPrice(subtotal);
-        if (receiptUpiIdEl) receiptUpiIdEl.textContent = liveStoreUpiId;
-
-        if (receiptCopyUpiBtnEl) {
-          receiptCopyUpiBtnEl.textContent = "Copy UPI ID";
-          receiptCopyUpiBtnEl.onclick = async () => {
-            await copyTextToClipboard(storeUpiId);
-            flashButtonLabel(receiptCopyUpiBtnEl, "Copied ✓");
-            showToast(`UPI ID ${storeUpiId} copied — attach screenshot in WhatsApp`);
-          };
         }
 
         if (receiptReopenWaEl) {
@@ -3502,15 +3397,20 @@
         });
       }
 
-      [cartCustomerNameEl, cartCustomerTownEl].forEach((input) => {
+      [
+        cartCustomerNameEl,
+        cartCustomerPhoneEl,
+        cartAddressLine1El,
+        cartCityEl,
+        cartStateEl,
+        cartPincodeEl
+      ].forEach((input) => {
         if (!input) return;
         input.addEventListener("input", () => {
-          if (input === cartCustomerTownEl && cartCustomerTownEl.value.trim()) {
-            cartCustomerTownEl.classList.remove("is-invalid");
-            if (cartTownErrorEl) {
-              cartTownErrorEl.textContent = "";
-              cartTownErrorEl.hidden = true;
-            }
+          input.classList.remove("is-invalid");
+          if (cartCheckoutErrorEl) {
+            cartCheckoutErrorEl.textContent = "";
+            cartCheckoutErrorEl.hidden = true;
           }
         });
       });
@@ -3529,16 +3429,58 @@
             return;
           }
 
-          const townVal = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
-          if (!townVal) {
-            if (cartCustomerTownEl) {
-              cartCustomerTownEl.classList.add("is-invalid");
-              cartCustomerTownEl.focus();
+          const {
+            customerName,
+            customerPhone,
+            addressLine1,
+            city,
+            state,
+            pincode,
+            deliveryAddress
+          } = getStructuredCustomerDetails();
+
+          const showFieldError = (el, msg) => {
+            if (el) {
+              el.classList.add("is-invalid");
+              el.focus();
             }
-            if (cartTownErrorEl) {
-              cartTownErrorEl.textContent = "Please enter your town or city for delivery";
-              cartTownErrorEl.hidden = false;
+            if (cartCheckoutErrorEl) {
+              cartCheckoutErrorEl.textContent = msg;
+              cartCheckoutErrorEl.hidden = false;
             }
+          };
+
+          [
+            cartCustomerNameEl,
+            cartCustomerPhoneEl,
+            cartAddressLine1El,
+            cartCityEl,
+            cartStateEl,
+            cartPincodeEl
+          ].forEach((el) => el && el.classList.remove("is-invalid"));
+
+          if (!customerName) {
+            showFieldError(cartCustomerNameEl, "Please enter your Full Name.");
+            return;
+          }
+          if (!/^\d{10}$/.test(customerPhone)) {
+            showFieldError(cartCustomerPhoneEl, "Please enter a valid 10-digit Mobile Number.");
+            return;
+          }
+          if (!addressLine1) {
+            showFieldError(cartAddressLine1El, "Please enter your Full Delivery Address.");
+            return;
+          }
+          if (!city) {
+            showFieldError(cartCityEl, "Please enter your City / Town.");
+            return;
+          }
+          if (!state) {
+            showFieldError(cartStateEl, "Please enter your State.");
+            return;
+          }
+          if (!/^\d{6}$/.test(pincode)) {
+            showFieldError(cartPincodeEl, "Please enter a valid 6-digit Pincode.");
             return;
           }
 
@@ -3552,20 +3494,22 @@
             items: validItems.map((item) => ({ ...item })),
             subtotal: comboBreakdown.finalTotal,
             comboDiscount: comboBreakdown.comboDiscount,
-            customerName: cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "",
-            town: townVal
+            customerName,
+            customerPhone,
+            deliveryAddress,
+            town: city
           };
 
           cartCheckoutBtnEl.disabled = true;
-          if (cartTownErrorEl) cartTownErrorEl.hidden = true;
+          if (cartCheckoutErrorEl) cartCheckoutErrorEl.hidden = true;
           try {
             await logOnlineOrderToFirestore(orderId);
           } catch (err) {
             cartCheckoutBtnEl.disabled = false;
             const msg = `Could not save order to server (${err?.message || "network error"}). Please check your connection and try again.`;
-            if (cartTownErrorEl) {
-              cartTownErrorEl.textContent = msg;
-              cartTownErrorEl.hidden = false;
+            if (cartCheckoutErrorEl) {
+              cartCheckoutErrorEl.textContent = msg;
+              cartCheckoutErrorEl.hidden = false;
             }
             window.alert(msg);
             return;
