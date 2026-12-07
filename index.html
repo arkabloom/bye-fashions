@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=36">
+  <link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
   <header class="site-header">
@@ -409,15 +409,15 @@
           <input type="text" id="cartPincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" required placeholder="6-Digit Pincode *" aria-label="6-Digit Pincode">
           <p class="cart-town-error" id="cartCheckoutError" role="alert" hidden></p>
         </div>
-        <div class="cart-cod-badge-card" id="cartCodBadgeCard" aria-label="Payment Method: Cash on Delivery">
-          <div class="cart-cod-badge-top">
-            <span class="cart-cod-pill">CASH ON DELIVERY (COD) AVAILABLE</span>
+        <div class="cart-whatsapp-pay-card" id="cartWhatsappPayCard" aria-label="Payment Method: Manual Payment via WhatsApp">
+          <div class="cart-whatsapp-pay-head">
+            <span class="cart-whatsapp-pay-pill">MANUAL PAYMENT VIA WHATSAPP</span>
           </div>
-          <p class="cart-cod-desc">Pay in cash when your order arrives</p>
+          <p class="cart-whatsapp-pay-desc">No online payment gateway. Please pay the full order amount plus applicable delivery charges directly via WhatsApp after placing your order.</p>
         </div>
         <div class="cart-policy-box" aria-label="Online Order Policy">
           <ul>
-            <li>Cash on Delivery (COD) Available</li>
+            <li>Pay via WhatsApp (Full Amount + Delivery Charges)</li>
             <li>Delivery charges applicable</li>
             <li>No Return or Exchange</li>
           </ul>
@@ -525,7 +525,7 @@
       </div>
       <div class="receipt-meta-note" id="receiptDestination"></div>
       <div class="receipt-reminder">
-        <strong>Next Step:</strong> Please send your order message in the opened WhatsApp chat so our team can confirm (+ Delivery Charges Applicable) and dispatch via Cash on Delivery (COD).
+        <strong>Next Step:</strong> Please send your order message in the opened WhatsApp chat and pay the full order amount plus applicable delivery charges directly via WhatsApp so our team can confirm and dispatch.
       </div>
       <div class="receipt-actions">
         <a class="cart-checkout-btn receipt-wa-reopen" id="receiptReopenWa" href="#" target="_blank" rel="noopener noreferrer">
@@ -1252,7 +1252,7 @@
         if (city) parts.push(`City / Town: ${city}`);
         if (state) parts.push(`State: ${state}`);
         if (pincode) parts.push(`Pincode: ${pincode}`);
-        parts.push("Payment: Cash on Delivery (COD)");
+        parts.push("Payment: Full Amount + Delivery Charges to be paid directly via WhatsApp.");
         parts.push("Note: Delivery Charges Applicable & No Return/Exchange policy.");
 
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
@@ -1288,6 +1288,7 @@
           comboDiscount: comboBreakdown.comboDiscount,
           appliedCombos: comboBreakdown.appliedCombos,
           subtotal: comboBreakdown.finalTotal,
+          deliveryCharge: 0,
           totalAmount: comboBreakdown.finalTotal,
           finalTotal: comboBreakdown.finalTotal,
           customerName,
@@ -1298,8 +1299,8 @@
           pincode,
           town: city,
           deliveryAddress,
-          paymentMethod: "COD",
-          paymentStatus: "COD_PENDING",
+          paymentMethod: "WHATSAPP_MANUAL",
+          paymentStatus: "AWAITING_WHATSAPP_PAYMENT",
           status: "PENDING",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
@@ -3169,7 +3170,7 @@
           if (customerPhone) parts.push(`Mobile: ${customerPhone}`);
           const addr = deliveryAddress || town;
           if (addr) parts.push(`Delivery: ${addr}`);
-          parts.push("Payment: Cash on Delivery (COD)");
+          parts.push("Payment: Manual Payment via WhatsApp (Full Amount + Delivery Charges)");
           receiptDestinationEl.textContent = parts.join(" • ");
         }
 

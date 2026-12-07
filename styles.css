@@ -3267,23 +3267,23 @@ body.modal-open {
   background: #FFF9F9;
 }
 
-.cart-cod-badge-card {
+.cart-whatsapp-pay-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
+  gap: 5px;
+  padding: 11px 12px;
   border-radius: 12px;
   background: #F4FBF6;
   border: 1.5px solid #15803D;
 }
 
-.cart-cod-badge-top {
+.cart-whatsapp-pay-head {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.cart-cod-pill {
+.cart-whatsapp-pay-pill {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
@@ -3292,10 +3292,11 @@ body.modal-open {
   color: #14532D;
 }
 
-.cart-cod-desc {
+.cart-whatsapp-pay-desc {
   margin: 0;
   font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.45;
   color: #1C1917;
 }
 
