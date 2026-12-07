@@ -191,9 +191,9 @@
           <span class="section-index">03 / TRACKER</span>
         </div>
         <div class="order-tracker-card" id="orderTrackerCard" data-tilt-card>
-          <p class="order-tracker-intro">Enter your BYE FASHIONS order reference (for example <strong>#BYE-4F9K</strong>) to view live confirmation and dispatch status.</p>
+          <p class="order-tracker-intro">Enter your BYE FASHIONS order reference (e.g. <strong>#BYE-4F9K</strong>) or mobile number to view live courier dispatch &amp; tracking updates.</p>
           <form class="order-tracker-form" id="orderTrackForm">
-            <input type="text" id="orderTrackInput" placeholder="Enter Order ID (e.g. #BYE-4F9K)" aria-label="Order reference ID" autocomplete="off">
+            <input type="text" id="orderTrackInput" placeholder="Enter Order ID (#BYE-4F9K) or Mobile Number" aria-label="Order reference ID or mobile number" autocomplete="off">
             <button type="submit" class="button button-gold order-track-btn" id="orderTrackBtn">Track Order</button>
           </form>
           <div class="order-track-result" id="orderTrackResult" aria-live="polite" hidden></div>
@@ -4005,16 +4005,20 @@
           orderTrackBtnEl.textContent = "Checking…";
         }
         try {
+          const digitsOnly = normalizedCode.replace(/\D/g, "");
           let snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", normalizedCode)));
           if (snap.empty) {
             snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", `#${normalizedCode}`)));
+          }
+          if (snap.empty && digitsOnly.length >= 10) {
+            snap = await getDocs(query(collection(db, "online_orders"), where("customerPhone", "==", digitsOnly.slice(-10))));
           }
           if (snap.empty) {
             orderTrackResultEl.hidden = false;
             orderTrackResultEl.innerHTML = "";
             const errP = document.createElement("p");
             errP.className = "order-track-error";
-            errP.textContent = `No order found for #${normalizedCode}. Double-check your receipt reference or contact us on WhatsApp.`;
+            errP.textContent = `No order found for ${normalizedCode}. Double-check your receipt reference or contact us on WhatsApp.`;
             orderTrackResultEl.appendChild(errP);
             return;
           }
@@ -4034,16 +4038,41 @@
           head.className = "order-track-head";
           const refEl = document.createElement("strong");
           refEl.className = "order-track-ref";
-          refEl.textContent = `#${normalizedCode}`;
+          refEl.textContent = `#${String(orderDoc.orderId || normalizedCode).replace(/^#/, "")}`;
           const badge = document.createElement("span");
           badge.className = `order-track-status is-${statusMeta.tone}`;
-          badge.textContent = statusMeta.label;
+          badge.textContent = orderDoc.shippingStatus ? `${statusMeta.label} · ${orderDoc.shippingStatus}` : statusMeta.label;
           head.append(refEl, badge);
 
           const metaRow = document.createElement("div");
           metaRow.className = "order-track-meta";
           const destPart = orderDoc.town ? ` · Delivery: ${orderDoc.town}` : "";
-          metaRow.textContent = `Placed ${dateStr}${destPart}`;
+          const payPart = orderDoc.paymentMethod ? ` · ${orderDoc.paymentMethod}` : "";
+          metaRow.textContent = `Placed ${dateStr}${destPart}${payPart}`;
+
+          let courierBlock = null;
+          if (orderDoc.awbNumber || orderDoc.shippingStatus || (Array.isArray(orderDoc.trackingHistory) && orderDoc.trackingHistory.length > 0)) {
+            courierBlock = document.createElement("div");
+            courierBlock.className = "order-track-courier";
+            const courierHeader = document.createElement("div");
+            courierHeader.className = "order-track-courier-head";
+            const partnerName = orderDoc.courierPartner || orderDoc.courier || "Shadowfax";
+            courierHeader.innerHTML = `<strong>${partnerName}</strong>${orderDoc.awbNumber ? `<span>AWB: ${orderDoc.awbNumber}</span>` : ""}`;
+            courierBlock.appendChild(courierHeader);
+            if (Array.isArray(orderDoc.trackingHistory) && orderDoc.trackingHistory.length > 0) {
+              const timeline = document.createElement("ul");
+              timeline.className = "order-track-timeline";
+              orderDoc.trackingHistory.slice().reverse().forEach((ev) => {
+                const li = document.createElement("li");
+                const st = ev && ev.status ? String(ev.status) : "Update";
+                const loc = ev && ev.location ? ` · ${ev.location}` : "";
+                const ts = ev && ev.timestamp ? ` (${new Date(ev.timestamp).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})` : "";
+                li.textContent = `${st}${loc}${ts}`;
+                timeline.appendChild(li);
+              });
+              courierBlock.appendChild(timeline);
+            }
+          }
 
           const itemsWrap = document.createElement("div");
           itemsWrap.className = "order-track-items";
@@ -4073,7 +4102,9 @@
           tAmt.textContent = formatPrice(orderDoc.subtotal);
           totalRow.append(tLabel, tAmt);
 
-          orderTrackResultEl.append(head, metaRow, itemsWrap, totalRow);
+          orderTrackResultEl.append(head, metaRow);
+          if (courierBlock) orderTrackResultEl.appendChild(courierBlock);
+          orderTrackResultEl.append(itemsWrap, totalRow);
         } catch (err) {
           console.warn("Order status lookup failed:", err);
           orderTrackResultEl.hidden = false;
