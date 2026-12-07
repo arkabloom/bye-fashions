@@ -4025,9 +4025,15 @@
 
           const metaRow = document.createElement("div");
           metaRow.className = "order-track-meta";
+          const rawPayMethod = String(orderDoc.paymentMethod || "").trim().toUpperCase();
+          const rawPayStatus = String(orderDoc.paymentStatus || "").trim().toUpperCase();
+          const humanPaymentLabel = rawPayMethod === "COD"
+            ? "Cash on Delivery (COD)"
+            : (rawPayStatus === "PAID_WHATSAPP"
+                ? "Paid via WhatsApp"
+                : "Online Payment");
           const destPart = orderDoc.town ? ` · Delivery: ${orderDoc.town}` : "";
-          const payPart = orderDoc.paymentMethod ? ` · ${orderDoc.paymentMethod}` : "";
-          metaRow.textContent = `Placed ${dateStr}${destPart}${payPart}`;
+          metaRow.textContent = `Placed ${dateStr}${destPart} · ${humanPaymentLabel}`;
 
           let courierBlock = null;
           if (orderDoc.awbNumber || orderDoc.shippingStatus || (Array.isArray(orderDoc.trackingHistory) && orderDoc.trackingHistory.length > 0)) {
@@ -4103,22 +4109,24 @@
             summaryBox.appendChild(row);
           };
 
+          const formatInr = (amt) => `₹${Math.max(0, Number(amt) || 0).toLocaleString("en-IN")}`;
           const subtotalLabel = Number(orderDoc.comboDiscount) > 0
-            ? `Product Subtotal (Saved ${formatPrice(orderDoc.comboDiscount)})`
+            ? `Product Subtotal (Saved ${formatInr(orderDoc.comboDiscount)})`
             : "Product Subtotal";
-          addSummaryRow(subtotalLabel, formatPrice(productSubtotal));
+          addSummaryRow(subtotalLabel, formatInr(productSubtotal));
 
           const deliveryText = deliveryCharge > 0
-            ? formatPrice(deliveryCharge)
-            : (rawStatus === "PENDING" ? "To be updated" : formatPrice(0));
+            ? formatInr(deliveryCharge)
+            : (rawStatus === "PENDING" ? "To be updated" : formatInr(0));
           addSummaryRow("Delivery Charges", deliveryText);
 
           if (alreadyPaid > 0) {
-            addSummaryRow("Advance Paid", `-${formatPrice(alreadyPaid)}`, "is-paid");
+            addSummaryRow("Advance Paid", `-${formatInr(alreadyPaid)}`, "is-paid");
           }
-          addSummaryRow("Total Payable", formatPrice(totalPayable), "is-total");
+          addSummaryRow("Payment Mode", humanPaymentLabel);
+          addSummaryRow("Total Payable", formatInr(totalPayable), "is-total");
           if (alreadyPaid > 0 && remainingBalance > 0) {
-            addSummaryRow("Balance Due", formatPrice(remainingBalance), "is-due");
+            addSummaryRow("Balance Due", formatInr(remainingBalance), "is-due");
           }
 
           orderTrackResultEl.append(head, metaRow);
