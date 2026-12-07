@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=39">
+  <link rel="stylesheet" href="styles.css?v=40">
 </head>
 <body>
   <header class="site-header">
@@ -3951,187 +3951,251 @@
         });
       }
 
+      function buildOrderTrackCard(orderDoc, fallbackCode) {
+        const card = document.createElement("div");
+        card.className = "order-track-item-card";
+
+        const rawStatus = String(orderDoc.status || "PENDING").trim().toUpperCase();
+        const statusToneMap = {
+          CONFIRMED: "confirmed",
+          AWB_GENERATED: "confirmed",
+          IN_TRANSIT: "confirmed",
+          PENDING: "pending",
+          AWAITING_WHATSAPP_PAYMENT: "pending",
+          DELIVERED: "delivered",
+          PAID_WHATSAPP: "delivered",
+          COD_COLLECTED: "delivered",
+          DISPATCHED: "dispatched",
+          CANCELLED: "cancelled",
+          REJECTED: "cancelled"
+        };
+        const statusMeta = typeof window.formatOrderStatusBadge === "function"
+          ? window.formatOrderStatusBadge(orderDoc.status)
+          : {
+              label: rawStatus.replace(/_/g, " "),
+              tone: statusToneMap[rawStatus] || "pending"
+            };
+        const dateMs = getTimestampMs(orderDoc.createdAt);
+        const dateStr = dateMs
+          ? new Date(dateMs).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+          : "Recently logged";
+
+        const head = document.createElement("div");
+        head.className = "order-track-head";
+        const refEl = document.createElement("strong");
+        refEl.className = "order-track-ref";
+        refEl.textContent = `#${String(orderDoc.orderNumber || orderDoc.orderId || orderDoc.id || fallbackCode).replace(/^#/, "")}`;
+        const badge = document.createElement("span");
+        badge.className = `order-track-status is-${statusMeta.tone}`;
+        badge.textContent = orderDoc.shippingStatus ? `${statusMeta.label} · ${orderDoc.shippingStatus}` : statusMeta.label;
+        head.append(refEl, badge);
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "order-track-meta";
+        const rawPayMethod = String(orderDoc.paymentMethod || "").trim().toUpperCase();
+        const rawPayStatus = String(orderDoc.paymentStatus || "").trim().toUpperCase();
+        const humanPaymentLabel = rawPayMethod === "COD"
+          ? (rawPayStatus === "COD_COLLECTED" ? "COD Collected" : "Cash on Delivery (COD)")
+          : (rawPayStatus === "PAID_WHATSAPP"
+              ? "Paid via WhatsApp"
+              : "Online Payment");
+        const destPart = orderDoc.town ? ` · Delivery: ${orderDoc.town}` : "";
+        metaRow.textContent = `Placed ${dateStr}${destPart} · ${humanPaymentLabel}`;
+
+        let courierBlock = null;
+        if (orderDoc.awbNumber || orderDoc.shippingStatus || (Array.isArray(orderDoc.trackingHistory) && orderDoc.trackingHistory.length > 0)) {
+          courierBlock = document.createElement("div");
+          courierBlock.className = "order-track-courier";
+          const courierHeader = document.createElement("div");
+          courierHeader.className = "order-track-courier-head";
+          const partnerName = orderDoc.courierPartner || orderDoc.courier || "Shadowfax";
+          courierHeader.innerHTML = `<strong>${partnerName}</strong>${orderDoc.awbNumber ? `<span>AWB: ${orderDoc.awbNumber}</span>` : ""}`;
+          courierBlock.appendChild(courierHeader);
+          if (Array.isArray(orderDoc.trackingHistory) && orderDoc.trackingHistory.length > 0) {
+            const timeline = document.createElement("ul");
+            timeline.className = "order-track-timeline";
+            orderDoc.trackingHistory.slice().reverse().forEach((ev) => {
+              const li = document.createElement("li");
+              const st = ev && ev.status ? String(ev.status) : "Update";
+              const loc = ev && ev.location ? ` · ${ev.location}` : "";
+              const ts = ev && ev.timestamp ? ` (${new Date(ev.timestamp).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})` : "";
+              li.textContent = `${st}${loc}${ts}`;
+              timeline.appendChild(li);
+            });
+            courierBlock.appendChild(timeline);
+          }
+        }
+
+        const itemsWrap = document.createElement("div");
+        itemsWrap.className = "order-track-items";
+        const itemsArr = Array.isArray(orderDoc.items) ? orderDoc.items : [];
+        let computedItemsSum = 0;
+        itemsArr.forEach((it) => {
+          const line = document.createElement("div");
+          line.className = "order-track-item";
+          const bits = [];
+          if (it.size) bits.push(it.size);
+          if (it.color) bits.push(it.color);
+          const variant = bits.length ? ` (${bits.join(" • ")})` : "";
+          const leftSpan = document.createElement("span");
+          leftSpan.textContent = `${it.name || "Item"}${variant} × ${it.qty || 1}`;
+          const lineAmt = (Number(it.price) || 0) * (Number(it.qty) || 1);
+          computedItemsSum += lineAmt;
+          const rightStrong = document.createElement("strong");
+          rightStrong.textContent = formatPrice(lineAmt);
+          line.append(leftSpan, rightStrong);
+          itemsWrap.appendChild(line);
+        });
+
+        const rawSubtotal = Number(orderDoc.subtotal);
+        const productSubtotal = Number.isFinite(rawSubtotal) && rawSubtotal > 0
+          ? rawSubtotal
+          : computedItemsSum;
+        const deliveryCharge = Math.max(0, Number(orderDoc.deliveryCharge) || 0);
+        const alreadyPaid = Math.max(0, Number(orderDoc.alreadyPaid) || 0);
+        const totalPayable = Number.isFinite(Number(orderDoc.totalAmount)) && Number(orderDoc.totalAmount) >= productSubtotal + deliveryCharge
+          ? Number(orderDoc.totalAmount)
+          : productSubtotal + deliveryCharge;
+        const remainingBalance = Math.max(0, totalPayable - alreadyPaid);
+
+        const summaryBox = document.createElement("div");
+        summaryBox.className = "order-track-summary";
+        const summaryTitle = document.createElement("div");
+        summaryTitle.className = "order-track-summary-title";
+        summaryTitle.textContent = "Charges & Payment Summary";
+        summaryBox.appendChild(summaryTitle);
+
+        const addSummaryRow = (label, valueText, extraClass = "") => {
+          const row = document.createElement("div");
+          row.className = `order-track-summary-row${extraClass ? ` ${extraClass}` : ""}`;
+          const lbl = document.createElement("span");
+          lbl.textContent = label;
+          const val = document.createElement("strong");
+          val.textContent = valueText;
+          row.append(lbl, val);
+          summaryBox.appendChild(row);
+        };
+
+        const formatInr = (amt) => `₹${Math.max(0, Number(amt) || 0).toLocaleString("en-IN")}`;
+        const subtotalLabel = Number(orderDoc.comboDiscount) > 0
+          ? `Product Subtotal (Saved ${formatInr(orderDoc.comboDiscount)})`
+          : "Product Subtotal";
+        addSummaryRow(subtotalLabel, formatInr(productSubtotal));
+
+        const deliveryText = deliveryCharge > 0
+          ? formatInr(deliveryCharge)
+          : (rawStatus === "PENDING" ? "To be updated" : formatInr(0));
+        addSummaryRow("Delivery Charges", deliveryText);
+
+        if (alreadyPaid > 0) {
+          addSummaryRow("Advance Paid", `-${formatInr(alreadyPaid)}`, "is-paid");
+        }
+        addSummaryRow("Payment Mode", humanPaymentLabel);
+        addSummaryRow("Total Payable", formatInr(totalPayable), "is-total");
+        if (alreadyPaid > 0 && remainingBalance > 0) {
+          addSummaryRow("Balance Due", formatInr(remainingBalance), "is-due");
+        }
+
+        card.append(head, metaRow);
+        if (courierBlock) card.appendChild(courierBlock);
+        card.append(itemsWrap, summaryBox);
+        return card;
+      }
+
       async function lookupOnlineOrder(rawCode) {
         if (!orderTrackResultEl) return;
-        const cleaned = String(rawCode || "").trim().toUpperCase().replace(/^#+/, "");
+        const rawTrimmed = String(rawCode || "").trim();
+        const cleaned = rawTrimmed.toUpperCase().replace(/^#+/, "");
         if (!cleaned) {
           orderTrackResultEl.hidden = false;
-          orderTrackResultEl.innerHTML = `<p class="order-track-error">Please enter your Order ID (for example <strong>#BYE-4F9K</strong>).</p>`;
+          orderTrackResultEl.innerHTML = `<p class="order-track-error">Please enter your Order ID (for example <strong>#BYE-4F9K</strong>) or 10-digit mobile number.</p>`;
           return;
         }
+        const rawDigits = rawTrimmed.replace(/\D/g, "");
+        const isPhoneSearch = !cleaned.startsWith("BYE-") && rawDigits.length >= 10;
+        const digits10 = isPhoneSearch ? rawDigits.slice(-10) : "";
         const normalizedCode = cleaned.startsWith("BYE-") ? cleaned : `BYE-${cleaned}`;
         if (orderTrackBtnEl) {
           orderTrackBtnEl.disabled = true;
           orderTrackBtnEl.textContent = "Checking…";
         }
         try {
-          const digitsOnly = normalizedCode.replace(/\D/g, "");
-          let snap = await getDocs(query(collection(db, "online_orders"), where("orderNumber", "==", normalizedCode)));
-          if (snap.empty) {
-            snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", normalizedCode)));
+          const matchedMap = new Map();
+          const collectSnap = (s) => {
+            if (!s || s.empty) return;
+            s.docs.forEach((d) => {
+              if (!matchedMap.has(d.id)) {
+                matchedMap.set(d.id, { id: d.id, ...d.data() });
+              }
+            });
+          };
+
+          if (isPhoneSearch) {
+            const phoneVariants = Array.from(new Set([
+              digits10,
+              `+91${digits10}`,
+              `91${digits10}`,
+              `+91 ${digits10}`
+            ]));
+            const phoneSnap = await getDocs(
+              query(collection(db, "online_orders"), where("customerPhone", "in", phoneVariants))
+            );
+            collectSnap(phoneSnap);
+            if (matchedMap.size === 0) {
+              const allSnap = await getDocs(collection(db, "online_orders"));
+              allSnap.docs.forEach((d) => {
+                const data = d.data() || {};
+                const pDigits = String(data.customerPhone || "").replace(/\D/g, "").slice(-10);
+                if (pDigits === digits10 && !matchedMap.has(d.id)) {
+                  matchedMap.set(d.id, { id: d.id, ...data });
+                }
+              });
+            }
+          } else {
+            let snap = await getDocs(query(collection(db, "online_orders"), where("orderNumber", "==", normalizedCode)));
+            collectSnap(snap);
+            if (matchedMap.size === 0) {
+              snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", normalizedCode)));
+              collectSnap(snap);
+            }
+            if (matchedMap.size === 0) {
+              snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", `#${normalizedCode}`)));
+              collectSnap(snap);
+            }
           }
-          if (snap.empty) {
-            snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", `#${normalizedCode}`)));
-          }
-          if (snap.empty && digitsOnly.length >= 10) {
-            snap = await getDocs(query(collection(db, "online_orders"), where("customerPhone", "==", digitsOnly.slice(-10))));
-          }
-          if (snap.empty) {
+
+          if (matchedMap.size === 0) {
             orderTrackResultEl.hidden = false;
             orderTrackResultEl.innerHTML = "";
             const errP = document.createElement("p");
             errP.className = "order-track-error";
-            errP.textContent = `No order found for ${normalizedCode}. Double-check your receipt reference or contact us on WhatsApp.`;
+            errP.textContent = isPhoneSearch
+              ? `No orders found for mobile ${digits10}. Double-check your number or contact us on WhatsApp.`
+              : `No order found for ${normalizedCode}. Double-check your receipt reference or contact us on WhatsApp.`;
             orderTrackResultEl.appendChild(errP);
             return;
           }
-          const orderDoc = snap.docs[0].data();
-          const rawStatus = String(orderDoc.status || "PENDING").trim().toUpperCase();
-          const statusToneMap = {
-            CONFIRMED: "confirmed",
-            AWB_GENERATED: "confirmed",
-            IN_TRANSIT: "confirmed",
-            PENDING: "pending",
-            AWAITING_WHATSAPP_PAYMENT: "pending",
-            DELIVERED: "delivered",
-            PAID_WHATSAPP: "delivered",
-            DISPATCHED: "dispatched",
-            CANCELLED: "cancelled",
-            REJECTED: "cancelled"
-          };
-          const statusMeta = typeof window.formatOrderStatusBadge === "function"
-            ? window.formatOrderStatusBadge(orderDoc.status)
-            : {
-                label: rawStatus.replace(/_/g, " "),
-                tone: statusToneMap[rawStatus] || "pending"
-              };
-          const dateMs = getTimestampMs(orderDoc.createdAt);
-          const dateStr = dateMs
-            ? new Date(dateMs).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
-            : "Recently logged";
+
+          const orders = Array.from(matchedMap.values()).sort(
+            (a, b) => getTimestampMs(b.createdAt) - getTimestampMs(a.createdAt)
+          );
 
           orderTrackResultEl.hidden = false;
           orderTrackResultEl.innerHTML = "";
 
-          const head = document.createElement("div");
-          head.className = "order-track-head";
-          const refEl = document.createElement("strong");
-          refEl.className = "order-track-ref";
-          refEl.textContent = `#${String(orderDoc.orderId || normalizedCode).replace(/^#/, "")}`;
-          const badge = document.createElement("span");
-          badge.className = `order-track-status is-${statusMeta.tone}`;
-          badge.textContent = orderDoc.shippingStatus ? `${statusMeta.label} · ${orderDoc.shippingStatus}` : statusMeta.label;
-          head.append(refEl, badge);
-
-          const metaRow = document.createElement("div");
-          metaRow.className = "order-track-meta";
-          const rawPayMethod = String(orderDoc.paymentMethod || "").trim().toUpperCase();
-          const rawPayStatus = String(orderDoc.paymentStatus || "").trim().toUpperCase();
-          const humanPaymentLabel = rawPayMethod === "COD"
-            ? "Cash on Delivery (COD)"
-            : (rawPayStatus === "PAID_WHATSAPP"
-                ? "Paid via WhatsApp"
-                : "Online Payment");
-          const destPart = orderDoc.town ? ` · Delivery: ${orderDoc.town}` : "";
-          metaRow.textContent = `Placed ${dateStr}${destPart} · ${humanPaymentLabel}`;
-
-          let courierBlock = null;
-          if (orderDoc.awbNumber || orderDoc.shippingStatus || (Array.isArray(orderDoc.trackingHistory) && orderDoc.trackingHistory.length > 0)) {
-            courierBlock = document.createElement("div");
-            courierBlock.className = "order-track-courier";
-            const courierHeader = document.createElement("div");
-            courierHeader.className = "order-track-courier-head";
-            const partnerName = orderDoc.courierPartner || orderDoc.courier || "Shadowfax";
-            courierHeader.innerHTML = `<strong>${partnerName}</strong>${orderDoc.awbNumber ? `<span>AWB: ${orderDoc.awbNumber}</span>` : ""}`;
-            courierBlock.appendChild(courierHeader);
-            if (Array.isArray(orderDoc.trackingHistory) && orderDoc.trackingHistory.length > 0) {
-              const timeline = document.createElement("ul");
-              timeline.className = "order-track-timeline";
-              orderDoc.trackingHistory.slice().reverse().forEach((ev) => {
-                const li = document.createElement("li");
-                const st = ev && ev.status ? String(ev.status) : "Update";
-                const loc = ev && ev.location ? ` · ${ev.location}` : "";
-                const ts = ev && ev.timestamp ? ` (${new Date(ev.timestamp).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})` : "";
-                li.textContent = `${st}${loc}${ts}`;
-                timeline.appendChild(li);
-              });
-              courierBlock.appendChild(timeline);
-            }
+          if (orders.length > 1) {
+            const countHdr = document.createElement("div");
+            countHdr.className = "order-track-count-header";
+            countHdr.textContent = `Showing ${orders.length} orders for ${isPhoneSearch ? digits10 : normalizedCode}`;
+            orderTrackResultEl.appendChild(countHdr);
           }
 
-          const itemsWrap = document.createElement("div");
-          itemsWrap.className = "order-track-items";
-          const itemsArr = Array.isArray(orderDoc.items) ? orderDoc.items : [];
-          let computedItemsSum = 0;
-          itemsArr.forEach((it) => {
-            const line = document.createElement("div");
-            line.className = "order-track-item";
-            const bits = [];
-            if (it.size) bits.push(it.size);
-            if (it.color) bits.push(it.color);
-            const variant = bits.length ? ` (${bits.join(" • ")})` : "";
-            const leftSpan = document.createElement("span");
-            leftSpan.textContent = `${it.name || "Item"}${variant} × ${it.qty || 1}`;
-            const lineAmt = (Number(it.price) || 0) * (Number(it.qty) || 1);
-            computedItemsSum += lineAmt;
-            const rightStrong = document.createElement("strong");
-            rightStrong.textContent = formatPrice(lineAmt);
-            line.append(leftSpan, rightStrong);
-            itemsWrap.appendChild(line);
+          const listEl = document.createElement("div");
+          listEl.className = "order-track-list";
+          orders.forEach((orderDoc) => {
+            listEl.appendChild(buildOrderTrackCard(orderDoc, isPhoneSearch ? digits10 : normalizedCode));
           });
-
-          const rawSubtotal = Number(orderDoc.subtotal);
-          const productSubtotal = Number.isFinite(rawSubtotal) && rawSubtotal > 0
-            ? rawSubtotal
-            : computedItemsSum;
-          const deliveryCharge = Math.max(0, Number(orderDoc.deliveryCharge) || 0);
-          const alreadyPaid = Math.max(0, Number(orderDoc.alreadyPaid) || 0);
-          const totalPayable = Number.isFinite(Number(orderDoc.totalAmount)) && Number(orderDoc.totalAmount) >= productSubtotal + deliveryCharge
-            ? Number(orderDoc.totalAmount)
-            : productSubtotal + deliveryCharge;
-          const remainingBalance = Math.max(0, totalPayable - alreadyPaid);
-
-          const summaryBox = document.createElement("div");
-          summaryBox.className = "order-track-summary";
-          const summaryTitle = document.createElement("div");
-          summaryTitle.className = "order-track-summary-title";
-          summaryTitle.textContent = "Charges & Payment Summary";
-          summaryBox.appendChild(summaryTitle);
-
-          const addSummaryRow = (label, valueText, extraClass = "") => {
-            const row = document.createElement("div");
-            row.className = `order-track-summary-row${extraClass ? ` ${extraClass}` : ""}`;
-            const lbl = document.createElement("span");
-            lbl.textContent = label;
-            const val = document.createElement("strong");
-            val.textContent = valueText;
-            row.append(lbl, val);
-            summaryBox.appendChild(row);
-          };
-
-          const formatInr = (amt) => `₹${Math.max(0, Number(amt) || 0).toLocaleString("en-IN")}`;
-          const subtotalLabel = Number(orderDoc.comboDiscount) > 0
-            ? `Product Subtotal (Saved ${formatInr(orderDoc.comboDiscount)})`
-            : "Product Subtotal";
-          addSummaryRow(subtotalLabel, formatInr(productSubtotal));
-
-          const deliveryText = deliveryCharge > 0
-            ? formatInr(deliveryCharge)
-            : (rawStatus === "PENDING" ? "To be updated" : formatInr(0));
-          addSummaryRow("Delivery Charges", deliveryText);
-
-          if (alreadyPaid > 0) {
-            addSummaryRow("Advance Paid", `-${formatInr(alreadyPaid)}`, "is-paid");
-          }
-          addSummaryRow("Payment Mode", humanPaymentLabel);
-          addSummaryRow("Total Payable", formatInr(totalPayable), "is-total");
-          if (alreadyPaid > 0 && remainingBalance > 0) {
-            addSummaryRow("Balance Due", formatInr(remainingBalance), "is-due");
-          }
-
-          orderTrackResultEl.append(head, metaRow);
-          if (courierBlock) orderTrackResultEl.appendChild(courierBlock);
-          orderTrackResultEl.append(itemsWrap, summaryBox);
+          orderTrackResultEl.appendChild(listEl);
         } catch (err) {
           console.warn("Order status lookup failed:", err);
           orderTrackResultEl.hidden = false;

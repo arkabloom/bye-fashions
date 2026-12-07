@@ -4326,6 +4326,28 @@ body.modal-open {
   display: none;
 }
 
+.order-track-count-header {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #E5C158;
+  margin-bottom: 12px;
+}
+
+.order-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-track-item-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(15, 14, 13, 0.55);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+}
+
 .order-track-head {
   display: flex;
   flex-wrap: wrap;
