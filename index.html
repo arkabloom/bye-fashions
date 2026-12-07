@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=38">
+  <link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
   <header class="site-header">
@@ -4056,6 +4056,7 @@
           const itemsWrap = document.createElement("div");
           itemsWrap.className = "order-track-items";
           const itemsArr = Array.isArray(orderDoc.items) ? orderDoc.items : [];
+          let computedItemsSum = 0;
           itemsArr.forEach((it) => {
             const line = document.createElement("div");
             line.className = "order-track-item";
@@ -4065,25 +4066,64 @@
             const variant = bits.length ? ` (${bits.join(" • ")})` : "";
             const leftSpan = document.createElement("span");
             leftSpan.textContent = `${it.name || "Item"}${variant} × ${it.qty || 1}`;
+            const lineAmt = (Number(it.price) || 0) * (Number(it.qty) || 1);
+            computedItemsSum += lineAmt;
             const rightStrong = document.createElement("strong");
-            rightStrong.textContent = formatPrice((Number(it.price) || 0) * (Number(it.qty) || 1));
+            rightStrong.textContent = formatPrice(lineAmt);
             line.append(leftSpan, rightStrong);
             itemsWrap.appendChild(line);
           });
 
-          const totalRow = document.createElement("div");
-          totalRow.className = "order-track-total";
-          const tLabel = document.createElement("span");
-          tLabel.textContent = Number(orderDoc.comboDiscount) > 0
-            ? `Payable Total (Saved ${formatPrice(orderDoc.comboDiscount)})`
-            : "Order Subtotal";
-          const tAmt = document.createElement("strong");
-          tAmt.textContent = formatPrice(orderDoc.subtotal);
-          totalRow.append(tLabel, tAmt);
+          const rawSubtotal = Number(orderDoc.subtotal);
+          const productSubtotal = Number.isFinite(rawSubtotal) && rawSubtotal > 0
+            ? rawSubtotal
+            : computedItemsSum;
+          const deliveryCharge = Math.max(0, Number(orderDoc.deliveryCharge) || 0);
+          const alreadyPaid = Math.max(0, Number(orderDoc.alreadyPaid) || 0);
+          const totalPayable = Number.isFinite(Number(orderDoc.totalAmount)) && Number(orderDoc.totalAmount) >= productSubtotal + deliveryCharge
+            ? Number(orderDoc.totalAmount)
+            : productSubtotal + deliveryCharge;
+          const remainingBalance = Math.max(0, totalPayable - alreadyPaid);
+
+          const summaryBox = document.createElement("div");
+          summaryBox.className = "order-track-summary";
+          const summaryTitle = document.createElement("div");
+          summaryTitle.className = "order-track-summary-title";
+          summaryTitle.textContent = "Charges & Payment Summary";
+          summaryBox.appendChild(summaryTitle);
+
+          const addSummaryRow = (label, valueText, extraClass = "") => {
+            const row = document.createElement("div");
+            row.className = `order-track-summary-row${extraClass ? ` ${extraClass}` : ""}`;
+            const lbl = document.createElement("span");
+            lbl.textContent = label;
+            const val = document.createElement("strong");
+            val.textContent = valueText;
+            row.append(lbl, val);
+            summaryBox.appendChild(row);
+          };
+
+          const subtotalLabel = Number(orderDoc.comboDiscount) > 0
+            ? `Product Subtotal (Saved ${formatPrice(orderDoc.comboDiscount)})`
+            : "Product Subtotal";
+          addSummaryRow(subtotalLabel, formatPrice(productSubtotal));
+
+          const deliveryText = deliveryCharge > 0
+            ? formatPrice(deliveryCharge)
+            : (rawStatus === "PENDING" ? "To be updated" : formatPrice(0));
+          addSummaryRow("Delivery Charges", deliveryText);
+
+          if (alreadyPaid > 0) {
+            addSummaryRow("Advance Paid", `-${formatPrice(alreadyPaid)}`, "is-paid");
+          }
+          addSummaryRow("Total Payable", formatPrice(totalPayable), "is-total");
+          if (alreadyPaid > 0 && remainingBalance > 0) {
+            addSummaryRow("Balance Due", formatPrice(remainingBalance), "is-due");
+          }
 
           orderTrackResultEl.append(head, metaRow);
           if (courierBlock) orderTrackResultEl.appendChild(courierBlock);
-          orderTrackResultEl.append(itemsWrap, totalRow);
+          orderTrackResultEl.append(itemsWrap, summaryBox);
         } catch (err) {
           console.warn("Order status lookup failed:", err);
           orderTrackResultEl.hidden = false;

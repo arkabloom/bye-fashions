@@ -4414,6 +4414,57 @@ body.modal-open {
   color: #E5C158;
 }
 
+.order-track-summary {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.order-track-summary-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #E5C158;
+  margin-bottom: 2px;
+}
+
+.order-track-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: #FAF7F2;
+}
+
+.order-track-summary-row.is-paid strong {
+  color: #6EE7B7;
+}
+
+.order-track-summary-row.is-total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(212, 175, 55, 0.28);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.order-track-summary-row.is-total strong {
+  font-size: 16px;
+  color: #E5C158;
+}
+
+.order-track-summary-row.is-due strong {
+  font-size: 14.5px;
+  color: #FDE047;
+}
+
 .order-track-error {
   margin: 0;
   font-size: 12.5px;
