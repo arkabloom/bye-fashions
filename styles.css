@@ -2606,8 +2606,21 @@ body.modal-open {
   gap: 10px;
 }
 
-.qv-size-guide-trigger {
+.qv-size-guide-trigger,
+.quick-view-body .card-size-guide-btn {
   font-size: 10px;
+  color: #292524;
+  font-weight: 600;
+  background: #D6CFC2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.qv-size-guide-trigger:hover,
+.quick-view-body .card-size-guide-btn:hover {
+  color: #1C1917;
+  background: #C7BEB0;
 }
 
 .quick-view-body {
@@ -2715,7 +2728,22 @@ body.modal-open {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: #1C1917;
+}
+
+.quick-view-body .product-sizes-label {
+  color: #1C1917;
+  font-weight: 700;
+}
+
+.quick-view-body .selected-size-readout {
+  color: #1C1917;
+  font-weight: 800;
+}
+
+.quick-view-body .size-scarcity {
+  color: #92400E;
+  font-weight: 700;
 }
 
 .size-guide-details {
@@ -2794,6 +2822,29 @@ body.modal-open {
 .quick-view-bag-btn,
 .quick-view-wa-btn {
   padding: 14px 18px;
+}
+
+.quick-view-wa-btn {
+  background: #FFFFFF;
+  border: 1.5px solid #1C1917;
+  color: #1C1917;
+  font-weight: 700;
+}
+
+.quick-view-wa-btn svg,
+.quick-view-wa-btn .wa-icon-inline {
+  color: #15803D;
+}
+
+.quick-view-wa-btn:hover {
+  background: #15803D;
+  border-color: #15803D;
+  color: #FFFFFF;
+}
+
+.quick-view-wa-btn:hover svg,
+.quick-view-wa-btn:hover .wa-icon-inline {
+  color: #FFFFFF;
 }
 
 /* Slide-Over Shopping Bag / Cart Drawer */
