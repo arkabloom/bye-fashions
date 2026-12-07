@@ -1395,11 +1395,7 @@
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         };
-        await setDoc(doc(db, "website_orders", orderId), payload);
-        void addDoc(collection(db, "online_orders"), {
-          ...payload,
-          status: "pending"
-        }).catch(() => {});
+        await setDoc(doc(db, "online_orders", orderId), payload);
       }
 
       function addToBag(product, selectedSize, triggerBtn) {
@@ -4025,13 +4021,7 @@
         }
         try {
           const digitsOnly = normalizedCode.replace(/\D/g, "");
-          let snap = await getDocs(query(collection(db, "website_orders"), where("orderNumber", "==", normalizedCode)));
-          if (snap.empty) {
-            snap = await getDocs(query(collection(db, "website_orders"), where("orderId", "==", normalizedCode)));
-          }
-          if (snap.empty && digitsOnly.length >= 10) {
-            snap = await getDocs(query(collection(db, "website_orders"), where("customerPhone", "==", digitsOnly.slice(-10))));
-          }
+          let snap = await getDocs(query(collection(db, "online_orders"), where("orderNumber", "==", normalizedCode)));
           if (snap.empty) {
             snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", normalizedCode)));
           }
