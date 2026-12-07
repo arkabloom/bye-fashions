@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=37">
+  <link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
   <header class="site-header">
@@ -3986,9 +3986,25 @@
             return;
           }
           const orderDoc = snap.docs[0].data();
+          const rawStatus = String(orderDoc.status || "PENDING").trim().toUpperCase();
+          const statusToneMap = {
+            CONFIRMED: "confirmed",
+            AWB_GENERATED: "confirmed",
+            IN_TRANSIT: "confirmed",
+            PENDING: "pending",
+            AWAITING_WHATSAPP_PAYMENT: "pending",
+            DELIVERED: "delivered",
+            PAID_WHATSAPP: "delivered",
+            DISPATCHED: "dispatched",
+            CANCELLED: "cancelled",
+            REJECTED: "cancelled"
+          };
           const statusMeta = typeof window.formatOrderStatusBadge === "function"
             ? window.formatOrderStatusBadge(orderDoc.status)
-            : { label: String(orderDoc.status || "Pending"), tone: "pending" };
+            : {
+                label: rawStatus.replace(/_/g, " "),
+                tone: statusToneMap[rawStatus] || "pending"
+              };
           const dateMs = getTimestampMs(orderDoc.createdAt);
           const dateStr = dateMs
             ? new Date(dateMs).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
