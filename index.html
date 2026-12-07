@@ -592,6 +592,7 @@
         collection,
         doc,
         getDoc,
+        setDoc,
         query,
         where,
         onSnapshot,
@@ -1352,51 +1353,53 @@
         return `https://wa.me/${phoneDigits}?text=${encodeURIComponent(parts.join("\n"))}`;
       }
 
-      function logOnlineOrderToFirestore(orderId) {
-        try {
-          const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
-          const customerPhone = cartCustomerPhoneEl ? cartCustomerPhoneEl.value.trim() : "";
-          const town = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
-          const pincodeMatch = town.match(/\b\d{6}\b/);
-          const pincode = pincodeMatch ? pincodeMatch[0] : "";
-          const upiUtr = cartUpiUtrInputEl ? cartUpiUtrInputEl.value.trim() : "";
-          const isUpi = selectedPaymentMethod === "UPI";
-          const validItems = bagItems.filter((item) => !item.unavailable);
-          const comboBreakdown = getBagComboBreakdown(validItems);
-          const items = validItems.map((item) => ({
-            id: item.id,
-            name: item.name,
-            category: item.category || "",
-            size: item.size || "",
-            color: item.color || "",
-            qty: item.qty,
-            price: numericPrice(item.price) || 0
-          }));
-          void addDoc(collection(db, "online_orders"), {
-            orderId,
-            orderNumber: orderId,
-            items,
-            regularSubtotal: comboBreakdown.regularSubtotal,
-            comboDiscount: comboBreakdown.comboDiscount,
-            appliedCombos: comboBreakdown.appliedCombos,
-            subtotal: comboBreakdown.finalTotal,
-            finalTotal: comboBreakdown.finalTotal,
-            customerName,
-            customerPhone,
-            town,
-            deliveryAddress: town,
-            pincode,
-            paymentMethod: isUpi ? "UPI" : "COD",
-            paymentStatus: isUpi ? "UPI_PENDING_VERIFY" : "COD_PENDING",
-            upiUtr: isUpi ? upiUtr : "",
-            status: "pending",
-            createdAt: serverTimestamp()
-          }).catch((err) => {
-            console.warn("Could not log online order to Firestore:", err);
-          });
-        } catch (err) {
-          console.warn("Could not initiate Firestore order log:", err);
-        }
+      async function logOnlineOrderToFirestore(orderId) {
+        const customerName = cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "";
+        const customerPhone = cartCustomerPhoneEl ? cartCustomerPhoneEl.value.trim() : "";
+        const town = cartCustomerTownEl ? cartCustomerTownEl.value.trim() : "";
+        const pincodeMatch = town.match(/\b\d{6}\b/);
+        const pincode = pincodeMatch ? pincodeMatch[0] : "";
+        const upiUtr = cartUpiUtrInputEl ? cartUpiUtrInputEl.value.trim() : "";
+        const isUpi = selectedPaymentMethod === "UPI";
+        const validItems = bagItems.filter((item) => !item.unavailable);
+        const comboBreakdown = getBagComboBreakdown(validItems);
+        const items = validItems.map((item) => ({
+          id: item.id,
+          name: item.name,
+          category: item.category || "",
+          size: item.size || "",
+          color: item.color || "",
+          qty: item.qty,
+          price: numericPrice(item.price) || 0
+        }));
+        const payload = {
+          id: orderId,
+          orderId,
+          orderNumber: orderId,
+          items,
+          regularSubtotal: comboBreakdown.regularSubtotal,
+          comboDiscount: comboBreakdown.comboDiscount,
+          appliedCombos: comboBreakdown.appliedCombos,
+          subtotal: comboBreakdown.finalTotal,
+          totalAmount: comboBreakdown.finalTotal,
+          finalTotal: comboBreakdown.finalTotal,
+          customerName,
+          customerPhone,
+          town,
+          deliveryAddress: town,
+          pincode,
+          paymentMethod: isUpi ? "UPI" : "COD",
+          paymentStatus: isUpi ? "UPI_PENDING_VERIFY" : "COD_PENDING",
+          upiUtr: isUpi ? upiUtr : "",
+          status: "PENDING",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(doc(db, "website_orders", orderId), payload);
+        void addDoc(collection(db, "online_orders"), {
+          ...payload,
+          status: "pending"
+        }).catch(() => {});
       }
 
       function addToBag(product, selectedSize, triggerBtn) {
@@ -3521,7 +3524,7 @@
       }
 
       if (cartCheckoutBtnEl) {
-        cartCheckoutBtnEl.addEventListener("click", () => {
+        cartCheckoutBtnEl.addEventListener("click", async () => {
           if (bagItems.length === 0) return;
 
           const availability = validateCartAvailability();
@@ -3556,7 +3559,23 @@
             customerName: cartCustomerNameEl ? cartCustomerNameEl.value.trim() : "",
             town: townVal
           };
-          logOnlineOrderToFirestore(orderId);
+
+          cartCheckoutBtnEl.disabled = true;
+          if (cartTownErrorEl) cartTownErrorEl.hidden = true;
+          try {
+            await logOnlineOrderToFirestore(orderId);
+          } catch (err) {
+            cartCheckoutBtnEl.disabled = false;
+            const msg = `Could not save order to server (${err?.message || "network error"}). Please check your connection and try again.`;
+            if (cartTownErrorEl) {
+              cartTownErrorEl.textContent = msg;
+              cartTownErrorEl.hidden = false;
+            }
+            window.alert(msg);
+            return;
+          }
+          cartCheckoutBtnEl.disabled = false;
+
           window.open(waUrl, "_blank", "noopener,noreferrer");
           setTimeout(() => {
             closeCartDrawer();
@@ -4006,7 +4025,16 @@
         }
         try {
           const digitsOnly = normalizedCode.replace(/\D/g, "");
-          let snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", normalizedCode)));
+          let snap = await getDocs(query(collection(db, "website_orders"), where("orderNumber", "==", normalizedCode)));
+          if (snap.empty) {
+            snap = await getDocs(query(collection(db, "website_orders"), where("orderId", "==", normalizedCode)));
+          }
+          if (snap.empty && digitsOnly.length >= 10) {
+            snap = await getDocs(query(collection(db, "website_orders"), where("customerPhone", "==", digitsOnly.slice(-10))));
+          }
+          if (snap.empty) {
+            snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", normalizedCode)));
+          }
           if (snap.empty) {
             snap = await getDocs(query(collection(db, "online_orders"), where("orderId", "==", `#${normalizedCode}`)));
           }
